@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     SMTP_USE_SSL: bool = False  # True for port 465, False for STARTTLS on 587
     EMAIL_FROM: str = ""
     EMAIL_FROM_NAME: str = "Provenance"
+    # Local demos without SMTP: return the sign-up code to the browser so the page can show it.
+    # Only for sign-up codes (never password resets) and only while SMTP_HOST is empty.
+    DEV_SHOW_OTP: bool = False
 
     FRONTEND_ORIGIN: str = "http://localhost:5173"
     PUBLIC_BASE_URL: str = "http://localhost:8000"

@@ -224,7 +224,10 @@ async def _issue_otp(db, email: str, purpose: str, name: str, payload: Optional[
     if payload is not None:
         update["payload"] = payload
     await db.otp_requests.update_one({"email": email, "purpose": purpose}, {"$set": update}, upsert=True)
-    return {"email": email, "resend_in": settings.OTP_RESEND_COOLDOWN_SECONDS, "sent": True}
+    result = {"email": email, "resend_in": settings.OTP_RESEND_COOLDOWN_SECONDS, "sent": True}
+    if purpose == "signup" and settings.DEV_SHOW_OTP and not settings.email_enabled:
+        result["dev_code"] = code  # no mail server: the sign-up page shows the code instead
+    return result
 
 
 async def _consume_otp(db, email: str, purpose: str, code: str) -> dict:

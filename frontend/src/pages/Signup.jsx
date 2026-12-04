@@ -73,6 +73,7 @@ export default function Signup() {
     const [code, setCode] = useState('');
     const [codeError, setCodeError] = useState(null);
     const [session, setSession] = useState(null);
+    const [devCode, setDevCode] = useState(null); // set only when the server has no mail set up
 
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -107,7 +108,8 @@ export default function Signup() {
             setCode('');
             setCodeError(null);
             setStep('verify');
-            if (r.sent) toast(`Verification code sent to ${maskEmail(r.email)}`);
+            if (r.dev_code) setDevCode(r.dev_code);
+            else if (r.sent) toast(`Verification code sent to ${maskEmail(r.email)}`);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -143,7 +145,8 @@ export default function Signup() {
             });
             setResendIn(r.resend_in);
             setSendKey((k) => k + 1);
-            if (r.sent) toast('A new code is on its way');
+            if (r.dev_code) setDevCode(r.dev_code);
+            else if (r.sent) toast('A new code is on its way');
         } catch (err) {
             setCodeError(err.message);
         }
@@ -198,9 +201,16 @@ export default function Signup() {
                 <div className="step-enter" key="verify">
                     <div className="verify-icon"><IconMail size={26} /></div>
                     <div className="auth-head center">
-                        <h2>Check your inbox</h2>
-                        <p>We sent a 6-digit code to <strong>{maskEmail(form.email.trim())}</strong>. It expires in 10 minutes.</p>
+                        <h2>{devCode ? 'Verify your email' : 'Check your inbox'}</h2>
+                        <p>{devCode ? 'Enter the 6-digit code for ' : 'We sent a 6-digit code to '}<strong>{maskEmail(form.email.trim())}</strong>. It expires in 10 minutes.</p>
                     </div>
+                    {devCode && (
+                        <div className="dev-otp" role="status">
+                            <span>Email isn&rsquo;t set up on this server, so here is your code:</span>
+                            <b>{devCode}</b>
+                            <button type="button" onClick={() => { setCode(devCode); verify(devCode); }}>Use code</button>
+                        </div>
+                    )}
                     <form onSubmit={(e) => { e.preventDefault(); verify(); }} noValidate>
                         <OtpInput value={code} onChange={(v) => { setCode(v); setCodeError(null); }}
                             onComplete={verify} disabled={loading} invalid={!!codeError} />
