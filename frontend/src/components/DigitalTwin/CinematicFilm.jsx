@@ -43,7 +43,7 @@ const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return 
 const fmt = (s) => `${String(Math.floor(s / 60)).padStart(1, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // Daylight palette, the same tokens as the app (index.css): canvas, ink, muted, sapphire, sky, evidence green, lead amber, red
-const C = { bg: '#f5f6fe', ink: '#1e1b4b', mute: '#565a86', brand: '#4f46e5', cyan: '#06b6d4', green: '#047857', amber: '#b45309', red: '#e11d48' };
+const C = { bg: '#f5f8fc', ink: '#0b1b33', mute: '#4a5b75', brand: '#1d4ed8', cyan: '#0ea5e9', green: '#047857', amber: '#b45309', red: '#e11d48' };
 
 function loadImg(src) {
   return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -91,15 +91,15 @@ function chip(ctx, s, x, y, col, a = 1) {
 function photo(ctx, img, x, y, s, o = {}) {
   const w = img.width * s, h = img.height * s;
   ctx.save(); ctx.globalAlpha *= o.a ?? 1;
-  ctx.shadowColor = 'rgba(30,27,75,.18)'; ctx.shadowBlur = o.blur ?? 28; ctx.shadowOffsetY = 8; rr(ctx, x, y, w, h, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 0;
+  ctx.shadowColor = 'rgba(11,27,51,.18)'; ctx.shadowBlur = o.blur ?? 28; ctx.shadowOffsetY = 8; rr(ctx, x, y, w, h, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.shadowBlur = 0;
   ctx.clip(); ctx.drawImage(img, x, y, w, h);
   ctx.restore();
-  ctx.save(); ctx.globalAlpha *= o.a ?? 1; rr(ctx, x, y, w, h, 10); ctx.strokeStyle = o.stroke || 'rgba(30,27,75,.14)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalAlpha *= o.a ?? 1; rr(ctx, x, y, w, h, 10); ctx.strokeStyle = o.stroke || 'rgba(11,27,51,.14)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
   return { x, y, w, h };
 }
 function gauge(ctx, cx, cy, r, p, label, val, col) {
   ctx.save(); ctx.lineWidth = 10; ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(30,27,75,.08)'; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(11,27,51,.08)'; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * 2.2); ctx.stroke();
   ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * clamp(p))); ctx.stroke(); ctx.restore();
   txt(ctx, val, cx, cy + 8, { s: 30, al: 'center', w: 800 }); txt(ctx, label, cx, cy + r + 34, { s: 15, al: 'center', c: C.mute, w: 600 });
 }
@@ -107,18 +107,18 @@ function gauge(ctx, cx, cy, r, p, label, val, col) {
 function background(ctx, t) {
   ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
   const g1 = ctx.createRadialGradient(W * (0.25 + 0.1 * Math.sin(t * 0.2)), H * 0.2, 0, W * 0.3, H * 0.2, 760);
-  g1.addColorStop(0, 'rgba(79,70,229,.10)'); g1.addColorStop(1, 'rgba(79,70,229,0)'); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+  g1.addColorStop(0, 'rgba(29,78,216,.10)'); g1.addColorStop(1, 'rgba(29,78,216,0)'); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
   const g2 = ctx.createRadialGradient(W * (0.8 - 0.1 * Math.sin(t * 0.17)), H * 0.85, 0, W * 0.8, H * 0.85, 700);
-  g2.addColorStop(0, 'rgba(6,182,212,.08)'); g2.addColorStop(1, 'rgba(6,182,212,0)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+  g2.addColorStop(0, 'rgba(14,165,233,.08)'); g2.addColorStop(1, 'rgba(14,165,233,0)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
   // perspective floor grid
-  ctx.save(); ctx.strokeStyle = 'rgba(79,70,229,.10)'; ctx.lineWidth = 1;
+  ctx.save(); ctx.strokeStyle = 'rgba(29,78,216,.10)'; ctx.lineWidth = 1;
   const hz = H * 0.74;
   for (let i = -16; i <= 16; i++) { ctx.beginPath(); ctx.moveTo(W / 2 + i * 26, hz); ctx.lineTo(W / 2 + i * 150, H); ctx.stroke(); }
   for (let j = 0; j < 9; j++) { const y = hz + Math.pow(((j + (t * 0.35) % 1) / 9), 2.2) * (H - hz); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
   ctx.restore();
   for (let i = 0; i < 70; i++) {
     const x = (rnd(i) * W + t * (6 + rnd(i + 9) * 14)) % W, y = (rnd(i + 3) * H * 0.8 - t * (3 + rnd(i + 5) * 6) % H + H) % H;
-    ctx.fillStyle = `rgba(79,70,229,${0.05 + rnd(i + 7) * 0.12})`; ctx.beginPath(); ctx.arc(x, y, 0.8 + rnd(i + 2) * 1.6, 0, 7); ctx.fill();
+    ctx.fillStyle = `rgba(29,78,216,${0.05 + rnd(i + 7) * 0.12})`; ctx.beginPath(); ctx.arc(x, y, 0.8 + rnd(i + 2) * 1.6, 0, 7); ctx.fill();
   }
 }
 
@@ -128,7 +128,7 @@ function sceneProloque(ctx, t) {
   txt(ctx, 'FORENSIC TWIN', W / 2, 292, { s: 17, c: C.cyan, al: 'center', w: 800, a: p });
   txt(ctx, 'How a photo becomes', W / 2, 360 - (1 - p) * 20, { s: 58, al: 'center', w: 800, a: p });
   txt(ctx, 'evidence', W / 2, 430 - (1 - p) * 20, { s: 78, al: 'center', w: 900, c: C.brand, a: p, glow: C.brand });
-  const bars = 36; for (let i = 0; i < bars; i++) { const a = seg(t, 1 + i * 0.03, 2.2 + i * 0.03); ctx.fillStyle = `rgba(79,70,229,${0.7 * a * (1 - seg(t, 5, 6))})`; ctx.fillRect(W / 2 - 360 + i * 20, 500, 12, 4 + 18 * Math.abs(Math.sin(t * 2 + i * 0.5)) * a); }
+  const bars = 36; for (let i = 0; i < bars; i++) { const a = seg(t, 1 + i * 0.03, 2.2 + i * 0.03); ctx.fillStyle = `rgba(29,78,216,${0.7 * a * (1 - seg(t, 5, 6))})`; ctx.fillRect(W / 2 - 360 + i * 20, 500, 12, 4 + 18 * Math.abs(Math.sin(t * 2 + i * 0.5)) * a); }
 }
 
 function sceneRegister(ctx, t, A) {
@@ -138,7 +138,7 @@ function sceneRegister(ctx, t, A) {
     const p = ease(seg(t, 6, 8)), x = lerp(W / 2 - ow / 2, 150, ease(seg(t, 8.4, 10)));
     const r = photo(ctx, A.orig, x, lerp(250, 150, p), s * lerp(0.6, 1, p), { a: p });
     const sc = seg(t, 7.2, 9.4); ctx.save(); ctx.globalAlpha = 0.85 * (1 - seg(t, 9.4, 9.8)) * p; const yy = r.y + r.h * sc; const g = ctx.createLinearGradient(0, yy - 40, 0, yy);
-    g.addColorStop(0, 'rgba(6,182,212,0)'); g.addColorStop(1, 'rgba(6,182,212,.6)'); ctx.fillStyle = g; ctx.fillRect(r.x, yy - 40, r.w, 40); ctx.restore();
+    g.addColorStop(0, 'rgba(14,165,233,0)'); g.addColorStop(1, 'rgba(14,165,233,.6)'); ctx.fillStyle = g; ctx.fillRect(r.x, yy - 40, r.w, 40); ctx.restore();
     ['EXIF orientation applied', 'Colour space: RGB', 'Flat borders trimmed', 'Transparency set on white'].forEach((l, i) => {
       const a = seg(t, 7.4 + i * 0.55, 7.9 + i * 0.55); txt(ctx, '✓  ' + l, 780, 280 + i * 46, { s: 22, c: C.green, a, w: 600 });
     });
@@ -157,7 +157,7 @@ function sceneRegister(ctx, t, A) {
     for (let i = 0; i < 64; i++) {
       const a = ease(seg(t, 12 + i * 0.05, 12.5 + i * 0.05)); if (!a) continue;
       const x = gx + (i % 8) * (cs + 3), y = gy + Math.floor(i / 8) * (cs + 3);
-      ctx.save(); ctx.globalAlpha = a; rr(ctx, x, y, cs, cs, 5); ctx.fillStyle = A.ho[i] ? C.cyan : 'rgba(30,27,75,.06)'; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = a; rr(ctx, x, y, cs, cs, 5); ctx.fillStyle = A.ho[i] ? C.cyan : 'rgba(11,27,51,.06)'; ctx.fill(); ctx.restore();
     }
     txt(ctx, '64-bit perceptual hash', gx, 448, { s: 16, c: C.mute, a: seg(t, 12, 13) });
     const hex = toHex(A.ho); const n = Math.floor(16 * seg(t, 14.2, 15.6));
@@ -183,7 +183,7 @@ function sceneRegister(ctx, t, A) {
     const blocks = [['#41', '9c1f…a7'], ['#42', '3be0…19'], ['#43', A.sha.slice(0, 4) + '…' + A.sha.slice(-2)]];
     blocks.forEach((b, i) => {
       const a = ease(seg(t, 21.6 + i * 0.5, 22.4 + i * 0.5)), x = 380 + i * 190, y = 250 - (1 - a) * 40;
-      ctx.save(); ctx.globalAlpha = a; rr(ctx, x, y, 150, 100, 14); ctx.fillStyle = i === 2 ? 'rgba(79,70,229,.10)' : '#ffffff'; ctx.fill(); ctx.strokeStyle = i === 2 ? C.brand : 'rgba(30,27,75,.14)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.globalAlpha = a; rr(ctx, x, y, 150, 100, 14); ctx.fillStyle = i === 2 ? 'rgba(29,78,216,.10)' : '#ffffff'; ctx.fill(); ctx.strokeStyle = i === 2 ? C.brand : 'rgba(11,27,51,.14)'; ctx.lineWidth = 2; ctx.stroke();
       txt(ctx, 'ENTRY ' + b[0], x + 14, y + 32, { s: 14, c: C.mute, w: 800 }); txt(ctx, b[1], x + 14, y + 70, { s: 20, f: 'Consolas, monospace', c: i === 2 ? C.ink : C.mute }); ctx.restore();
       if (i > 0) { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = C.brand; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(x - 40, y + 50); ctx.lineTo(x, y + 50); ctx.stroke(); ctx.restore(); }
     });
@@ -199,14 +199,14 @@ function sceneRegister(ctx, t, A) {
   // certificate
   photo(ctx, A.orig, 70, 150, 0.55, { a: 1 });
   const p = ease(seg(t, 26.3, 27.6)); const x = 470, y = lerp(740, 130, p), w = 520, h = 470;
-  ctx.save(); rr(ctx, x, y, w, h, 16); ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(30,27,75,.16)'; ctx.shadowBlur = 36; ctx.fill(); ctx.restore();
-  txt(ctx, 'CERTIFICATE OF REGISTRATION', x + 30, y + 52, { s: 17, c: '#1e1b4b', w: 800 });
+  ctx.save(); rr(ctx, x, y, w, h, 16); ctx.fillStyle = '#ffffff'; ctx.shadowColor = 'rgba(11,27,51,.16)'; ctx.shadowBlur = 36; ctx.fill(); ctx.restore();
+  txt(ctx, 'CERTIFICATE OF REGISTRATION', x + 30, y + 52, { s: 17, c: '#0b1b33', w: 800 });
   ['File SHA-256', 'Perceptual hash (pHash)', 'CLIP embedding digest', 'DINOv2 embedding digest', 'SIFT feature digest', 'Registry entry hash'].forEach((l, i) => {
     const a = seg(t, 27.4 + i * 0.28, 27.9 + i * 0.28); txt(ctx, '✓  ' + l, x + 30, y + 104 + i * 44, { s: 19, c: '#065f46', a, w: 600 });
   });
   const q = x + w - 150, qy = y + h - 150, sha = A.sha;
-  for (let i = 0; i < 100; i++) { if (parseInt(sha[i % 64], 16) % 2 === (i * 7) % 2) { ctx.fillStyle = '#1e1b4b'; ctx.fillRect(q + (i % 10) * 11, qy + Math.floor(i / 10) * 11, 10, 10); } }
-  txt(ctx, 'verify online', q + 55, qy + 128, { s: 12, c: '#62668f', al: 'center' });
+  for (let i = 0; i < 100; i++) { if (parseInt(sha[i % 64], 16) % 2 === (i * 7) % 2) { ctx.fillStyle = '#0b1b33'; ctx.fillRect(q + (i % 10) * 11, qy + Math.floor(i / 10) * 11, 10, 10); } }
+  txt(ctx, 'verify online', q + 55, qy + 128, { s: 12, c: '#56677f', al: 'center' });
 }
 
 function sceneCopy(ctx, t, A) {
@@ -219,7 +219,7 @@ function sceneCopy(ctx, t, A) {
   if (t > 35.6) {
     const a = seg(t, 35.6, 36.4), ham = A.ham; const bx = 905, by = 410;
     txt(ctx, 'pHash disagreement', bx, by - 12, { s: 15, c: C.mute, a });
-    ctx.save(); ctx.globalAlpha = a; rr(ctx, bx, by, 300, 18, 9); ctx.fillStyle = 'rgba(30,27,75,.08)'; ctx.fill();
+    ctx.save(); ctx.globalAlpha = a; rr(ctx, bx, by, 300, 18, 9); ctx.fillStyle = 'rgba(11,27,51,.08)'; ctx.fill();
     rr(ctx, bx, by, 300 * clamp(ham / 64) * ease(seg(t, 35.8, 37.2)), 18, 9); ctx.fillStyle = C.red; ctx.fill(); ctx.restore();
     txt(ctx, `${ham} of 64 bits differ`, bx, by + 50, { s: 24, c: C.red, w: 800, a: seg(t, 36.6, 37.4) });
     txt(ctx, 'A hash alone would call this a different picture.', bx, by + 82, { s: 15, c: C.mute, a: seg(t, 37.6, 38.4) });
@@ -228,8 +228,8 @@ function sceneCopy(ctx, t, A) {
 
 function sceneFind(ctx, t, A) {
   const cx = 640, cy = 360;
-  for (let i = 0; i < 4; i++) { const r = ((t * 90 + i * 100) % 400) + 30; ctx.strokeStyle = `rgba(79,70,229,${0.35 * (1 - r / 430)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); }
-  const ang = t * 2.2; ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); const g = ctx.createLinearGradient(0, 0, 330, 0); g.addColorStop(0, 'rgba(6,182,212,.5)'); g.addColorStop(1, 'rgba(6,182,212,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 330, -0.18, 0.18); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 4; i++) { const r = ((t * 90 + i * 100) % 400) + 30; ctx.strokeStyle = `rgba(29,78,216,${0.35 * (1 - r / 430)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); }
+  const ang = t * 2.2; ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); const g = ctx.createLinearGradient(0, 0, 330, 0); g.addColorStop(0, 'rgba(14,165,233,.5)'); g.addColorStop(1, 'rgba(14,165,233,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 330, -0.18, 0.18); ctx.fill(); ctx.restore();
   const N = 14, srcIdx = 4;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2 - 0.5, r = 260 + (i % 2) * 24; const x = cx + Math.cos(a) * r * 1.28 - 30, y = cy + Math.sin(a) * r * 0.82 - 38;
@@ -256,7 +256,7 @@ function sceneAlign(ctx, t, A) {
   const bad = [[0, 5], [3, 12], [7, 1], [11, 16]];
   const pts = kp.inside;
   for (let i = 0; i < n; i++) {
-    const a = seg(t, 47.5 + i * 0.05, 48 + i * 0.05); const [ox, oy] = pt(o, s, pts[i][0], pts[i][1]); ctx.fillStyle = `rgba(6,182,212,${a})`; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, 7); ctx.fill();
+    const a = seg(t, 47.5 + i * 0.05, 48 + i * 0.05); const [ox, oy] = pt(o, s, pts[i][0], pts[i][1]); ctx.fillStyle = `rgba(14,165,233,${a})`; ctx.beginPath(); ctx.arc(ox, oy, 4, 0, 7); ctx.fill();
     const [qx, qy] = pt(c, cs, pts[i][0] - cx0, pts[i][1] - cy0); ctx.beginPath(); ctx.arc(qx, qy, 4, 0, 7); ctx.fill();
     if (i < total) { ctx.save(); ctx.strokeStyle = C.green; ctx.globalAlpha = 0.85; ctx.lineWidth = 1.6; ctx.shadowColor = C.green; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(qx, qy); ctx.stroke(); ctx.restore(); }
   }
@@ -278,7 +278,7 @@ function sceneProve(ctx, t, A) {
   // residual panel
   const a = seg(t, 58.2, 59.2); if (a > 0) {
     const rx = 760, ry = 150, rw = 330, rh = 300; ctx.save(); ctx.globalAlpha = a; rr(ctx, rx, ry, rw, rh, 12); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = C.brand; ctx.stroke(); ctx.clip();
-    for (let i = 0; i < 160; i++) { ctx.fillStyle = `rgba(34,211,238,${0.15 + rnd(i) * 0.35})`; ctx.fillRect(rx + rnd(i + 1) * rw, ry + rnd(i + 2) * rh, 3, 3); }
+    for (let i = 0; i < 160; i++) { ctx.fillStyle = `rgba(56,189,248,${0.15 + rnd(i) * 0.35})`; ctx.fillRect(rx + rnd(i + 1) * rw, ry + rnd(i + 2) * rh, 3, 3); }
     ctx.restore(); txt(ctx, 'difference after alignment', rx, ry - 14, { s: 15, c: C.mute, a });
     txt(ctx, 'almost nothing left', rx, ry + rh + 36, { s: 24, c: C.green, w: 800, a: seg(t, 59.4, 60.2) });
   }
@@ -350,13 +350,13 @@ function render(ctx, t, A) {
   if (ca > 0 && ci > 0) { ctx.save(); ctx.globalAlpha = ca; txt(ctx, String(ci).padStart(2, '0'), 70, 76, { s: 52, c: C.brand, w: 900, f: 'Consolas, monospace' }); txt(ctx, ch.name.toUpperCase(), 140, 76, { s: 22, w: 800, c: C.ink }); ctx.restore(); }
   // letterbox + vignette + HUD
   ctx.fillStyle = '#e6eff7'; ctx.fillRect(0, 0, W, 30); ctx.fillRect(0, H - 30, W, 30);
-  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(30,27,75,0)'); v.addColorStop(1, 'rgba(30,27,75,.06)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(11,27,51,0)'); v.addColorStop(1, 'rgba(11,27,51,.06)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   txt(ctx, 'PROVENANCE · FORENSIC TWIN', 24, 20, { s: 12, c: C.mute, w: 800 }); txt(ctx, `${fmt(t)} / ${fmt(DUR)}`, W - 24, 20, { s: 12, c: C.mute, al: 'right', w: 700 });
   // subtitle
   const cap = CAPTIONS.find((c) => t >= c[0] && t < c[1]);
   if (cap) {
     const a = Math.min(seg(t, cap[0], cap[0] + 0.35), 1 - seg(t, cap[1] - 0.35, cap[1])); ctx.save(); ctx.globalAlpha = a; ctx.font = '600 24px Inter, system-ui, sans-serif';
-    const w = Math.min(W - 160, ctx.measureText(cap[2]).width + 56); rr(ctx, W / 2 - w / 2, H - 112, w, 56, 14); ctx.fillStyle = 'rgba(30,27,75,.86)'; ctx.fill();
+    const w = Math.min(W - 160, ctx.measureText(cap[2]).width + 56); rr(ctx, W / 2 - w / 2, H - 112, w, 56, 14); ctx.fillStyle = 'rgba(11,27,51,.86)'; ctx.fill();
     ctx.restore(); ctx.save(); ctx.globalAlpha = a; ctx.font = '600 24px Inter, system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(cap[2], W / 2, H - 84, W - 200); ctx.restore();
   }
 }

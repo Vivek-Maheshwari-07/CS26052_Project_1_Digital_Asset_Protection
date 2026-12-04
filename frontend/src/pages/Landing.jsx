@@ -1,9 +1,11 @@
-import { useContext, useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import { Logo, IconArrowRight, IconShield, IconFingerprint, IconScan } from '../components/Icons';
 import results from '../data/results.json';
 import ForensicScan from '../components/ForensicScan';
+import Tour from '../components/Tour';
+import FoolLab from '../components/FoolLab';
 import HashVsPerceptual from '../components/HashVsPerceptual';
 import { CountUp, useReveal } from '../lib/motion.jsx';
 import '../features.css';
@@ -46,6 +48,18 @@ export default function Landing() {
   const cta = authed ? '/dashboard' : '/signup';
   const rootRef = useRef(null);
   useReveal(rootRef);
+  // Guided tour: the hero button, or ?tour=1; presenter mode (auto-advancing) with P or ?tour=present.
+  const [tour, setTour] = useState(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('tour');
+    if (q) setTimeout(() => setTour(q === 'present' ? 'present' : 'guide'), 2600);
+    const key = (e) => {
+      if (e.target.closest?.('input, textarea, select')) return;
+      if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey) setTour((t) => (t ? t : 'present'));
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
 
   return (
     <div className="lp" ref={rootRef}>
@@ -59,6 +73,7 @@ export default function Landing() {
             <a href="#data" className="hide-sm">Test data</a>
             <Link to="/how-it-works" className="hide-sm">Tutorial</Link>
             <a href="#about" className="hide-sm">About</a>
+            <button type="button" className="lp-nav-tour hide-sm" onClick={() => setTour('guide')}>Tour</button>
             {authed ? <Link to="/dashboard" className="lp-btn primary">Open dashboard</Link>
               : <><Link to="/login">Log in</Link><Link to="/signup" className="lp-btn primary">Get started</Link></>}
           </div>
@@ -74,7 +89,7 @@ export default function Landing() {
           </p>
           <div className="lp-cta">
             <Link to={cta} className="lp-btn primary lg">Get started <IconArrowRight size={18} /></Link>
-            <a href="#results" className="lp-btn ghost lg">See the results</a>
+            <button type="button" className="lp-btn ghost lg lp-tour-btn" onClick={() => setTour('guide')}><span className="pulse" /> Take the tour</button>
           </div>
         </div>
         <div className="lp-hero-art">
@@ -95,6 +110,8 @@ export default function Landing() {
       )}
 
       <HashVsPerceptual />
+
+      <FoolLab />
 
       <section className="lp-sec" id="how" data-eyebrow="01 · The process">
         <h2 className="reveal">From upload to evidence in four steps</h2>
@@ -191,6 +208,7 @@ export default function Landing() {
           <Link to={cta} className="lp-btn lg">Get started <IconArrowRight size={18} /></Link>
         </div>
       </div>
+      <Tour open={!!tour} presenter={tour === 'present'} onClose={() => setTour(null)} />
       <p className="lp-foot">Student project demo. Figures come from our own test data and are listed with their limits above.</p>
     </div>
   );

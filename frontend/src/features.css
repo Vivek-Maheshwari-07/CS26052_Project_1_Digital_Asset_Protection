@@ -197,7 +197,7 @@
   .lp-steps, .lp-claims, .lp-purpose, .lp-data, .lp-team { grid-template-columns: 1fr 1fr; }
   .lp-two { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 620px) { .lp-steps, .lp-claims, .lp-purpose, .lp-data, .lp-team { grid-template-columns: 1fr; } .lp-strip { grid-template-columns: 1fr; } .lp-bar-row { grid-template-columns: 1fr 56px; } .lp-bar-row .lp-bar-track { grid-column: 1 / -1; order: 3; } .lp-links a.hide-sm { display: none; } }
+@media (max-width: 620px) { .lp-steps, .lp-claims, .lp-purpose, .lp-data, .lp-team { grid-template-columns: 1fr; } .lp-strip { grid-template-columns: 1fr; } .lp-bar-row { grid-template-columns: 1fr 56px; } .lp-bar-row .lp-bar-track { grid-column: 1 / -1; order: 3; } .lp-links a.hide-sm, .lp-links button.hide-sm { display: none; } }
 .lp-links a, .lp-btn { white-space: nowrap; }
 
 /* ---------------------------------------------------------- optical instrument motifs (15 Nov 2026) */
@@ -411,3 +411,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lp-card:hover, .lp-btn:hover, .lp-strip > div:hover { transform: none; }
 }
+
+.lp-nav-tour { border: 0; background: none; font: inherit; font-size: .92rem; color: var(--brand-ink); font-weight: 600; cursor: pointer; padding: 0; }
+.lp-nav-tour:hover { text-decoration: underline; text-underline-offset: 4px; }
+button.lp-btn { font: inherit; font-weight: 600; }

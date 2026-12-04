@@ -12,7 +12,7 @@
 
 .fs-stage {
   position: relative; aspect-ratio: 1000 / 618; border-radius: 14px; overflow: hidden; isolation: isolate;
-  background: radial-gradient(120% 90% at 50% 0%, #26235c 0%, var(--viewer) 70%);
+  background: radial-gradient(120% 90% at 50% 0%, #16305a 0%, var(--viewer) 70%);
 }
 .fs-stage::before { /* faint measurement grid inside the viewer */
   content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5;
@@ -30,7 +30,7 @@
 }
 .fs-stamp-sm {
   position: absolute; right: .5rem; bottom: .55rem; z-index: 3; font-family: var(--mono); font-size: .6rem; text-transform: uppercase; letter-spacing: .08em;
-  padding: .2rem .45rem; border: 1px solid rgb(var(--signal-rgb) / .7); color: #a5f3fc; border-radius: 5px; background: rgb(var(--scrim-rgb) / .6);
+  padding: .2rem .45rem; border: 1px solid rgb(var(--signal-rgb) / .7); color: #bae6fd; border-radius: 5px; background: rgb(var(--scrim-rgb) / .6);
   transform: rotate(-4deg); animation: fs-press .5s .3s cubic-bezier(.3, 1.6, .5, 1) both;
 }
 @keyframes fs-press { from { opacity: 0; transform: rotate(-4deg) scale(1.8); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }

@@ -2,36 +2,36 @@
    Provenance — design tokens
    ============================================================ */
 :root {
-  /* Indigo Mist: a cool, lightly indigo-tinted light theme. Indigo is the brand, cyan is the "scanner" signal
-     (scan lines, keypoints, highlights; its dark teal is used for text), mint = Evidence, amber = Lead, rose = no match.
-     Text pairs meet WCAG AA: ink 15:1, muted 6:1, white on brand 6.3:1, status text on its soft fill 5:1 or better. */
-  --bg: #f5f6fe;              /* indigo mist */
-  --bg-rgb: 245 246 254;
+  /* Cobalt Blueprint: a cool, blueprint-white light theme. Cobalt is the brand, sky blue is the "scanner" signal
+     (scan lines, keypoints, highlights; its deep sky is used for text), green = Evidence, amber = Lead, rose = no match.
+     Text pairs meet WCAG AA: ink 16:1, muted 6.4:1, white on brand 6.7:1, status text on its soft fill 5:1 or better. */
+  --bg: #f5f8fc;              /* blueprint white */
+  --bg-rgb: 245 248 252;
   --surface: #ffffff;
-  --surface-2: #eceefc;       /* sunk areas: wells, table heads, skeletons */
-  --ink: #1e1b4b;
-  --ink-rgb: 30 27 75;
-  --ink-2: #34366b;
-  --muted: #565a86;
-  --faint: #62668f;
-  --line: #e0e3fb;
-  --line-strong: #c7cbf5;
-  --edge: #7f84bd;            /* edges of inputs and controls: 3:1 against white */
+  --surface-2: #eaf0f8;       /* sunk areas: wells, table heads, skeletons */
+  --ink: #0b1b33;
+  --ink-rgb: 11 27 51;
+  --ink-2: #22344f;
+  --muted: #4a5b75;
+  --faint: #56677f;
+  --line: #dde6f2;
+  --line-strong: #c3d0e3;
+  --edge: #7d8ca6;            /* edges of inputs and controls: 3:1 against white */
 
-  --brand: #4f46e5;           /* indigo: actions, links (white on it 6.3:1) */
-  --brand-rgb: 79 70 229;
-  --brand-2: #6366f1;
-  --brand-ink: #3730a3;
-  --brand-soft: #eef0ff;
-  --brand-line: #c7cbf5;
-  --grad: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
-  --grad-signal: linear-gradient(100deg, #4f46e5 0%, #6366f1 45%, #06b6d4 100%);
-  --signal: #22d3ee;          /* cyan scanner light: lines, dots, glows only, never body text */
-  --signal-rgb: 34 211 238;
-  --signal-ink: #0e7490;      /* cyan as readable text */
-  --viewer: #1a1840;          /* image inspection backdrop: deep indigo, the only dark surface */
-  --scrim-rgb: 22 20 56;
-  --scan-rgb: 34 211 238;
+  --brand: #1d4ed8;           /* cobalt: actions, links (white on it 6.7:1) */
+  --brand-rgb: 29 78 216;
+  --brand-2: #2563eb;
+  --brand-ink: #1e40af;
+  --brand-soft: #eaf1fe;
+  --brand-line: #c3d5f7;
+  --grad: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+  --grad-signal: linear-gradient(100deg, #1d4ed8 0%, #2563eb 45%, #0ea5e9 100%);
+  --signal: #38bdf8;          /* sky scanner light: lines, dots, glows only, never body text */
+  --signal-rgb: 56 189 248;
+  --signal-ink: #0369a1;      /* sky as readable text */
+  --viewer: #0b1b33;          /* image inspection backdrop: deep navy, the only dark surface */
+  --scrim-rgb: 8 20 40;
+  --scan-rgb: 56 189 248;
 
   --ok: #047857;
   --ok-rgb: 4 120 87;
@@ -47,9 +47,9 @@
   --bad-ink: #9f1239;
   --bad-soft: #ffe8ee;
   --bad-line: #fecdd8;
-  --seal: #0e7490;            /* registration stamps, timestamps, section numbers */
-  --seal-rgb: 14 116 144;
-  --seal-soft: #e0f6fb;
+  --seal: #0369a1;            /* registration stamps, timestamps, section numbers */
+  --seal-rgb: 3 105 161;
+  --seal-soft: #e0f2fe;
   --notary: var(--seal);
   --notary-soft: var(--seal-soft);
 
@@ -59,7 +59,7 @@
   --shadow-sm: 0 1px 2px rgb(var(--ink-rgb) / .07);
   --shadow-md: 0 6px 20px -6px rgb(var(--ink-rgb) / .14), 0 2px 6px -2px rgb(var(--ink-rgb) / .07);
   --shadow-lg: 0 24px 60px -18px rgb(var(--ink-rgb) / .3);
-  --ring: 0 0 0 4px rgb(99 102 241 / .28);
+  --ring: 0 0 0 4px rgb(37 99 235 / .28);
 
   --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
@@ -1041,3 +1041,6 @@ img { display: block; max-width: 100%; }
 .suspect img, .verify-media img, .pl-evidence img { max-height: 70vh; object-fit: contain; background: var(--viewer); }
 .dz-nopreview { display: grid; justify-items: center; gap: .4rem; padding: 2.4rem 1.4rem; text-align: center; color: var(--muted); font-size: .88rem; }
 .dz-nopreview strong { color: var(--ink); word-break: break-all; }
+
+.attack-note { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; padding: .7rem 1rem; border-radius: 12px; background: var(--bad-soft); border: 1px solid var(--bad-line); color: var(--bad-ink); font-size: .9rem; }
+.attack-note b { font-family: var(--mono); font-weight: 600; font-size: .82rem; }

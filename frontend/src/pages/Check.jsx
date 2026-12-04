@@ -9,6 +9,7 @@ import PipelineLive from '../components/PipelineLive';
 import Seal from '../components/Seal';
 import BoothLabel from '../components/BoothLabel';
 import useJob from '../lib/useJob';
+import { takePendingCheck } from '../lib/handoff';
 
 function Summary({ check, guest }) {
   const top = check.results[0];
@@ -89,6 +90,14 @@ export default function Check() {
   const [error, setError] = useState(null);
   const [running, setRunning] = useState(false);
   const job = useJob();
+  // A copy edited in the landing page's Fool-It lab arrives here and is checked straight away.
+  const [autoRun, setAutoRun] = useState(false);
+  const [attackNote, setAttackNote] = useState(null);
+  useEffect(() => {
+    if (checkId) return;
+    const p = takePendingCheck();
+    if (p) { setImageFile(p.file); setAttackNote(p.note); setAutoRun(true); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Load a past check from history
   useEffect(() => {
@@ -120,6 +129,10 @@ export default function Check() {
       setError(err.message);
     }
   };
+
+  useEffect(() => {
+    if (autoRun && imageFile) { setAutoRun(false); scan(); }
+  }, [autoRun, imageFile]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finishScan = () => {
     const data = job.result;
@@ -179,6 +192,7 @@ export default function Check() {
         </p>
       </header>
 
+      {attackNote && running && <div className="attack-note"><IconShield size={16} /> Testing your edited copy: <b>{attackNote}</b></div>}
       {running && imageFile && (
         <PipelineLive kind="check" file={imageFile} events={job.events} status={job.status} elapsed={job.elapsed} onComplete={finishScan} />
       )}

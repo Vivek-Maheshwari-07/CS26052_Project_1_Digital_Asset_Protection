@@ -86,7 +86,7 @@ export default function ForensicScan() {
 
         <svg className="fs-links" viewBox={`0 0 ${W * 2 + GAP} ${H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <linearGradient id="fs-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W * 2 + GAP} y2="0"><stop offset="0" stopColor="#6366f1" /><stop offset="1" stopColor="#22d3ee" /></linearGradient>
+            <linearGradient id="fs-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W * 2 + GAP} y2="0"><stop offset="0" stopColor="#2563eb" /><stop offset="1" stopColor="#38bdf8" /></linearGradient>
           </defs>
           {PTS.map(([x, y], i) => {
             const x1 = (x / 100) * W, y1 = (y / 100) * H, x2 = W + GAP + ((100 - x) / 100) * W;
