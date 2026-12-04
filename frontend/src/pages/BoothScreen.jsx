@@ -77,7 +77,7 @@ export default function BoothScreen() {
             )}
             <ol className="bsx-steps">
               <li><b>1</b><span><strong>Scan</strong> the code. Same Wi-Fi or hotspot as this laptop.</span></li>
-              <li><b>2</b><span><strong>Edit</strong> any work below: crop, filter, screenshot, anything.</span></li>
+              <li><b>2</b><span><strong>Edit</strong> any work from the gallery: crop, filter, screenshot, anything.</span></li>
               <li><b>3</b><span><strong>Upload</strong> your copy. We try to find the original.</span></li>
             </ol>
           </aside>
