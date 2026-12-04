@@ -26,7 +26,9 @@ def check(client, headers, image=None):
                        headers=headers)
 
 
-def test_booth_is_off_by_default(client, override_db):
+def test_booth_is_off_by_default(client, override_db, monkeypatch):
+    monkeypatch.setattr(settings, "BOOTH_MODE", False)  # the default, whatever backend/.env says
+    monkeypatch.setattr(settings, "BOOTH_GALLERY_USERNAME", "")
     assert client.get("/api/booth").json() == {"enabled": False, "ready": False, "gallery": []}
     assert client.post("/api/booth/session").status_code == 404
 
