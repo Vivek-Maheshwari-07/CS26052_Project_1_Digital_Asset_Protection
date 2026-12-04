@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AuthContext } from '../AuthContext';
 import { apiClient, mediaUrl } from '../api/client';
 import Dropzone from '../components/Dropzone';
 import { IconScan, IconAlert, IconArrowRight, IconShield, IconCheck, IconArrowLeft } from '../components/Icons';
 import { verdictMeta, gateMeta, outcomeMeta, formatDate, relativeTime } from '../lib/format';
 import PipelineLive from '../components/PipelineLive';
+import BoothLabel from '../components/BoothLabel';
 import useJob from '../lib/useJob';
 
-function Summary({ check }) {
+function Summary({ check, guest }) {
   const top = check.results[0];
   const meta = outcomeMeta(check);
   const claim = check.gate_claim;
@@ -32,9 +34,11 @@ function Summary({ check }) {
       <div className="verdict-banner tone-ok">
         <span className="vb-icon"><IconCheck size={22} /></span>
         <div>
-          <strong>{check.results.length === 0 ? 'No registered work to compare against' : 'No registered work matches this image'}</strong>
+          <strong>{guest ? 'No gallery work matches this image. Did you fool us? Tell us below.'
+            : check.results.length === 0 ? 'No registered work to compare against' : 'No registered work matches this image'}</strong>
           <p>
-            {top ? 'None of your registered works is close enough to this image to report.' : 'Only your own registered works are searched. Register a work first to be able to check copies of it.'}
+            {top ? (guest ? 'Nothing in the booth gallery is close enough to this image to report.' : 'None of your registered works is close enough to this image to report.')
+              : (guest ? 'Nothing in the booth gallery is close to this image.' : 'Only your own registered works are searched. Register a work first to be able to check copies of it.')}
             {check.gate?.error && ' Geometric verification was unavailable for this check, so only a similarity search was used.'}
           </p>
         </div>
@@ -76,6 +80,7 @@ function MatchCard({ match, checkId, rank, claim }) {
 
 export default function Check() {
   const { checkId } = useParams();
+  const guest = Boolean(useContext(AuthContext).user?.is_guest);
   const navigate = useNavigate();
   const [imageFile, setImageFile] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -143,9 +148,10 @@ export default function Check() {
             <p className="muted small">{check.filename || 'Uploaded image'} · checked {relativeTime(check.created_at)}</p>
           </aside>
           <section>
-            <Summary check={check} />
+            <Summary check={check} guest={guest} />
+            {guest && <BoothLabel key={check.id} checkId={check.id} />}
             <h3 className="section-title">
-              {relevant.length ? `${relevant.length} related work${relevant.length > 1 ? 's' : ''} in your registry` : 'Closest entries in your registry'}
+              {relevant.length ? `${relevant.length} related work${relevant.length > 1 ? 's' : ''} in ${guest ? 'the gallery' : 'your registry'}` : `Closest entries in ${guest ? 'the gallery' : 'your registry'}`}
             </h3>
             <div className="match-list">
               {shown.map((m, i) => (
@@ -163,11 +169,12 @@ export default function Check() {
   return (
     <div className="page-enter">
       <header className="page-head">
-        <p className="eyebrow">Check a copy</p>
-        <h1 className="page-title">Check a suspected copy</h1>
+        <p className="eyebrow">{guest ? 'Live challenge' : 'Check a copy'}</p>
+        <h1 className="page-title">{guest ? 'Upload your copy' : 'Check a suspected copy'}</h1>
         <p className="page-subtitle">
-          Found your work somewhere else? Upload the image you found. We compare it only against your own registered works, even if it
-          was cropped, filtered or recompressed, and show the evidence if the pixels agree.
+          {guest
+            ? 'Photographed, cropped, filtered, screenshotted or re-posted: upload your copy of a gallery work and we will find the original and show exactly what you changed.'
+            : 'Found your work somewhere else? Upload the image you found. We compare it only against your own registered works, even if it was cropped, filtered or recompressed, and show the evidence if the pixels agree.'}
         </p>
       </header>
 
@@ -189,7 +196,9 @@ export default function Check() {
           <ul className="explainer">
             <li><IconScan size={16} /> <span><strong>Find</strong> your works that look like this image, even after crops, flips or colour changes.</span></li>
             <li><IconShield size={16} /> <span><strong>Align and compare</strong> the pixels. Evidence is shown only when aligned pixels agree; otherwise it is a lead for you to review.</span></li>
-            <li><IconCheck size={16} /> <span>Every check is saved to <Link to="/dashboard?tab=checks">your check history</Link>.</span></li>
+            {guest
+              ? <li><IconCheck size={16} /> <span>Booth uploads are deleted at the end of each day.</span></li>
+              : <li><IconCheck size={16} /> <span>Every check is saved to <Link to="/dashboard?tab=checks">your check history</Link>.</span></li>}
           </ul>
         </div>
       </div>

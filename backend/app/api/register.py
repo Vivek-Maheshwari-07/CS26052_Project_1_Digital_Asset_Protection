@@ -73,7 +73,10 @@ async def read_limited(upload: UploadFile) -> bytes:
     data = await upload.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "Images must be 20 MB or smaller.")
-    return data
+    try:
+        return ingestion.browser_safe(data)  # iPhone HEIC -> JPEG before anything else sees it
+    except ingestion.InvalidImageError as e:
+        raise HTTPException(400, str(e))
 
 
 def read_upload(image_bytes: bytes) -> tuple:
@@ -198,6 +201,8 @@ async def _register(db, current_user, image_bytes: bytes, owner_name: str, title
         if progress:
             progress(stage, **data)
 
+    if current_user.get("is_guest"):
+        raise HTTPException(403, "Booth visitors can check images but not register them.")
     owner_name, title = owner_name.strip(), title.strip()
     if not owner_name or not title:
         raise HTTPException(400, "Title and owner name are required.")

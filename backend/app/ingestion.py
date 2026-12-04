@@ -23,12 +23,21 @@ import io
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+try:  # iPhones save photos as HEIC by default; Pillow only opens them with this plugin
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:  # optional: without it, HEIC uploads get the usual "not a supported image" 400
+    pass
+
 
 class InvalidImageError(ValueError):
     """Raised for anything that isn't a safe, decodable image."""
 
 
 FLATTEN_BACKGROUND = (255, 255, 255)
+
+# Formats we can decode but browsers can't display (Chrome has no HEIC support).
+BROWSER_UNSAFE_FORMATS = {"HEIF"}
 
 
 def to_rgb(img: Image.Image) -> Image.Image:
@@ -78,3 +87,17 @@ def to_bytes(img: Image.Image, fmt: str = "JPEG", quality: int = 92) -> bytes:
     kwargs = {"quality": quality, "optimize": True} if save_fmt == "JPEG" else {}
     img.save(buf, format=save_fmt, **kwargs)
     return buf.getvalue()
+
+
+def browser_safe(image_bytes: bytes) -> bytes:
+    """HEIC/HEIF uploads re-encoded as a high-quality JPEG; anything else returned unchanged.
+
+    Done once on arrival, so every later stage (fingerprints, gate, storage) sees the same JPEG."""
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as probe:
+            fmt = probe.format
+    except Exception:
+        return image_bytes  # not our job to reject it here: normalize() reports the real error
+    if fmt not in BROWSER_UNSAFE_FORMATS:
+        return image_bytes
+    return to_bytes(normalize(image_bytes), "JPEG", quality=95)
