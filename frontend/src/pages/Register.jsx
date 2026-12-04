@@ -25,9 +25,9 @@ function DuplicateNotice({ conflict, onOverride, loading }) {
         {m.image_url && <img src={mediaUrl(m.image_url)} alt="" />}
         <div>
           {m.title && <p><strong>{m.title}</strong></p>}
-          <p className="muted small">Registered by {m.owner_name} on {formatDate(m.created_at)}</p>
-          <p className="muted small">Similarity {(m.confidence * 100).toFixed(1)}%</p>
-          <Link className="small" to={verifyPath(m.id)} target="_blank">View registry record</Link>
+          {m.owner_name && <p className="muted small">Registered by {m.owner_name} on {formatDate(m.created_at)}</p>}
+          {m.confidence != null && <p className="muted small">Similarity {(m.confidence * 100).toFixed(1)}%</p>}
+          {m.id && <Link className="small" to={verifyPath(m.id)} target="_blank">View registry record</Link>}
         </div>
       </div>
       {conflict.can_override ? (
@@ -140,7 +140,7 @@ export default function Register() {
             </div>
             <div className="action-row subtle">
               <button className="link-btn strong" onClick={reset}><IconPlus size={15} /> Register another</button>
-              <Link className="link-btn" to="/dashboard"><IconGrid size={15} /> Go to portfolio</Link>
+              <Link className="link-btn" to="/dashboard"><IconGrid size={15} /> Go to dashboard</Link>
             </div>
           </div>
         </div>
@@ -152,8 +152,8 @@ export default function Register() {
     <div className="page-enter">
       <header className="page-head">
         <p className="eyebrow">New registration</p>
-        <h1 className="page-title">Register original work</h1>
-        <p className="page-subtitle">Upload the original file. We fingerprint it, timestamp it, and add it to your portfolio.</p>
+        <h1 className="page-title">Register an original work</h1>
+        <p className="page-subtitle">Upload the original file. We fingerprint it, add it to a tamper-evident registry and timestamp it, and you get a certificate of when it was registered.</p>
       </header>
 
       {loading && imageFile && (
@@ -178,7 +178,7 @@ export default function Register() {
 
           {(
             <button className="btn btn-primary btn-block" disabled={!imageFile || !title.trim() || !ownerName.trim()}>
-              <IconShield size={17} /> Register & fingerprint
+              <IconShield size={17} /> Register this work
             </button>
           )}
 
@@ -186,6 +186,7 @@ export default function Register() {
             <li><IconFingerprint size={16} /> <span><strong>Six fingerprint layers:</strong> file hash, perceptual hash, CLIP and DINOv2 embeddings, SIFT features and the registry hash, all listed on your certificate.</span></li>
             <li><IconShield size={16} /> <span><strong>Tamper-evident:</strong> each entry is hashed together with the one before it.</span></li>
             <li><IconClock size={16} /> <span><strong>Timestamped:</strong> the hash is anchored in Bitcoin via OpenTimestamps.</span></li>
+            <li><IconCheck size={16} /> <span><strong>What it proves:</strong> when this file was registered, not who created it. Keep your source files too.</span></li>
           </ul>
         </form>
       </div>

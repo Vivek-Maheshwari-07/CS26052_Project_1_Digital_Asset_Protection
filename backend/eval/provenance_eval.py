@@ -40,7 +40,6 @@ def predict(raw: bytes) -> dict:
         out.update(decodable=False, decode_error=str(e))
     o = check_origin(raw)
     c = o.c2pa or {}
-    state = (c.get("validation_state") or "").lower()
     out.update(c2pa_found=bool(c.get("found")), c2pa_state=c.get("validation_state"), c2pa_error=c.get("error", ""),
                c2pa_verdict=c.get("verdict"), c2pa_codes=";".join(c.get("failure_codes") or []),
                c2pa_generator=c.get("claim_generator"), c2pa_source_types=";".join(c.get("digital_source_types") or []),

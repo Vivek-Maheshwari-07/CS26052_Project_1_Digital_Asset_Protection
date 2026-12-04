@@ -90,6 +90,36 @@ def embed_dino_crops(image: Image.Image) -> np.ndarray:
     return embed_dino_batch(crop_views(image))
 
 
+def tile_boxes(size: Tuple[int, int], scales: Tuple[float, ...], limit: int) -> List[Tuple[int, int, int, int]]:
+    """Square windows over the query: for each scale a window of that share of the shorter side, stepped by half a window.
+
+    A registered photo that is only part of the query (collage, picture-in-picture) then fills at least one window.
+    """
+    w, h = size
+    short = min(w, h)
+    boxes: List[Tuple[int, int, int, int]] = []
+    for s in scales:
+        side = max(32, int(round(short * s)))
+        step = max(1, side // 2)
+        xs = list(range(0, max(1, w - side) + 1, step))
+        ys = list(range(0, max(1, h - side) + 1, step))
+        if xs[-1] + side < w:
+            xs.append(w - side)
+        if ys[-1] + side < h:
+            ys.append(h - side)
+        boxes += [(x, y, x + side, y + side) for y in ys for x in xs]
+    boxes = list(dict.fromkeys(boxes))  # drop duplicates (a window equal to the image appears once)
+    if len(boxes) > limit:
+        pick = np.linspace(0, len(boxes) - 1, limit).round().astype(int)
+        boxes = [boxes[i] for i in sorted(set(pick))]
+    return boxes
+
+
+def embed_dino_tiles(image: Image.Image) -> np.ndarray:
+    boxes = tile_boxes(image.size, tuple(settings.query_tile_scales), settings.query_tile_max)
+    return embed_dino_batch([image.crop(b) for b in boxes])
+
+
 async def compute_embeddings_async(image: Image.Image) -> dict:
     """Embed the query in every orientation (batched): arrays of shape (len(QUERY_VIEWS), dim)."""
     async with _inference_semaphore:
@@ -115,6 +145,7 @@ class Candidate:
     lead_score: float = 0.0
     lead_margin: float = 0.0
     via_crop: bool = False  # the DINO score came from a crop vector, not the whole-image vector
+    via_tile: bool = False  # the DINO score came from a window of the query (query tiles), not the whole query
 
 
 class DualIndex:
@@ -201,10 +232,12 @@ def score_index(index: DualIndex, embs: dict) -> tuple[np.ndarray, np.ndarray, n
     return c_scores, np.maximum(d_full, d_crop), d_crop > d_full
 
 
-async def retrieve(image: Image.Image, db, owner_id: Optional[str] = None) -> Tuple[List[Candidate], float]:
+async def retrieve(image: Image.Image, db, owner_id: Optional[str] = None,
+                   exclude_ids: Optional[set] = None) -> Tuple[List[Candidate], float]:
     """Search both indices (all query orientations, whole-image and crop vectors).
 
     Returns the candidate list (union of the top-k by CLIP and by DINO) and the lead score.
+    `exclude_ids` leaves those works out of the search (used by the leave-one-out evaluation, never by the app).
     """
     embs = await compute_embeddings_async(image)
     await dual_index.sync(db)
@@ -213,12 +246,28 @@ async def retrieve(image: Image.Image, db, owner_id: Optional[str] = None) -> Tu
         return [], 0.0
 
     c_scores, d_scores, from_crop = score_index(dual_index, embs)
+    from_tile = np.zeros(len(dual_index.ids), dtype=bool)
     if owner_id is not None:  # only the caller's own works are searched
         mine = np.array([o == owner_id for o in dual_index.owners])
         if not mine.any():
             return [], 0.0
         c_scores = np.where(mine, c_scores, -2.0)
         d_scores = np.where(mine, d_scores, -2.0)
+
+    if exclude_ids:
+        drop = np.array([w in exclude_ids for w in dual_index.ids])
+        c_scores = np.where(drop, -2.0, c_scores)
+        d_scores = np.where(drop, -2.0, d_scores)
+
+    if settings.query_tiles and float(d_scores.max()) < settings.query_tile_trigger:
+        # No whole-image match is strong among the searchable works: the registered photo may be only a part of the query
+        # (collage, picture-in-picture), so score windows of the query against each work's whole-image vector as well.
+        async with _inference_semaphore:
+            tile_embs = await asyncio.to_thread(embed_dino_tiles, image)
+        t_scores = (dual_index.dino_emb @ tile_embs.T).max(axis=1)
+        t_scores = np.where(d_scores < -1.5, -2.0, t_scores)  # works that are masked out stay masked
+        from_tile = t_scores > d_scores
+        d_scores = np.maximum(d_scores, t_scores)
 
     k = settings.k_candidates
     c_top = _top_k(c_scores, k)
@@ -228,7 +277,7 @@ async def retrieve(image: Image.Image, db, owner_id: Optional[str] = None) -> Tu
 
     candidates = []
     for idx in set(c_top).union(set(d_top)):
-        if owner_id is not None and d_scores[idx] < -1.5 and c_scores[idx] < -1.5:
+        if d_scores[idx] < -1.5 and c_scores[idx] < -1.5:  # masked out (other owners, or excluded)
             continue
         wid = dual_index.ids[idx]
         candidates.append(Candidate(
@@ -237,7 +286,8 @@ async def retrieve(image: Image.Image, db, owner_id: Optional[str] = None) -> Tu
             dino_sim=float(d_scores[idx]),
             clip_rank=c_ranks.get(wid, 999),
             dino_rank=d_ranks.get(wid, 999),
-            via_crop=bool(from_crop[idx]),
+            via_crop=bool(from_crop[idx]) and not bool(from_tile[idx]),
+            via_tile=bool(from_tile[idx]),
         ))
     candidates.sort(key=lambda c: c.dino_sim, reverse=True)
 

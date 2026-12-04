@@ -165,12 +165,12 @@ function GradeVisual({ g4s, g5 }) {
       {meta ? (
         <div className={`pl-verdict tone-${meta.tone}`}><strong>{meta.label}</strong><small>{meta.grade === 'evidence' ? 'Evidence grade' : 'A lead: a person should review it'}</small></div>
       ) : (
-        <div className="pl-verdict tone-ok"><strong>No match found</strong><small>Nothing in your registry links to this image</small></div>
+        <div className="pl-verdict tone-ok"><strong>Nothing found</strong><small>No work in your registry links to this image</small></div>
       )}
-      {g5?.evidence_paths?.overlay && (
+      {g5?.evidence_urls?.overlay && (
         <div className="pl-evidence">
-          {['overlay', 'heatmap', 'changes'].filter((k) => g5.evidence_paths[k]).map((k) => (
-            <figure key={k}><img src={mediaUrl(`/uploads/${g5.evidence_paths[k]}`)} alt={k} /><figcaption>{k === 'changes' ? 'changed regions' : k}</figcaption></figure>
+          {['overlay', 'heatmap', 'changes'].filter((k) => g5.evidence_urls[k]).map((k) => (
+            <figure key={k}><img src={mediaUrl(g5.evidence_urls[k])} alt={k} /><figcaption>{k === 'changes' ? 'changed regions' : k}</figcaption></figure>
           ))}
         </div>
       )}

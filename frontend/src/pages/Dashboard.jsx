@@ -4,13 +4,15 @@ import { apiClient, mediaUrl, certificateUrl } from '../api/client';
 import { AuthContext } from '../AuthContext';
 import Masonry from '../components/Masonry';
 import WorkModal from '../components/WorkModal';
-import ScoreRing from '../components/ScoreRing';
 import {
   IconSearch, IconPlus, IconDownload, IconImage, IconShield, IconClock, IconGrid, IconAlert, IconClose,
   IconScan, IconArrowRight,
 } from '../components/Icons';
-import { relativeTime, verdictMeta } from '../lib/format';
+import { relativeTime, outcomeMeta, gateMeta } from '../lib/format';
 import '../features.css';
+
+// The sample library of placeholder works is a demo aid, not part of the delivered product (build with VITE_SHOW_SAMPLES=1).
+const SHOW_SAMPLES = import.meta.env.VITE_SHOW_SAMPLES === '1';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -133,15 +135,19 @@ function SkeletonGrid() {
   );
 }
 
-function RegistryBadge() {
+/** Integrity of the shared, tamper-evident registry, phrased for this account only: the chain is verified as a whole, but only
+ *  the user's own number of works is shown (the total across all accounts is not this user's business). Hidden until they register. */
+function RegistryBadge({ ownCount }) {
   const [status, setStatus] = useState(null);
-  useEffect(() => { apiClient('/api/registry/status').then(setStatus).catch(() => {}); }, []);
-  if (!status) return null;
+  useEffect(() => { if (ownCount > 0) apiClient('/api/registry/status').then(setStatus).catch(() => {}); }, [ownCount]);
+  if (!status || ownCount === 0) return null;
   return (
     <span className={`registry-badge ${status.valid ? 'ok' : 'bad'}`}
-      title={status.head_hash ? `Latest entry hash: ${status.head_hash}` : 'Registry is empty'}>
+      title="Every registration is hash-chained to the one before it; the whole chain was re-verified just now.">
       <span className="dot" />
-      {status.valid ? `Registry intact · ${status.length} entr${status.length === 1 ? 'y' : 'ies'} verified` : 'Registry integrity check failed'}
+      {status.valid
+        ? `Registry verified · your ${ownCount} work${ownCount === 1 ? ' is' : 's are'} on record`
+        : 'Registry integrity check failed: contact the administrator'}
     </span>
   );
 }
@@ -152,7 +158,7 @@ function History({ checks }) {
       <div className="empty-state">
         <span className="empty-icon brand"><IconScan size={26} /></span>
         <h3>No checks yet</h3>
-        <p>When you find a suspicious image online, check it against the registry. Results are saved here.</p>
+        <p>When you find a suspicious image online, check it against your registered works. Results are saved here.</p>
         <Link to="/check" className="btn btn-primary"><IconScan size={16} /> Check an image</Link>
       </div>
     );
@@ -160,17 +166,15 @@ function History({ checks }) {
   return (
     <div className="history-list">
       {checks.map((c, i) => {
-        const meta = verdictMeta(c.top_verdict);
+        const meta = outcomeMeta(c);
         return (
           <Link key={c.id} to={`/check/${c.id}`} className="history-row" style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}>
             <div className="match-thumb"><img src={mediaUrl(c.query_image_url)} alt="" loading="lazy" /></div>
             <div className="match-info">
-              <strong>{c.top_verdict === 'no_match' ? 'No match found' : `Matched “${c.top_title}”`}</strong>
+              <strong>{meta.label}</strong>
               <span className="muted small">{c.filename || 'Uploaded image'} · {relativeTime(c.created_at)}</span>
             </div>
-            <span className={`chip tone-chip tone-${meta.tone}`}>{meta.label}</span>
-            <span className="muted small hide-sm">{c.match_count} match{c.match_count === 1 ? '' : 'es'}</span>
-            <ScoreRing value={c.top_confidence} verdict={c.top_verdict} size={48} stroke={5} />
+            <span className={`chip tone-chip tone-${meta.tone}`}>{meta.short}</span>
             <IconArrowRight size={18} className="match-go" />
           </Link>
         );
@@ -182,7 +186,7 @@ function History({ checks }) {
 export default function Dashboard() {
   const { user } = useContext(AuthContext);
   const [params, setParams] = useSearchParams();
-  const tab = ['works', 'checks'].includes(params.get('tab')) ? params.get('tab') : 'discover';
+  const tab = ['works', 'checks', ...(SHOW_SAMPLES ? ['discover'] : [])].includes(params.get('tab')) ? params.get('tab') : (SHOW_SAMPLES ? 'discover' : 'works');
   const [works, setWorks] = useState([]);
   const [checks, setChecks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -223,14 +227,14 @@ export default function Dashboard() {
 
   const stats = useMemo(() => {
     const latest = works.reduce((a, w) => (!a || new Date(w.created_at) > new Date(a) ? w.created_at : a), null);
-    const flagged = checks.filter((c) => c.top_verdict !== 'no_match').length;
+    const flagged = checks.filter((c) => c.gate_claim && gateMeta(c.gate_claim.classification)?.grade === 'evidence').length;
     return { total: works.length, flagged, latest };
   }, [works, checks]);
 
   const openIndex = visible.findIndex((w) => w.id === openId);
   const openWork = openIndex >= 0 ? visible[openIndex] : null;
   const firstName = (user?.full_name || user?.username || '').split(' ')[0];
-  const setTab = (t) => setParams(t === 'discover' ? {} : { tab: t }, { replace: true });
+  const setTab = (t) => setParams(t === (SHOW_SAMPLES ? 'discover' : 'works') ? {} : { tab: t }, { replace: true });
 
   return (
     <div className="dashboard page-enter">
@@ -238,20 +242,20 @@ export default function Dashboard() {
         <div>
           <p className="eyebrow">{greeting()}{firstName ? `, ${firstName}` : ''}</p>
           <h1 className="dash-title">Your dashboard</h1>
-          <p className="dash-sub">Register originals, check suspected copies, and browse the sample library.</p>
-          <RegistryBadge />
+          <p className="dash-sub">Register your originals and check suspected copies against them.</p>
+          <RegistryBadge ownCount={loading ? 0 : works.length} />
         </div>
       </header>
 
       <section className="action-cards" aria-label="Main actions">
         <Link to="/works/new" className="action-card">
           <span className="ac-icon"><IconPlus size={26} /></span>
-          <div><h3>Register your work</h3><p>Upload an original, watch it fingerprinted six ways, and get a certificate of proof.</p></div>
+          <div><h3>Register your work</h3><p>Upload an original, watch it fingerprinted six ways, and get a certificate of registration.</p></div>
           <IconArrowRight size={20} className="ac-go" />
         </Link>
         <Link to="/check" className="action-card">
           <span className="ac-icon"><IconScan size={26} /></span>
-          <div><h3>Check a suspected copy</h3><p>Compare an image against your own registered works and get a detailed evidence report.</p></div>
+          <div><h3>Check a suspected copy</h3><p>Compare an image against your own registered works and see the evidence, or why there is none.</p></div>
           <IconArrowRight size={20} className="ac-go" />
         </Link>
       </section>
@@ -263,7 +267,7 @@ export default function Dashboard() {
         </div>
         <button className="stat stat-link" onClick={() => setTab('checks')}>
           <span className="stat-icon pink"><IconScan /></span>
-          <div><strong>{loading ? '–' : stats.flagged}</strong><span>Copies detected in {checks.length} check{checks.length === 1 ? '' : 's'}</span></div>
+          <div><strong>{loading ? '–' : stats.flagged}</strong><span>Evidence found in {checks.length} check{checks.length === 1 ? '' : 's'}</span></div>
         </button>
         <div className="stat">
           <span className="stat-icon amber"><IconClock /></span>
@@ -273,14 +277,16 @@ export default function Dashboard() {
 
       <div className="toolbar">
         <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'discover'} className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}>
-            <IconSearch size={16} /> Discover
-          </button>
+          {SHOW_SAMPLES && (
+            <button role="tab" aria-selected={tab === 'discover'} className={tab === 'discover' ? 'active' : ''} onClick={() => setTab('discover')}>
+              <IconSearch size={16} /> Sample library
+            </button>
+          )}
           <button role="tab" aria-selected={tab === 'works'} className={tab === 'works' ? 'active' : ''} onClick={() => setTab('works')}>
             <IconGrid size={16} /> My works <span className="count">{works.length}</span>
           </button>
           <button role="tab" aria-selected={tab === 'checks'} className={tab === 'checks' ? 'active' : ''} onClick={() => setTab('checks')}>
-            <IconScan size={16} /> Match history <span className="count">{checks.length}</span>
+            <IconScan size={16} /> Check history <span className="count">{checks.length}</span>
           </button>
         </div>
         {tab === 'works' && !loading && !error && works.length > 0 && (
@@ -301,7 +307,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      {tab === 'discover' ? (
+      {tab === 'discover' && SHOW_SAMPLES ? (
         <Discover />
       ) : loading ? (
         <SkeletonGrid />

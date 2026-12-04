@@ -44,7 +44,8 @@ def test_check_returns_gate_verdict_with_evidence_urls(client, signup, gate_on, 
         fake_verdict("TIER1", work_id, {"overlay": "evidence/c/overlay.jpg"})))
     body = _check(client, headers).json()
     assert body["gate"]["claims"][0]["classification"] == "TIER1"
-    assert body["gate"]["evidence_urls"] == {"overlay": "/uploads/evidence/c/overlay.jpg"}
+    assert list(body["gate"]["evidence_urls"]) == ["overlay"]
+    assert body["gate"]["evidence_urls"]["overlay"].startswith("/uploads/evidence/c/overlay.jpg?exp=")   # signed, expiring link
     assert body["gate_claim"]["classification"] == "TIER1"
     # persisted: the history copy carries the same verdict
     again = client.get(f"/api/checks/{body['id']}", headers=headers).json()
@@ -79,7 +80,7 @@ def test_register_blocks_tier1_copy_of_another_creators_work(client, signup, gat
     r = register(client, bob, title="Mine", image=generate_sample_image(variant=1))
     assert r.status_code == 409
     detail = r.json()["detail"]
-    assert detail["is_own"] is False and detail["can_override"] is False and detail["match"]["title"] is None
+    assert detail["is_own"] is False and detail["can_override"] is False and set(detail["match"]) == {"confidence"}
 
 
 def test_register_tier1_of_own_work_can_be_confirmed(client, signup, gate_on, monkeypatch):

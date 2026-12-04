@@ -1,0 +1,9 @@
+same-scene (leave-one-out) suspect rows, orient3: 800; rows where the suspect matched its own source or had a true-work score: 0
+
+Top-1 match and score of the suspects that belong to the three near-identical-frame pairs (orient3):
+- phash: vis_D15_0004->vis_D15_0026 1.000*; vis_D15_0026->vis_D15_0004 1.000*; vis_D27_0007->vis_D27_0024 0.906*; vis_D27_0024->vis_D27_0007 0.906*; vis_D27_0010->vis_D27_0031 0.969*; vis_D27_0031->vis_D27_0010 0.969*
+- pdq: vis_D15_0004->vis_D15_0026 0.969*; vis_D15_0026->vis_D15_0004 0.969*; vis_D27_0007->vis_D27_0024 0.812*; vis_D27_0024->vis_D27_0007 0.812*; vis_D27_0010->vis_D27_0031 0.859*; vis_D27_0031->vis_D27_0010 0.859*
+- clip: vis_D15_0004->vis_D15_0026 0.988*; vis_D15_0026->vis_D15_0004 0.988*; vis_D27_0007->vis_D27_0024 0.982*; vis_D27_0024->vis_D27_0007 0.979*; vis_D27_0010->vis_D27_0031 0.967*; vis_D27_0031->vis_D27_0010 0.974*
+- dino: vis_D15_0004->vis_D15_0026 0.976*; vis_D15_0026->vis_D15_0004 0.976*; vis_D27_0007->vis_D27_0024 0.953*; vis_D27_0024->vis_D27_0007 0.953*; vis_D27_0010->vis_D27_0031 0.957*; vis_D27_0031->vis_D27_0010 0.957*
+- sscd: vis_D15_0004->vis_D15_0026 0.971*; vis_D15_0026->vis_D15_0004 0.971*; vis_D27_0007->vis_D27_0024 0.906*; vis_D27_0024->vis_D27_0007 0.906*; vis_D27_0010->vis_D27_0031 0.948*; vis_D27_0031->vis_D27_0010 0.948*
+(* = the baseline's top-1 is the near-identical partner frame)

@@ -2,21 +2,21 @@
  "suspects": 1399,
  "errors": 0,
  "registry": 713,
- "config_version": "1.3.0",
+ "config_version": "2.0.0",
  "relations": {
-  "classical": 1200,
-  "platform": 41,
-  "sibling": 20,
-  "unrelated": 50,
   "copy": 13,
+  "platform": 41,
   "ai_heavy": 25,
   "ai_light": 25,
-  "ai_medium": 25
+  "ai_medium": 25,
+  "sibling": 20,
+  "unrelated": 50,
+  "classical": 1200
  },
  "positive": {
   "classical": {
    "n": 1200,
-   "tier1": 86.5,
+   "tier1": 84.0,
    "any_claim": 95.4,
    "retrieved": 99.7
   },
@@ -35,7 +35,7 @@
  },
  "positive_all": {
   "n": 1254,
-  "tier1": 86.9,
+  "tier1": 84.5,
   "any_claim": 95.6
  },
  "by_edit": {
@@ -44,119 +44,134 @@
    "tier1": 62.0,
    "any_claim": 65.0
   },
-  "crop_30": {
-   "n": 100,
-   "tier1": 90.0,
-   "any_claim": 91.0
-  },
-  "screenshot_frame": {
-   "n": 100,
-   "tier1": 95.0,
-   "any_claim": 96.0
-  },
-  "crop_50": {
-   "n": 100,
-   "tier1": 96.0,
-   "any_claim": 97.0
-  },
-  "jpeg_q30": {
-   "n": 100,
-   "tier1": 100.0,
-   "any_claim": 100.0
-  },
-  "rotate_90": {
-   "n": 100,
-   "tier1": 95.0,
-   "any_claim": 99.0
-  },
   "grayscale": {
-   "n": 100,
-   "tier1": 100.0,
-   "any_claim": 100.0
-  },
-  "blur_gaussian": {
-   "n": 100,
-   "tier1": 25.0,
-   "any_claim": 98.0
-  },
-  "resize_50": {
-   "n": 100,
-   "tier1": 98.0,
-   "any_claim": 99.0
-  },
-  "hflip": {
    "n": 100,
    "tier1": 100.0,
    "any_claim": 100.0
   },
   "jpeg_q10": {
    "n": 100,
-   "tier1": 87.0,
+   "tier1": 81.0,
    "any_claim": 100.0
+  },
+  "jpeg_q30": {
+   "n": 100,
+   "tier1": 99.0,
+   "any_claim": 100.0
+  },
+  "blur_gaussian": {
+   "n": 100,
+   "tier1": 14.0,
+   "any_claim": 98.0
+  },
+  "screenshot_frame": {
+   "n": 100,
+   "tier1": 94.0,
+   "any_claim": 96.0
   },
   "rotate_180": {
    "n": 100,
-   "tier1": 90.0,
+   "tier1": 83.0,
    "any_claim": 100.0
-  }
- },
- "by_category": {
-  "illustration": {
-   "n": 180,
-   "tier1": 78.9,
-   "any_claim": 88.9
   },
-  "logo": {
-   "n": 60,
-   "tier1": 86.7,
-   "any_claim": 93.3
+  "resize_50": {
+   "n": 100,
+   "tier1": 97.0,
+   "any_claim": 99.0
   },
-  "alphatransparent": {
-   "n": 180,
-   "tier1": 77.2,
-   "any_claim": 92.2
+  "crop_50": {
+   "n": 100,
+   "tier1": 95.0,
+   "any_claim": 97.0
   },
-  "whitebackground": {
-   "n": 60,
-   "tier1": 75.0,
-   "any_claim": 83.3
-  },
-  "heavyart": {
-   "n": 444,
-   "tier1": 94.8,
-   "any_claim": 99.5
-  },
-  "photopastaportrait": {
-   "n": 12,
+  "hflip": {
+   "n": 100,
    "tier1": 100.0,
    "any_claim": 100.0
   },
-  "photo_document": {
-   "n": 48,
-   "tier1": 85.4,
-   "any_claim": 97.9
+  "crop_30": {
+   "n": 100,
+   "tier1": 90.0,
+   "any_claim": 91.0
   },
-  "photo_studio": {
-   "n": 12,
-   "tier1": 91.7,
-   "any_claim": 100.0
+  "rotate_90": {
+   "n": 100,
+   "tier1": 93.0,
+   "any_claim": 99.0
+  }
+ },
+ "by_category": {
+  "logo": {
+   "n": 60,
+   "tier1": 80.0,
+   "any_claim": 93.3
   },
-  "photo_pattern": {
-   "n": 12,
-   "tier1": 41.7,
-   "any_claim": 91.7
+  "heavyart": {
+   "n": 444,
+   "tier1": 92.3,
+   "any_claim": 99.5
   },
   "photo_night": {
    "n": 48,
    "tier1": 89.6,
    "any_claim": 97.9
   },
-  "photo_architecture": {
-   "n": 24,
+  "photo_portrait": {
+   "n": 36,
    "tier1": 91.7,
    "any_claim": 100.0
   },
+  "illustration": {
+   "n": 180,
+   "tier1": 76.1,
+   "any_claim": 88.9
+  },
   "ball": {
+   "n": 12,
+   "tier1": 91.7,
+   "any_claim": 100.0
+  },
+  "whitebackground": {
+   "n": 60,
+   "tier1": 75.0,
+   "any_claim": 83.3
+  },
+  "alphatransparent": {
+   "n": 180,
+   "tier1": 73.3,
+   "any_claim": 92.2
+  },
+  "photo_architecture": {
+   "n": 24,
+   "tier1": 87.5,
+   "any_claim": 100.0
+  },
+  "photopastaportrait": {
+   "n": 12,
+   "tier1": 91.7,
+   "any_claim": 100.0
+  },
+  "photo_landscape": {
+   "n": 24,
+   "tier1": 95.8,
+   "any_claim": 100.0
+  },
+  "photo_lowlight": {
+   "n": 12,
+   "tier1": 75.0,
+   "any_claim": 91.7
+  },
+  "book": {
+   "n": 12,
+   "tier1": 75.0,
+   "any_claim": 100.0
+  },
+  "photo_document": {
+   "n": 48,
+   "tier1": 83.3,
+   "any_claim": 97.9
+  },
+  "steel": {
    "n": 12,
    "tier1": 91.7,
    "any_claim": 100.0
@@ -166,71 +181,56 @@
    "tier1": 75.0,
    "any_claim": 91.7
   },
-  "photo_landscape": {
-   "n": 24,
-   "tier1": 95.8,
-   "any_claim": 100.0
-  },
-  "photo_portrait": {
-   "n": 36,
-   "tier1": 91.7,
-   "any_claim": 100.0
-  },
-  "book": {
+  "photo_pattern": {
    "n": 12,
-   "tier1": 75.0,
-   "any_claim": 100.0
-  },
-  "steel": {
-   "n": 12,
-   "tier1": 91.7,
-   "any_claim": 100.0
-  },
-  "photo_lowlight": {
-   "n": 12,
-   "tier1": 75.0,
+   "tier1": 41.7,
    "any_claim": 91.7
+  },
+  "photo_studio": {
+   "n": 12,
+   "tier1": 91.7,
+   "any_claim": 100.0
   }
  },
  "by_category_merged": {
-  "illustration": {
-   "n": 180,
-   "tier1": 78.9,
-   "any_claim": 88.9
-  },
   "logo": {
    "n": 60,
-   "tier1": 86.7,
+   "tier1": 80.0,
    "any_claim": 93.3
-  },
-  "alphatransparent": {
-   "n": 180,
-   "tier1": 77.2,
-   "any_claim": 92.2
-  },
-  "whitebackground": {
-   "n": 60,
-   "tier1": 75.0,
-   "any_claim": 83.3
   },
   "heavyart": {
    "n": 444,
-   "tier1": 94.8,
+   "tier1": 92.3,
    "any_claim": 99.5
-  },
-  "photo_document": {
-   "n": 48,
-   "tier1": 85.4,
-   "any_claim": 97.9
   },
   "photo_night": {
    "n": 48,
    "tier1": 89.6,
    "any_claim": 97.9
   },
+  "photo_portrait": {
+   "n": 36,
+   "tier1": 91.7,
+   "any_claim": 100.0
+  },
+  "illustration": {
+   "n": 180,
+   "tier1": 76.1,
+   "any_claim": 88.9
+  },
+  "whitebackground": {
+   "n": 60,
+   "tier1": 75.0,
+   "any_claim": 83.3
+  },
+  "alphatransparent": {
+   "n": 180,
+   "tier1": 73.3,
+   "any_claim": 92.2
+  },
   "photo_architecture": {
    "n": 24,
-   "tier1": 91.7,
+   "tier1": 87.5,
    "any_claim": 100.0
   },
   "photo_landscape": {
@@ -238,33 +238,33 @@
    "tier1": 95.8,
    "any_claim": 100.0
   },
-  "photo_portrait": {
-   "n": 36,
-   "tier1": 91.7,
-   "any_claim": 100.0
+  "photo_document": {
+   "n": 48,
+   "tier1": 83.3,
+   "any_claim": 97.9
   },
   "other photos (small groups)": {
    "n": 96,
-   "tier1": 80.2,
+   "tier1": 79.2,
    "any_claim": 96.9
   }
  },
  "miss_reasons": {
-  "graded_TIER2": 106,
+  "graded_TIER2": 136,
   "not_credible:not_enough_matches": 29,
   "not_credible:insufficient_coverage": 16,
   "not_retrieved": 4,
   "not_credible:not_enough_inliers": 3,
-  "not_credible:inconsistent_matches": 2,
   "graded_RELATED_DIFFERENT_CAPTURE": 2,
+  "not_credible:inconsistent_matches": 2,
   "not_credible:insufficient_spread": 1
  },
  "ai": {
   "ai_light": {
    "n": 25,
    "retrieved": 100.0,
-   "evidence": 72.0,
-   "lead": 28.0,
+   "evidence": 68.0,
+   "lead": 32.0,
    "none": 0.0,
    "declared_ai_by_metadata": 100.0
   },
@@ -316,7 +316,7 @@
    "unrelated": 46.0
   },
   "gate_evidence": {
-   "positives": 86.8,
+   "positives": 84.4,
    "siblings": 0.0,
    "unrelated": 0.0
   },
@@ -328,35 +328,35 @@
  },
  "latency": {
   "g0_normalize": {
-   "p50": 0.15,
+   "p50": 0.14,
    "p95": 0.68
   },
   "g1_retrieve": {
-   "p50": 1.25,
-   "p95": 2.77
+   "p50": 1.51,
+   "p95": 3.27
   },
   "candidates_wall": {
-   "p50": 2.63,
-   "p95": 5.7
+   "p50": 2.54,
+   "p95": 5.6
   },
   "g5_evidence": {
    "p50": 0.0,
    "p95": 0.0
   },
   "total": {
-   "p50": 4.3,
-   "p95": 8.68
+   "p50": 4.39,
+   "p95": 8.65
   },
   "candidates_median": 4
  },
  "split": {
   "dev": {
    "n": 804,
-   "tier1": 86.9
+   "tier1": 84.3
   },
   "test": {
    "n": 396,
-   "tier1": 85.6
+   "tier1": 83.3
   }
  },
  "config": {
@@ -369,6 +369,7 @@
   "ecc_fallback_max_aspect_diff": 0.06,
   "ecc_fallback_min_cc": 0.9,
   "ecc_fallback_min_dino": 0.6,
+  "evidence_max_claims": 3,
   "evidence_max_side": 1600,
   "index_crops": true,
   "info_grad_min": 8.0,
@@ -393,18 +394,25 @@
    "tier3": "shadow",
    "watermark": "stub"
   },
+  "query_tile_max": 6,
+  "query_tile_scales": [
+   0.5
+  ],
+  "query_tile_trigger": 0.85,
+  "query_tiles": true,
   "ransac_reproj_px": 5.0,
   "ratio_test": 0.7,
   "reproj_tight_px": 2.0,
   "sift_nfeatures": 4000,
   "tier1_changed_frac_max": 0.15,
-  "tier1_flow_median_max_px": 3.0,
+  "tier1_flat_edge_corr_min": 0.95,
+  "tier1_flow_median_max_px": 0.35,
   "tier1_hp_ncc_min": 0.1,
   "tier1_residual_median_max": 4.0,
   "tier1_residual_p90_max": 20.0,
   "tier1b_changed_frac_max": 0.05,
   "tier1b_flow_median_max_px": 1.0,
-  "tier1b_hp_ncc_min": 0.5,
+  "tier1b_hp_ncc_min": 0.9,
   "tier1b_residual_median_max": 3.0,
   "tier1b_residual_p90_max": 45.0,
   "tier2_edge_corr_min": 0.3,
@@ -414,7 +422,96 @@
   "uniform_dark_max": 15.0,
   "uniform_light_min": 240.0,
   "uniform_std_max": 2.0,
-  "version": "1.3.0",
+  "version": "2.0.0-dev.1",
   "working_long_side": 1024
- }
+ },
+ "blind": {
+  "note": "Sealed blind set, 1,400 checks, run once per version; v2.0.0 is deployed by a post-hoc judgement (see docs/BLIND_RESULTS.md).",
+  "v2_0_0": {
+   "groups": {
+    "same_scene": {
+     "n": 160,
+     "found": 0,
+     "evidence": 0,
+     "any_claim": 0,
+     "false_evidence": 6,
+     "wrong_work_evidence": 6,
+     "false_evidence_upper95_pct": 7.3
+    },
+    "platform": {
+     "n": 160,
+     "found": 160,
+     "evidence": 151,
+     "any_claim": 160,
+     "false_evidence": 151,
+     "wrong_work_evidence": 3
+    },
+    "edit": {
+     "n": 960,
+     "found": 956,
+     "evidence": 734,
+     "any_claim": 905,
+     "false_evidence": 734,
+     "wrong_work_evidence": 14
+    },
+    "collage": {
+     "n": 120,
+     "found": 105,
+     "evidence": 61,
+     "any_claim": 94,
+     "false_evidence": 61,
+     "wrong_work_evidence": 0
+    }
+   },
+   "wrong_work_evidence_checks": 17,
+   "wrong_work_denominator": 1240,
+   "unrelated_2000": {
+    "n": 2000,
+    "false_claims": 0,
+    "upper95_pct": 0.15
+   },
+   "median_seconds": 4.16
+  },
+  "v1_3_0": {
+   "groups": {
+    "same_scene": {
+     "n": 160,
+     "found": 0,
+     "evidence": 0,
+     "any_claim": 0,
+     "false_evidence": 6,
+     "wrong_work_evidence": 6,
+     "false_evidence_upper95_pct": 7.3
+    },
+    "platform": {
+     "n": 160,
+     "found": 160,
+     "evidence": 155,
+     "any_claim": 160,
+     "false_evidence": 155,
+     "wrong_work_evidence": 4
+    },
+    "edit": {
+     "n": 960,
+     "found": 956,
+     "evidence": 792,
+     "any_claim": 905,
+     "false_evidence": 792,
+     "wrong_work_evidence": 23
+    },
+    "collage": {
+     "n": 120,
+     "found": 40,
+     "evidence": 28,
+     "any_claim": 36,
+     "false_evidence": 28,
+     "wrong_work_evidence": 2
+    }
+   },
+   "wrong_work_evidence_checks": 29,
+   "wrong_work_denominator": 1240,
+   "median_seconds": 3.48
+  }
+ },
+ "config_note": "Main-dataset figures were measured with the dev.1 configuration, identical to v2.0.0 except the version string (docs/evidence, test_frozen_v2)."
 }

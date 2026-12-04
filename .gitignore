@@ -29,3 +29,103 @@ backend/eval/data/
 uploads/
 **/uploads/
 backend/backend/
+
+# Evaluation outputs, model weights and tool caches (added 25 Oct 2026; large, regenerable)
+backend/eval/results_gate/
+backend/eval/results_baselines/
+backend/eval/results_frontier/
+backend/eval/reproduced/
+backend/models/
+**/.ruff_cache/
+**/.mypy_cache/
+dataset_negatives/
+
+# external datasets (VISION, Copydays): downloaded, not redistributed
+dataset_external/
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Added 14 Nov 2026 for the first push. Rule of thumb: code, tests, small docs and checksums go to GitHub; datasets, model weights,
+# user uploads, raw run output, personal data and anything regenerable by a script stay on the laptop.
+# NOTE: a pattern only affects files git does not track yet. Anything already committed needs `git rm -r --cached <path>` (see docs/PUSH_CHECKLIST.md).
+# ---------------------------------------------------------------------------------------------------------------------
+
+# Secrets and keys (the deploy key you will generate, TLS keys, any env variant)
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+deploy_key*
+*.p12
+secrets/
+
+# Datasets in every spelling, the demo pack built from them, and downloaded archives
+dataset*/
+**/dataset*/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.parquet
+
+# Model weights and caches (downloaded or baked at build time, never committed)
+*.pt
+*.pth
+*.onnx
+*.torchscript.pt
+*.safetensors
+*.ckpt
+*.npz
+*.npy
+*.pkl
+.cache/
+hf_cache/
+
+# Raw evaluation output: large, regenerable, and checksummed in docs/evidence/**/SHA256SUMS.txt (summaries stay small and are kept)
+backend/results/
+backend/eval/results*/**/runs.jsonl
+backend/eval/results*/**/per_candidate.csv
+backend/eval/results*/**/registry_cache.json
+backend/eval/results*/**/_work/
+backend/eval/results*/**/_cache/
+
+# Generated figures and presentation intermediates (rebuild with docs/tools/capture_screens.py and build_final_deck.py)
+docs/figures/screens/*.pdf
+docs/figures/screens/08_evidence_full.png
+docs/deck/slides/
+docs/Digital_Asset_Provenance_Final_Deck.pptx
+
+# Personal data: teammates' private e-mail addresses (mentor proof of commits; keep local)
+docs/tools/generate_team_commit_proof.py
+docs/team_commits_proof.html
+
+# Logs, scratch and OS junk
+*.log
+!docs/evidence/**/*.log
+nohup.out
+*.bak
+*.tmp
+*.orig
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and tool state (the browser-pane launch file is personal)
+.claude/
+.vscode/
+.idea/
+
+# Frontend build output and test artefacts
+frontend/dist/
+frontend/coverage/
+frontend/.vite/
+coverage/
+htmlcov/
+.coverage
+
+# Local overrides of the compose files (hosts, ports, secrets)
+docker-compose.override.yml

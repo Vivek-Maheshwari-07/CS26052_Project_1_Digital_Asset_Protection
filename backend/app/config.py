@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     OTP_RESEND_COOLDOWN_SECONDS: int = 60
     OTP_MAX_SENDS: int = 5
 
+    # Request rate limits (in-memory, per process; see app/ratelimit.py). Turn off only in tests.
+    RATE_LIMIT_ENABLED: bool = True
+
     # Login lockout
     LOGIN_MAX_FAILURES: int = 5
     LOGIN_LOCKOUT_MINUTES: int = 15
@@ -38,6 +41,8 @@ class Settings(BaseSettings):
 
     # Image storage (local folder; swap app/storage.py for S3/Cloudinary later)
     UPLOAD_DIR: str = ""  # default: backend/uploads
+    # Images are private: the API hands out signed links that expire (HMAC over path + expiry, keyed by JWT_SECRET).
+    MEDIA_URL_TTL_SECONDS: int = 6 * 3600
 
     # Score fusion: confidence = sigmoid(W_EMB * embedding + W_PHASH * phash + BIAS).
     # Fitted by eval/evaluate.py (run 20261004-061543: 40 photos x 21 edits, 5-fold CV);

@@ -40,6 +40,18 @@ def _match_sample(v_res, limit=48):
              round(float(v_res.t_inliers[i][0]) / tw, 4), round(float(v_res.t_inliers[i][1]) / th, 4)] for i in idx]
 
 
+def claimed_evidence_targets(candidates, processed, best_work_id, limit):
+    """Candidates that made a claim and still need evidence images, strongest first: [(rank, work_id, verify, dense)].
+
+    The overall best candidate already has its images, so at most `limit - 1` further candidates are returned.
+    """
+    extra = [(p["best"][0], cand.work_id, p["best"][2], p["best"][3])
+             for cand, p in zip(candidates, processed)
+             if p["claim"] and p["best"] and cand.work_id != best_work_id]
+    extra.sort(key=lambda t: t[0], reverse=True)
+    return extra[:max(0, limit - 1)]
+
+
 async def _process_candidate(cand, db, norm_img, qfeats, emit=None) -> dict:
     """G2-G4 for one candidate. Never raises: failures come back as a CandidateResult with a reason."""
     out = {"result": None, "claim": None, "shadow": None, "best": None, "warnings": [], "t2": 0.0, "t3": 0.0, "t4": 0.0}
@@ -114,6 +126,7 @@ async def _process_candidate(cand, db, norm_img, qfeats, emit=None) -> dict:
             "clip_sim": cand.clip_sim,
             "dino_sim": cand.dino_sim,
             "via_crop": cand.via_crop,
+            "via_tile": cand.via_tile,
             "inlier_count": v_res.inlier_count,
             "inlier_coverage_q": v_res.inlier_coverage_q,
             "inlier_coverage_t": v_res.inlier_coverage_t,
@@ -165,7 +178,8 @@ async def _process_candidate(cand, db, norm_img, qfeats, emit=None) -> dict:
 
 
 async def run_gate(suspect_bytes: bytes, db: Any, check_id: Optional[str] = None, with_evidence: bool = True,
-                   progress: Optional[Callable[..., None]] = None, owner_id: Optional[str] = None) -> Verdict:
+                   progress: Optional[Callable[..., None]] = None, owner_id: Optional[str] = None,
+                   exclude_work_ids: Optional[set] = None) -> Verdict:
     """Run the full detection pipeline. Raises InvalidImageError only for undecodable input;
     any stage failure is logged and recorded in `verdict.warnings` instead of being swallowed.
     `with_evidence=False` skips writing the G5 images (used at registration time)."""
@@ -198,7 +212,12 @@ async def run_gate(suspect_bytes: bytes, db: Any, check_id: Optional[str] = None
     # G1: retrieve
     t1 = time.monotonic()
     try:
-        candidates, lead_score = await (retrieve(norm_img, db, owner_id=owner_id) if owner_id is not None else retrieve(norm_img, db))
+        kw = {}
+        if owner_id is not None:
+            kw["owner_id"] = owner_id
+        if exclude_work_ids:
+            kw["exclude_ids"] = exclude_work_ids
+        candidates, lead_score = await retrieve(norm_img, db, **kw)
     except Exception as e:
         logger.exception("Unexpected error in G1 retrieve.")
         warnings.append(f"retrieval failed: {type(e).__name__}: {e}")
@@ -233,15 +252,28 @@ async def run_gate(suspect_bytes: bytes, db: Any, check_id: Optional[str] = None
     timings["g3_dense"] = sum(p["t3"] for p in processed)
     timings["g4_classify"] = sum(p["t4"] for p in processed)
 
-    # G5: evidence images for the strongest candidate only
+    # G5: evidence images for the strongest candidate, and (when settings.evidence_max_claims > 1) for every other
+    # candidate that made a claim, so that no claim is shown without its visible proof
     evidence_paths = {}
+    evidence_by_work: dict = {}
     if best is not None and with_evidence:
         t5 = time.monotonic()
         try:
             evidence_paths = await asyncio.to_thread(generate_evidence, check_id, best[3], best[2])
+            evidence_by_work[best[1]] = evidence_paths
         except Exception as e:
             logger.exception("Failed to generate evidence.")
             warnings.append(f"evidence generation failed: {type(e).__name__}: {e}")
+        for k, (_rank, work_id, v_res, d_res) in enumerate(
+                claimed_evidence_targets(candidates, processed, best[1], settings.evidence_max_claims), 2):
+            extra_id = f"{check_id}-{k}"
+            if len(extra_id) > 64:
+                continue
+            try:
+                evidence_by_work[work_id] = await asyncio.to_thread(generate_evidence, extra_id, d_res, v_res)
+            except Exception as e:
+                logger.exception("Failed to generate evidence for %s.", work_id)
+                warnings.append(f"evidence generation failed for {work_id}: {type(e).__name__}: {e}")
         timings["g5_evidence"] = time.monotonic() - t5
         emit("g5", evidence_paths=evidence_paths, work_id=best[1])
 
@@ -273,6 +305,7 @@ async def run_gate(suspect_bytes: bytes, db: Any, check_id: Optional[str] = None
         origin=origin_dict,
         evidence_paths=evidence_paths,
         evidence_work_id=best[1] if best is not None and evidence_paths else None,
+        evidence_by_work=evidence_by_work,
         timings=Timings(**timings),
         pipeline_version=PIPELINE_VERSION,
         config_hash=config_hash,

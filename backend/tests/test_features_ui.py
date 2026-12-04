@@ -94,6 +94,24 @@ def test_job_runner_records_events_result_and_errors():
     asyncio.run(go())
 
 
+def test_finished_job_survives_a_restart_and_stays_private(client, signup, override_db):
+    alice, bob = signup(), signup(username="bob", email="bob@example.com")
+    alice_id = client.get("/api/auth/me", headers=alice).json()["id"]
+    job = jobs_mod._new_job(alice_id, "check")
+
+    async def ok(emit):
+        emit("read", width=3)
+        return {"answer": 1}
+
+    asyncio.run(jobs_mod._run(job, ok, override_db))
+    jobs_mod._JOBS.pop(job["id"])                       # simulate a restart: nothing left in memory
+    r = client.get(f"/api/jobs/{job['id']}", headers=alice)
+    assert r.status_code == 200 and r.json()["status"] == "done" and r.json()["result"] == {"answer": 1}
+    assert [e["stage"] for e in r.json()["events"]] == ["read", "finished"]
+    assert client.get(f"/api/jobs/{job['id']}?since=1", headers=alice).json()["events"][0]["stage"] == "finished"
+    assert client.get(f"/api/jobs/{job['id']}", headers=bob).status_code == 404
+
+
 def test_job_endpoints_are_private_to_their_owner(client, signup):
     alice, bob = signup(), signup(username="bob", email="bob@example.com")
     job = jobs_mod._new_job(str(ObjectId()), "check")

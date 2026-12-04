@@ -81,7 +81,7 @@ function AppShell({ children }) {
                     <nav className="nav-pills">
                         <NavLink to="/dashboard"><IconGrid size={16} /> <span>Dashboard</span></NavLink>
                         <NavLink to="/works/new"><IconPlus size={16} /> <span>Register</span></NavLink>
-                        <NavLink to="/check"><IconScan size={16} /> <span>Check copies</span></NavLink>
+                        <NavLink to="/check"><IconScan size={16} /> <span>Check a copy</span></NavLink>
                     </nav>
                     <UserMenu />
                 </div>
@@ -116,7 +116,8 @@ function App() {
                 <Route path="/register" element={<Navigate to="/works/new" replace />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-            <MarkOrb />
+            {/* Mark never touches the microphone unless asked (push to talk, or the "Hey Mark" switch). VITE_ENABLE_MARK=0 hides it. */}
+            {import.meta.env.VITE_ENABLE_MARK !== '0' && <MarkOrb />}
         </BrowserRouter>
       </AuthProvider>
     </ToastProvider>

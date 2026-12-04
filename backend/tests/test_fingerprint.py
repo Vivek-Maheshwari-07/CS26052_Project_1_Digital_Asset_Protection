@@ -48,7 +48,6 @@ def test_fingerprint_pipeline():
     assert flip_embed_sim > flip_phash_sim # The flip usually destroys phash structural similarity
 
     # 3. Compare sample vs compressed
-    comp_phash_sim = phash_similarity(sample_fp["phash"], compressed_fp["phash"])
     comp_embed_sim = embedding_similarity(sample_fp["embedding"], compressed_fp["embedding"])
 
     # Assert embedding survives compression well

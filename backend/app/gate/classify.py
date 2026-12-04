@@ -86,6 +86,11 @@ def classify_candidate(
                and changed_frac <= settings.tier1b_changed_frac_max
                and (hp_ncc is None or hp_ncc >= settings.tier1b_hp_ncc_min))
     tier1 = route_a or route_b
+    if (tier1 and hp_ncc is None and settings.tier1_flat_edge_corr_min is not None
+            and edge_corr < settings.tier1_flat_edge_corr_min):
+        # Flat art or transparency has no pixel-correlation measure, so aligned blank areas must not stand in for evidence:
+        # demand structural (edge) agreement as well. Off unless configured.
+        tier1 = False
     if tier1:
         return ClassificationResult("TIER1", _active_from("TIER1"), "Low residual, few changed pixels and low optical flow.")
 

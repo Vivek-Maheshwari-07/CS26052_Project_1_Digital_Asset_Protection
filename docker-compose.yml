@@ -1,12 +1,44 @@
-version: '3.8'
-
+# Whole system: MongoDB + backend (gate v2.0.0) + frontend.
+#   1. copy backend/.env.example to backend/.env and set JWT_SECRET (a long random string), SMTP_* and FRONTEND_ORIGIN
+#   2. set the two URLs below in a root .env file or the shell (see docs/DEPLOYMENT.md)
+#   3. docker compose up --build
+# Secrets live in backend/.env (never in an image or in the repository). MongoDB is not published to the host.
 services:
   mongo:
     image: mongo:7
-    ports:
-      - "27017:27017"
+    restart: unless-stopped
     volumes:
       - mongo_data:/data/db
 
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      GATE_CONFIG: config_v2.yaml
+      UPLOAD_DIR: /data/uploads
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+    depends_on:
+      - mongo
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/data/uploads
+    # models need about 1.5 GB of memory; give the host at least 3 GB for the whole stack
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
 volumes:
   mongo_data:
+  uploads:

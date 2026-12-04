@@ -60,7 +60,7 @@ export default function WorkModal({ work, onClose, onPrev, onNext, position }) {
         <div className="modal-side">
           <div className="modal-top">
             <span className="chip chip-success"><IconShield size={13} /> Registered</span>
-            {work.anchor_status === 'pending' && <span className="chip chip-brand" title="Hash submitted to Bitcoin via OpenTimestamps">Bitcoin timestamp pending</span>}
+            {work.anchor_status === 'pending' && <span className="chip chip-notary" title="Hash submitted to Bitcoin via OpenTimestamps">Bitcoin timestamp pending</span>}
             <span className="muted small">{position}</span>
             <button className="icon-btn" onClick={onClose} aria-label="Close"><IconClose /></button>
           </div>

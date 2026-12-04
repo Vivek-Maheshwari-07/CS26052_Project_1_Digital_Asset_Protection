@@ -1,0 +1,7 @@
+﻿percentiles p5 / p25 / p50 / p75 / p95 of the DINO score
+
+collage o07_collage_2up: score of the true work    0.86 / 0.90 / 0.93 / 0.94 / 0.96  (n=30)
+collage o08_collage_4grid: score of the true work    0.89 / 0.92 / 0.98 / 0.99 / 1.00  (n=30)
+collage o09_picture_in_pic: score of the true work    0.37 / 0.64 / 0.76 / 0.86 / 0.92  (n=28)
+unrelated COCO photographs: best score over candidates 0.33 / 0.41 / 0.47 / 0.55 / 0.70  (n=320)
+same-scene photographs: best score over candidates 0.65 / 0.77 / 0.84 / 0.88 / 0.94  (n=210)

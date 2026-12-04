@@ -22,7 +22,7 @@ export default function TechModal({ techKey, onClose }) {
             <div className="dt-math-box">
               <div className="dt-math-header">
                 <span className="dt-math-label">Core Mathematical Formulation</span>
-                <span className="dt-math-badge">Clean Formula</span>
+                <span className="dt-math-badge">Formula</span>
               </div>
               <div className="dt-math-code">{spec.equation}</div>
               {spec.plainFormula && (
@@ -44,7 +44,7 @@ export default function TechModal({ techKey, onClose }) {
           </section>
 
           <section className="dt-spec-sec">
-            <h3>Why we chose it over alternatives</h3>
+            <h3>Why we use it</h3>
             <ul className="dt-why-list">
               {spec.whyWeChoseIt.map((reason, i) => (
                 <li key={i}>
@@ -57,15 +57,15 @@ export default function TechModal({ techKey, onClose }) {
 
           {spec.comparison && spec.comparison.length > 0 && (
             <section className="dt-spec-sec">
-              <h3>Comparison with Industry Alternatives</h3>
+              <h3>Alternatives, and what we know about them</h3>
               <div className="dt-comp-table-wrap">
                 <table className="dt-comp-table">
                   <thead>
                     <tr>
-                      <th>Technology</th>
+                      <th>Alternative</th>
                       <th>Strength</th>
                       <th>Limitation</th>
-                      <th>Our Evaluation & Verdict</th>
+                      <th>What we know (tested here or not)</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -88,7 +88,7 @@ export default function TechModal({ techKey, onClose }) {
         </div>
 
         <footer className="dt-modal-footer">
-          <button className="lp-btn primary" onClick={onClose}>Resume Simulation</button>
+          <button className="lp-btn primary" onClick={onClose}>Close</button>
         </footer>
       </div>
     </div>

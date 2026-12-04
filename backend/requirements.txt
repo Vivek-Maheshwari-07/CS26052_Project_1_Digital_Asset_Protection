@@ -25,3 +25,6 @@ scikit-image
 pandas
 tabulate
 c2pa-python
+
+# Evaluation only (eval/baselines_eval.py): Meta PDQ hash binding. SSCD weights are fetched separately into backend/models/ (see docs/BASELINES.md).
+pdqhash==0.2.8

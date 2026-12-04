@@ -1,0 +1,16 @@
+﻿columns: query, claimed work, class, inliers, hp_ncc, flow_px, dino_sim, coverage
+EVIDENCE claims: 4 on 3 queries
+   ('vis_D03_0019', 'vis_D03_0028', 'TIER1', 373, 0.84, 1.31, 0.75, 0.64)
+   ('vis_D03_0027', 'vis_D03_0028', 'TIER1', 544, 0.83, 1.22, 0.75, 0.52)
+   ('vis_D03_0028', 'vis_D03_0019', 'TIER1', 373, 0.8, 1.49, 0.75, 0.64)
+   ('vis_D03_0028', 'vis_D03_0027', 'TIER1', 545, 0.78, 1.45, 0.7, 0.55)
+LEAD claims: 7 on 7 queries
+   ('vis_D02_0022', 'vis_D03_0035', 'RELATED_DIFFERENT_CAPTURE', 87, 0.08, 45.08, 0.89, 0.21)
+   ('vis_D03_0007', 'vis_D03_0039', 'RELATED_DIFFERENT_CAPTURE', 0, 0.0, 8.26, 0.97, 1.0)
+   ('vis_D03_0015', 'vis_D03_0040', 'RELATED_DIFFERENT_CAPTURE', 93, 0.01, 6.41, 0.61, 0.21)
+   ('vis_D03_0018', 'vis_D03_0029', 'RELATED_DIFFERENT_CAPTURE', 82, 0.49, 0.99, 0.63, 0.19)
+   ('vis_D03_0029', 'vis_D03_0003', 'RELATED_DIFFERENT_CAPTURE', 413, 0.01, 4.25, 0.42, 0.45)
+   ('vis_D03_0035', 'vis_D02_0022', 'RELATED_DIFFERENT_CAPTURE', 90, -0.0, 62.72, 0.89, 0.27)
+   ('vis_D06_0032', 'vis_D06_0016', 'RELATED_DIFFERENT_CAPTURE', 185, 0.04, 4.19, 0.88, 0.25)
+queries by category: {'copydays': 157, 'vision_D02_Apple_iPhone4s': 40, 'vision_D03_Huawei_P9': 40, 'vision_D06_Apple_iPhone6': 40}
+evidence by category: {'vision_D03_Huawei_P9': 4}

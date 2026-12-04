@@ -1,19 +1,30 @@
 # Digital Asset Provenance
 
-Register original images, detect altered copies, and prove when you registered them.
+Register your original images, check suspected copies against them, and see evidence a person can verify, with every limit stated.
+PROJECT-I (CEUP 301), CSE, CSPIT, CHARUSAT, group CS26052. Final report: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 
-- **Register**: each image gets a perceptual hash and a CLIP embedding, and is appended to a SHA-256 hash chain. Its entry hash is timestamped in Bitcoin via OpenTimestamps. Near-duplicates of existing works are refused.
-- **Check**: compare a suspected copy against the whole registry (vectorised in-memory index). Every check is saved to your match history.
-- **Evidence**: side-by-side and overlay comparison, score breakdown, pHash bit diff, and a copyable summary for takedown requests.
-- **Verify**: a public page per work (`/verify/<id>`, linked from the certificate QR code) that re-checks the record and offers `record.json` + the `.ots` proof for independent verification.
+- **Register**: the original is fingerprinted (file SHA-256, perceptual hash, CLIP and DINOv2 embeddings, SIFT features), appended to a SHA-256 hash chain and timestamped in Bitcoin through OpenTimestamps. You get a 2-page certificate with a QR code. A certificate proves when a file was registered, not who created it.
+- **Check**: a suspected copy is compared with **your own registered works only**. The verification gate finds candidates, aligns the copy onto the original (SIFT + MAGSAC), compares the pixels and grades the result: **Evidence** only when the aligned pixels agree, otherwise a **Lead** for a person to review. A similarity score on its own is shown as a search signal, never as a copy.
+- **Evidence page**: the answer first (grade, statement, limit, measurements), the two images, then the proof (aligned overlay, difference heat-map, changed regions, matched points), capture times, and a printable report (PDF).
+- **Verify**: a public page per work (`/verify/<id>`, linked from the certificate QR code) re-checks the record and offers `record.json` and the `.ots` proof.
+- **Mark**: an in-app assistant that answers questions from the measured results and carries out app commands; open questions go to a small local model (Ollama) when available. The microphone is used only on request.
 
-## Backend
+Measured results (sealed blind test of 1,400 checks, run once): 151 of 160 real Facebook and WhatsApp copies shown as evidence, the original found inside 105 of 120 collages, 0 of 2,000 unrelated photos claimed, 6 of 160 near-identical same-scene frames wrongly called evidence (a stated limit), median check 4.2 s on a laptop CPU. Details and the deployment decision: [docs/BLIND_RESULTS.md](docs/BLIND_RESULTS.md).
+
+## Run it
+
+### With Docker (one command)
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): copy `backend/.env.example` to `backend/.env`, set `JWT_SECRET`, then `docker compose up --build`. The host needs about 3 GB of memory.
+
+### Backend (development)
 ```bash
 cd backend
 pip install -r requirements.txt
 cp .env.example .env   # then fill in JWT_SECRET and SMTP settings
-uvicorn app.main:app --reload
+GATE_CONFIG=config_v2.yaml uvicorn app.main:app --reload
 ```
+`GATE_CONFIG=config_v2.yaml` selects the deployed, frozen gate v2.0.0; without it the reference v1.3.0 (`app/gate/config.yaml`) is used.
+Run `python -m app.gate.backfill` once to prepare works registered before the gate existed.
 
 ### Email (OTP) setup
 Sign-up and password reset send a 6-digit code by email over SMTP.
@@ -29,62 +40,28 @@ SMTP_PASSWORD=<16-char app password, no spaces>
 EMAIL_FROM=you@gmail.com
 ```
 
-## Frontend
+### Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Set `VITE_API_URL` in `frontend/.env` if the backend isn't on `http://localhost:8000`.
+Set `VITE_API_URL` in `frontend/.env` if the backend is not on `http://localhost:8000`. Optional build flags: `VITE_ENABLE_MARK=0` hides the assistant, `VITE_SHOW_SAMPLES=1` shows the sample library.
 
-## Database
-A local MongoDB on `mongodb://localhost:27017` works, or:
-```bash
-docker-compose up -d mongo
-```
+### Database
+A local MongoDB on `mongodb://localhost:27017` works, or `docker compose up -d mongo`.
 
 ## Tests
 ```bash
 cd backend
-pytest
+pytest tests -m "not models"     # fast suite (168 tests); drop the marker to include tests that load model weights
 ```
 
-## Robustness evaluation (research)
-Compares pHash, the CLIP embedding and the fused score across 21 edit types
-(crops, rotations, filters, compression, overlays, simulated AI re-renders), and
-fits the logistic score fusion used by the app (cross-validated by original image).
-
-```bash
-cd backend
-python -m eval.evaluate --download 40     # fetch 40 test photos, fingerprint, evaluate
-python -m eval.evaluate --reuse           # recompute metrics from cached fingerprints
-python -m eval.evaluate --edited path/to/ai_edits   # add real AI-edited copies (<original-stem>__*.jpg)
-```
-Results (tables, CSV, charts, recommended `FUSION_*` / `MATCH_*` settings) are written to `eval/results/<timestamp>/`.
-
-## Using the app
-- **Landing page (`/`)** describes the work, the claims, the datasets and the headline numbers, with a Get started button.
-- **Sign up / log in** use email one-time codes; every account is isolated.
-- **Dashboard** has three tabs: Discover (a Pinterest-style feed of sample works from `dataset/distractors`, placeholder content used to test the registry at scale), My works, and Match history, plus two actions: **Register your work** and **Check a suspected copy**.
-- **Register** fingerprints the upload six ways (file SHA-256, pHash, CLIP, DINOv2, SIFT, registry hash), chains it and timestamps it, then offers a certificate PDF whose second page lists every layer and a composite fingerprint.
-- **Check** compares the upload against **your own registered works only**, then shows a graded evidence report (aligned overlay, difference heatmap, changed regions).
-- While either runs, a **live pipeline view** shows each stage working on the photo: the pixel mosaic and 64-bit hash, embedding values, the works retrieved, the real SIFT keypoint matches between the two images, and the residual measurements.
-- `SHOWCASE_DIR` in `backend/.env` points the Discover feed at another folder of images.
-
-## Geometric verification gate
-Beyond the fingerprint scores, a gate aligns the suspected copy to each candidate original (SIFT +
-MAGSAC, with a whole-image fallback for flat art), measures pixel agreement on the aligned pair, and
-returns a graded verdict with evidence images: pixel evidence of copying, or a lead that needs a
-human. See [docs/GATE_PIPELINE.md](docs/GATE_PIPELINE.md). `GATE_ENABLED=false` in `backend/.env`
-turns it off; run `python -m app.gate.backfill` once to prepare works registered earlier.
-
-Evaluate it on a labelled dataset (layout and requirements in [docs/DATASET_SPEC.md](docs/DATASET_SPEC.md)):
-```bash
-cd backend
-python -m eval.make_dataset --dataset DATASET --per-original 12   # scripted classical edits
-python -m eval.gate_eval --dataset DATASET --validate
-python -m eval.gate_eval --dataset DATASET --split dev --sweep
-```
+## Evaluation
+- Gate evaluation on a labelled dataset (layout in [docs/DATASET_SPEC.md](docs/DATASET_SPEC.md)): `python -m eval.gate_eval --dataset DATASET --validate`.
+- Baselines (pHash, PDQ, CLIP, DINOv2, SSCD): `python -m eval.baselines_eval`, see [docs/BASELINES.md](docs/BASELINES.md).
+- Flaws found and their status: [docs/FLAW_CATALOGUE.md](docs/FLAW_CATALOGUE.md). Pre-registered protocol: [docs/BLIND_PROTOCOL.md](docs/BLIND_PROTOCOL.md).
+- Every reported number is regenerated by script from stored, checksummed runs (`docs/evidence/20261028_day9/SHA256SUMS.txt`). Model and data cards: [docs/MODEL_CARD.md](docs/MODEL_CARD.md), [docs/DATA_CARD.md](docs/DATA_CARD.md).
 
 ## Verifying a registration independently
 From a work's public page download `record.json` and `record-<id>.json.ots`:
@@ -94,3 +71,6 @@ pip install opentimestamps-client
 ots upgrade record-<id>.json.ots      # after a few hours, once Bitcoin has confirmed it
 ots verify record-<id>.json.ots
 ```
+
+## Presentation material
+Deck: `docs/Digital_Asset_Provenance_Final_Deck.pdf` / `.pptx` (source `docs/deck/final_deck.html`, built by `docs/tools/build_final_deck.py`). Report and Q&A sheet: `docs/Digital_Asset_Provenance_Final_Report.docx` / `.pdf`, `docs/Presentation_QA_Final.docx` / `.pdf`. Demo script: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).

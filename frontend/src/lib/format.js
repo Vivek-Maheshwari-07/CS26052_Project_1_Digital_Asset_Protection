@@ -1,6 +1,8 @@
+// Search-signal verdicts (fused similarity score). They are NOT evidence: wording and colour are deliberately neutral so that only a
+// pixel-evidence claim from the verification gate is ever presented as evidence of copying.
 export const VERDICTS = {
-  likely_match: { label: 'Likely copy', tone: 'bad' },
-  possible_match: { label: 'Possible copy', tone: 'warn' },
+  likely_match: { label: 'Similar image', tone: 'neutral' },
+  possible_match: { label: 'Weakly similar', tone: 'neutral' },
   no_match: { label: 'No match', tone: 'ok' },
 };
 
@@ -9,13 +11,21 @@ export const verdictMeta = (v) => VERDICTS[v] || VERDICTS.no_match;
 // Geometric-verification claims. Only `evidence` grade may be called proof of derivation;
 // `lead` grade always needs a person to look at the images.
 export const GATE_CLAIMS = {
-  TIER1: { label: 'Pixel evidence of copying', tone: 'bad', grade: 'evidence' },
-  TIER2: { label: 'Structural evidence of derivation', tone: 'bad', grade: 'evidence' },
+  TIER1: { label: 'Pixel evidence of copying', tone: 'evidence', grade: 'evidence' },
+  TIER2: { label: 'Structural evidence of derivation', tone: 'evidence', grade: 'evidence' },
   RELATED_DIFFERENT_CAPTURE: { label: 'Related image, review needed', tone: 'warn', grade: 'lead' },
   TIER3: { label: 'Similar content, review needed', tone: 'warn', grade: 'lead' },
 };
 
 export const gateMeta = (classification) => GATE_CLAIMS[classification] || null;
+
+/** What a check shows as its outcome: the gate's grade first; a similarity-only result is never called a copy. */
+export const outcomeMeta = (check) => {
+  const gm = check?.gate_claim && gateMeta(check.gate_claim.classification);
+  if (gm) return { ...gm, short: gm.grade === 'evidence' ? 'Evidence' : 'Lead' };
+  if (check?.top_verdict && check.top_verdict !== 'no_match') return { label: 'Similar image, no pixel evidence', tone: 'neutral', grade: 'similar', short: 'Similar' };
+  return { label: 'Nothing found', tone: 'ok', grade: 'none', short: 'None' };
+};
 
 export const pct = (x, digits = 1) => `${(x * 100).toFixed(digits)}%`;
 
