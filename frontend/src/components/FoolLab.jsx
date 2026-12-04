@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import { apiClient, mediaUrl } from '../api/client';
 import { setPendingCheck } from '../lib/handoff';
@@ -171,6 +171,7 @@ export default function FoolLab() {
           </button>
           {err && <p className="fl-err">{err}</p>}
           {!member && !boothOn && works && <p className="fl-note">Sign up to run the check on your own works.</p>}
+          {boothOn && <p className="fl-note">Want to edit it on your own phone? <Link to="/booth/screen">Open the QR code</Link> and scan it.</p>}
         </div>
       </div>
     </section>
