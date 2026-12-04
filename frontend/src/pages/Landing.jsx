@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
 import { Logo, IconArrowRight, IconShield, IconFingerprint, IconScan } from '../components/Icons';
 import results from '../data/results.json';
-import catOrig from '../assets/cat-orig.png';
-import catHeat from '../assets/cat-heatmap.png';
-import ForensicLens from '../components/ForensicLens';
+import ForensicScan from '../components/ForensicScan';
 import HashVsPerceptual from '../components/HashVsPerceptual';
 import { CountUp, useReveal } from '../lib/motion.jsx';
 import '../features.css';
@@ -69,8 +67,8 @@ export default function Landing() {
 
       <header className="lp-hero">
         <div>
-          <span className="lp-eyebrow"><i /> Provenance records and copy checks for digital art and photography</span>
-          <h1>Keep a dated record of your work, and <em>check</em> suspected copies against it.</h1>
+          <span className="lp-eyebrow"><i /> Forensic provenance for digital art and photography</span>
+          <h1>Prove it&rsquo;s yours. <em>Even after it&rsquo;s edited.</em></h1>
           <p className="lp-lead">
             Register your original work. When a cropped, filtered, recompressed or re-rendered copy turns up, we show how it lines up with yours, with evidence a person can check, not a black-box score.
           </p>
@@ -80,9 +78,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="lp-hero-art">
-          <ForensicLens before={catOrig} after={catHeat} beforeLabel="Registered original" afterLabel="Difference heat-map"
-            caption="Real pipeline output. Drag the divider: after a copy is aligned onto the original, the heat-map shows where its pixels still differ."
-            chips={['SIFT + MAGSAC alignment', 'pixel-level comparison', 'graded evidence']} />
+          <ForensicScan />
         </div>
       </header>
 
@@ -101,8 +97,8 @@ export default function Landing() {
       <HashVsPerceptual />
 
       <section className="lp-sec" id="how" data-eyebrow="01 · The process">
-        <h2>From upload to evidence in four steps</h2>
-        <p className="sub">Built for independent illustrators and photographers who want a dated record of their originals and a way to review suspected copies.</p>
+        <h2 className="reveal">From upload to evidence in four steps</h2>
+        <p className="sub reveal">Built for independent illustrators and photographers who want a dated record of their originals and a way to review suspected copies.</p>
         <div className="lp-steps">
           {STEPS.map(([t, d], i) => (
             <div key={t} className="lp-card reveal"><div className="num">{i + 1}</div><h3>{t}</h3><p>{d}</p></div>
@@ -118,8 +114,8 @@ export default function Landing() {
       </section>
 
       <section className="lp-sec lp-band" id="claims" data-eyebrow="02 · The grades">
-        <h2>We call it evidence only when the pixels agree</h2>
-        <p className="sub">Every result carries a grade. A dispute should never rest on a guess, so the system separates pixel evidence from what only deserves a look.</p>
+        <h2 className="reveal">We call it evidence only when the pixels agree</h2>
+        <p className="sub reveal">Every result carries a grade. A dispute should never rest on a guess, so the system separates pixel evidence from what only deserves a look.</p>
         <div className="lp-claims">
           {CLAIMS.map(([cls, tag, t, d]) => (
             <div key={t} className={`lp-card reveal ${cls}`}><span className={`lp-tag ${cls}`}>{tag}</span><h3>{t}</h3><p>{d}</p></div>
@@ -130,8 +126,8 @@ export default function Landing() {
       <section className="lp-sec" id="results" data-eyebrow="03 · The results">
         <div className="lp-two">
           <div>
-            <h2>More evidence, fewer false alarms</h2>
-            <p className="sub">
+            <h2 className="reveal">More evidence, fewer false alarms</h2>
+            <p className="sub reveal">
               Development test set, compared with fingerprint scores alone (perceptual hash + CLIP) on identical images. The classic score at its strict
               threshold calls {pct(cm.classic_strict.siblings)} of the {siblings ?? 20} same-template look-alikes a copy; the gate shows evidence for none of the {r.negatives.n} negatives.
             </p>
@@ -159,8 +155,8 @@ export default function Landing() {
       </section>
 
       <section className="lp-sec lp-band" id="data" data-eyebrow="04 · The test data">
-        <h2>Tested on varied data</h2>
-        <p className="sub">Our own dataset of illustrations, flat art, transparent sprites, phone portraits, night shots and documents, plus public phone-photo, print-and-scan and AI-edit sets, with real WhatsApp and Facebook round-trips.</p>
+        <h2 className="reveal">Tested on varied data</h2>
+        <p className="sub reveal">Our own dataset of illustrations, flat art, transparent sprites, phone portraits, night shots and documents, plus public phone-photo, print-and-scan and AI-edit sets, with real WhatsApp and Facebook round-trips.</p>
         <div className="lp-data">
           {[[100, 'original works'], [1200, 'scripted edits: crops to 10%, rotations, JPEG q10, blur, screenshots'], [41, 'real WhatsApp round-trips'],
             [75, 'AI edits (light, medium, heavy)'], [70, 'look-alikes and unrelated images that must not be flagged'], [613, 'other distinct works in the registry']].map(([n, l]) => (
@@ -170,7 +166,7 @@ export default function Landing() {
       </section>
 
       <section className="lp-sec" data-eyebrow="05 · The people">
-        <h2>Who it is for</h2>
+        <h2 className="reveal">Who it is for</h2>
         <div className="lp-purpose" style={{ marginTop: '1.4rem' }}>
           {[[IconFingerprint, 'Independent creators', 'Register originals, check suspected copies, and keep a certificate that records when you registered.'],
             [IconScan, 'Rights reviewers', 'Open a flagged image and see how closely it matches a registered work, with the evidence laid out.'],
@@ -181,8 +177,8 @@ export default function Landing() {
       </section>
 
       <section className="lp-sec lp-band" id="about" data-eyebrow="06 · The project">
-        <h2>About</h2>
-        <p className="sub">Provenance is a student project that explores how far a registered original and a pixel-level comparison can go towards evidence of copying, and says plainly where they stop. A certificate proves when a work was registered, not who made it.</p>
+        <h2 className="reveal">About</h2>
+        <p className="sub reveal">Provenance is a student project that explores how far a registered original and a pixel-level comparison can go towards evidence of copying, and says plainly where they stop. A certificate proves when a work was registered, not who made it.</p>
         <div className="lp-team">
           {TEAM.map(([n, id]) => <div key={n} className="lp-card reveal"><strong>{n}</strong><span>{id}</span></div>)}
         </div>
@@ -191,7 +187,7 @@ export default function Landing() {
 
       <div className="lp-final">
         <div>
-          <h2>Register your first work and see how a check works</h2>
+          <h2 className="reveal">Register your first work and see how a check works</h2>
           <Link to={cta} className="lp-btn lg">Get started <IconArrowRight size={18} /></Link>
         </div>
       </div>

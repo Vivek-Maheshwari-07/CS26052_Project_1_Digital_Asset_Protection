@@ -2,50 +2,54 @@
    Provenance — design tokens
    ============================================================ */
 :root {
-  /* Ledger & Seal: warm archive paper, ink, one ink-blue brand and a notary-seal vermilion. All text pairs below meet WCAG AA:
-     ink 14.7:1, muted 5.5:1, white on brand 9.0:1, seal 5.2:1, status text on its soft background 5.2:1 or better. Control edges 3.7:1. */
-  --bg: #f5f2ea;              /* paper */
-  --bg-rgb: 245 242 234;
+  /* Indigo Mist: a cool, lightly indigo-tinted light theme. Indigo is the brand, cyan is the "scanner" signal
+     (scan lines, keypoints, highlights; its dark teal is used for text), mint = Evidence, amber = Lead, rose = no match.
+     Text pairs meet WCAG AA: ink 15:1, muted 6:1, white on brand 6.3:1, status text on its soft fill 5:1 or better. */
+  --bg: #f5f6fe;              /* indigo mist */
+  --bg-rgb: 245 246 254;
   --surface: #ffffff;
-  --surface-2: #ece7da;       /* sunk areas: wells, table heads, skeletons */
-  --ink: #16202e;
-  --ink-rgb: 22 32 46;
-  --ink-2: #2f3b4c;
-  --muted: #566274;
-  --faint: #5f6673;
-  --line: #d8d2c2;
-  --line-strong: #b7af9b;
-  --edge: #837c6c;            /* edges of inputs and controls: 3:1 against white and paper */
+  --surface-2: #eceefc;       /* sunk areas: wells, table heads, skeletons */
+  --ink: #1e1b4b;
+  --ink-rgb: 30 27 75;
+  --ink-2: #34366b;
+  --muted: #565a86;
+  --faint: #62668f;
+  --line: #e0e3fb;
+  --line-strong: #c7cbf5;
+  --edge: #7f84bd;            /* edges of inputs and controls: 3:1 against white */
 
-  --brand: #2b3fa3;           /* ink blue: actions, links, Evidence (white on it 9:1) */
-  --brand-rgb: 43 63 163;
-  --brand-2: #4457c4;         /* lighter ink blue: focus rings, hover */
-  --brand-ink: #202f80;
-  --brand-soft: #e8ebf8;
-  --brand-line: #c5ccee;
-  --grad: linear-gradient(135deg, #2b3fa3 0%, #3a4fb8 100%);
-  --viewer: #1b2230;          /* image inspection backdrop */
-  --scrim-rgb: 18 24 36;      /* dark overlays on photos and behind dialogs */
-  --scan-rgb: 150 165 235;    /* scan lines and sweeps */
+  --brand: #4f46e5;           /* indigo: actions, links (white on it 6.3:1) */
+  --brand-rgb: 79 70 229;
+  --brand-2: #6366f1;
+  --brand-ink: #3730a3;
+  --brand-soft: #eef0ff;
+  --brand-line: #c7cbf5;
+  --grad: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+  --grad-signal: linear-gradient(100deg, #4f46e5 0%, #6366f1 45%, #06b6d4 100%);
+  --signal: #22d3ee;          /* cyan scanner light: lines, dots, glows only, never body text */
+  --signal-rgb: 34 211 238;
+  --signal-ink: #0e7490;      /* cyan as readable text */
+  --viewer: #1a1840;          /* image inspection backdrop: deep indigo, the only dark surface */
+  --scrim-rgb: 22 20 56;
+  --scan-rgb: 34 211 238;
 
-  /* grades: Evidence is ink blue, a Lead is ochre, Verified is green, errors are red, timestamps and seals are vermilion */
-  --ok: #17714a;
-  --ok-rgb: 23 113 74;
-  --ok-ink: #0e5535;
-  --ok-soft: #e4f3ea;
-  --ok-line: #b7e0c8;
-  --warn: #8f5b00;
-  --warn-soft: #fbf0d6;
-  --warn-ink: #5e3b00;
-  --warn-line: #e7cf94;
-  --bad: #b42318;
-  --bad-rgb: 180 35 24;
-  --bad-ink: #8a1a12;
-  --bad-soft: #fce8e6;
-  --bad-line: #f3c0bb;
-  --seal: #b53a24;            /* the notary seal: timestamps, stamps, the registration moment. Used sparingly. */
-  --seal-rgb: 181 58 36;
-  --seal-soft: #fbe9e4;
+  --ok: #047857;
+  --ok-rgb: 4 120 87;
+  --ok-ink: #065f46;
+  --ok-soft: #e3f8ef;
+  --ok-line: #a7e3cc;
+  --warn: #b45309;
+  --warn-soft: #fff4e0;
+  --warn-ink: #7c2d12;
+  --warn-line: #f6d29b;
+  --bad: #e11d48;
+  --bad-rgb: 225 29 72;
+  --bad-ink: #9f1239;
+  --bad-soft: #ffe8ee;
+  --bad-line: #fecdd8;
+  --seal: #0e7490;            /* registration stamps, timestamps, section numbers */
+  --seal-rgb: 14 116 144;
+  --seal-soft: #e0f6fb;
   --notary: var(--seal);
   --notary-soft: var(--seal-soft);
 
@@ -55,10 +59,11 @@
   --shadow-sm: 0 1px 2px rgb(var(--ink-rgb) / .07);
   --shadow-md: 0 6px 20px -6px rgb(var(--ink-rgb) / .14), 0 2px 6px -2px rgb(var(--ink-rgb) / .07);
   --shadow-lg: 0 24px 60px -18px rgb(var(--ink-rgb) / .3);
-  --ring: 0 0 0 4px rgb(68 87 196 / .3);
+  --ring: 0 0 0 4px rgb(99 102 241 / .28);
 
   --font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --serif: 'Instrument Serif', Georgia, serif;
+  --display: 'Space Grotesk Variable', 'IBM Plex Sans', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* legacy aliases used by Register / Check / Evidence pages */
@@ -188,11 +193,11 @@ img { display: block; max-width: 100%; }
 }
 .showcase-copy { margin-top: auto; max-width: 30rem; }
 .showcase-copy h1 {
-  font-family: var(--serif); font-weight: 400;
+  font-family: var(--display); font-weight: 600; letter-spacing: -.025em;
   font-size: clamp(2.3rem, 3.8vw, 3.3rem); line-height: 1.06; letter-spacing: -.01em;
   margin-bottom: 1rem;
 }
-.showcase-copy h1 em { font-style: italic; color: var(--brand); }
+.showcase-copy h1 em { font-style: normal; color: var(--brand); }
 .showcase-copy p { color: var(--muted); font-size: 1.02rem; margin-bottom: 1.5rem; max-width: 26rem; }
 .showcase-copy ul { list-style: none; display: grid; gap: .7rem; }
 .showcase-copy li { display: flex; align-items: center; gap: .7rem; font-size: .92rem; color: var(--ink-2); }
@@ -452,7 +457,7 @@ img { display: block; max-width: 100%; }
    ============================================================ */
 .dash-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
 .eyebrow { font-size: .85rem; font-weight: 600; color: var(--brand-ink); margin-bottom: .2rem; }
-.dash-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 4vw, 3.2rem); line-height: 1.05; letter-spacing: -.01em; }
+.dash-title { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; font-size: clamp(2.4rem, 4vw, 3.2rem); line-height: 1.05; }
 .dash-sub { color: var(--muted); margin-top: .35rem; }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
@@ -596,7 +601,7 @@ img { display: block; max-width: 100%; }
 .modal-side { padding: 1.4rem 1.6rem 1.6rem; overflow-y: auto; display: flex; flex-direction: column; }
 .modal-top { display: flex; align-items: center; gap: .6rem; margin-bottom: 1.2rem; }
 .modal-top .muted { margin-left: auto; }
-.modal-title { font-family: var(--serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; word-break: break-word; }
+.modal-title { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; font-size: 2.1rem; line-height: 1.1; word-break: break-word; }
 .modal-owner { color: var(--muted); margin: .2rem 0 1.2rem; }
 .meta-list { display: grid; gap: .55rem; margin-bottom: 1.3rem; font-size: .9rem; color: var(--ink-2); }
 .meta-list div { display: flex; align-items: center; gap: .55rem; }
@@ -628,7 +633,7 @@ img { display: block; max-width: 100%; }
    Page scaffolding
    ============================================================ */
 .page-head { margin-bottom: 1.75rem; }
-.page-title { font-family: var(--serif); font-weight: 400; font-size: clamp(2.1rem, 3.6vw, 2.8rem); line-height: 1.08; letter-spacing: -.01em; margin-bottom: .35rem; color: var(--ink); word-break: break-word; }
+.page-title { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; font-size: clamp(2.1rem, 3.6vw, 2.8rem); line-height: 1.08; margin-bottom: .35rem; color: var(--ink); word-break: break-word; }
 .page-subtitle { color: var(--muted); font-size: 1.02rem; max-width: 46rem; }
 .section-title { font-size: 1rem; font-weight: 600; margin: 1.6rem 0 .8rem; }
 .panel {
@@ -717,7 +722,7 @@ img { display: block; max-width: 100%; }
 .tone-chip.tone-bad { color: var(--bad-ink); background: var(--bad-soft); }
 .tone-chip.tone-warn { color: var(--warn); background: var(--warn-soft); }
 .tone-chip.tone-ok { color: var(--ok-ink); background: var(--ok-soft); }
-.tone-chip.tone-evidence { color: var(--brand-ink); background: var(--brand-soft); }
+.tone-chip.tone-evidence { color: var(--ok-ink); background: var(--ok-soft); }
 .tone-chip.tone-neutral { color: var(--muted); background: var(--surface-2); }
 
 .score-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; }
@@ -729,7 +734,7 @@ img { display: block; max-width: 100%; }
 .tone-bad .value { stroke: var(--bad); }
 .tone-warn .value { stroke: var(--warn); }
 .tone-ok .value { stroke: var(--ok); }
-.tone-evidence .value { stroke: var(--brand); }
+.tone-evidence .value { stroke: var(--ok); }
 .tone-neutral .value { stroke: var(--edge); }
 @keyframes ring-in { from { stroke-dashoffset: 400; } }
 
@@ -747,8 +752,8 @@ img { display: block; max-width: 100%; }
 .vb-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; flex-shrink: 0; color: #fff; }
 .verdict-banner.tone-bad { background: var(--bad-soft); border-color: var(--bad-line); color: var(--bad-ink); }
 .verdict-banner.tone-bad .vb-icon { background: var(--bad); }
-.verdict-banner.tone-evidence { background: var(--brand-soft); border-color: var(--brand-line); color: var(--brand-ink); }
-.verdict-banner.tone-evidence .vb-icon { background: var(--brand); }
+.verdict-banner.tone-evidence { background: var(--ok-soft); border-color: var(--ok-line); color: var(--ok-ink); }
+.verdict-banner.tone-evidence .vb-icon { background: var(--ok); }
 .verdict-banner.tone-neutral { background: var(--surface-2); border-color: var(--line); color: var(--ink-2); }
 .verdict-banner.tone-neutral .vb-icon { background: var(--muted); }
 .verdict-banner.tone-warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn-ink); }
@@ -931,10 +936,10 @@ img { display: block; max-width: 100%; }
 /* Evidence page: the answer first */
 .verdict-strip { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; padding: 1.4rem 1.5rem; margin-bottom: 1.25rem;
   background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--edge); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-.verdict-strip.tone-evidence { border-left-color: var(--brand); }
+.verdict-strip.tone-evidence { border-left-color: var(--ok); }
 .verdict-strip.tone-warn { border-left-color: var(--warn); }
 .vs-grade { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .22rem .6rem; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
-.tone-evidence .vs-grade { background: var(--brand-soft); color: var(--brand-ink); }
+.tone-evidence .vs-grade { background: var(--ok-soft); color: var(--ok-ink); }
 .tone-warn .vs-grade { background: var(--warn-soft); color: var(--warn); }
 .vs-main h2 { font-size: 1.35rem; letter-spacing: -.02em; margin: .55rem 0 .35rem; color: var(--ink); }
 .vs-main p { color: var(--ink-2); font-size: .93rem; }

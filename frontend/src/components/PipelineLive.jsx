@@ -274,7 +274,7 @@ export default function PipelineLive({ kind, file, events, status, elapsed, onCo
   }[focusId];
 
   return (
-    <div className="pl">
+    <div className={`pl ${settled ? 'is-settled' : ''}`}>
       <div className="pl-head">
         <div><strong>{kind === 'register' ? 'Registering your work' : 'Checking your image'}</strong>
           <small>Every step below is running on your photo right now</small></div>
@@ -296,7 +296,7 @@ export default function PipelineLive({ kind, file, events, status, elapsed, onCo
           })}
         </ol>
         <div className="pl-stage" key={focusId}>
-          {qUrl && <img className="pl-thumb" src={qUrl} alt="Your image" />}
+          {qUrl && <div className="pl-thumb-wrap"><img className="pl-thumb" src={qUrl} alt="Your image" /></div>}
           <div className="pl-visual">{visual}</div>
         </div>
       </div>

@@ -16,6 +16,7 @@ import DigitalTwin from './pages/DigitalTwin';
 import Booth from './pages/Booth';
 import BoothScreen from './pages/BoothScreen';
 import MarkOrb from './components/Mark/MarkOrb';
+import Splash from './components/Splash';
 
 const FullPageLoader = () => (
     <div className="full-loader"><Logo size={40} /><span className="spinner" /></div>
@@ -119,6 +120,7 @@ function App() {
     <ToastProvider>
       <AuthProvider>
         <BrowserRouter>
+            <Splash />
             <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/how-it-works" element={<DigitalTwin />} />
