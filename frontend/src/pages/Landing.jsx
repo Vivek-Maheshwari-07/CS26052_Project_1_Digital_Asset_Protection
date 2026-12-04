@@ -6,6 +6,7 @@ import results from '../data/results.json';
 import catOrig from '../assets/cat-orig.png';
 import catHeat from '../assets/cat-heatmap.png';
 import ForensicLens from '../components/ForensicLens';
+import HashVsPerceptual from '../components/HashVsPerceptual';
 import { CountUp, useReveal } from '../lib/motion.jsx';
 import '../features.css';
 
@@ -96,6 +97,8 @@ export default function Landing() {
           <p className="lp-strip-note">Sealed test: {int(Object.values(g).reduce((a, x) => a + x.n, 0))} checks on photographs never used to build or tune the system, run once.</p>
         </>
       )}
+
+      <HashVsPerceptual />
 
       <section className="lp-sec" id="how">
         <h2>From upload to evidence in four steps</h2>
