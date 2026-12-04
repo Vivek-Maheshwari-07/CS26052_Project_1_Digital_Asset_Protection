@@ -279,3 +279,26 @@
 .hv-note { margin-top: 1.1rem; max-width: 52rem; font-size: .8rem; color: var(--muted); }
 @media (max-width: 860px) { .hv-grid { grid-template-columns: 1fr; } .hv-imgs { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .hv-hex span, .hv-row { animation: none; } }
+
+/* ---------- Result moments: the Evidence seal draws itself, one scan sweeps the images ---------- */
+.seal path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.seal-shield { animation: seal-draw .5s cubic-bezier(.22, 1, .36, 1) both; }
+.seal-tick { animation: seal-draw .35s cubic-bezier(.22, 1, .36, 1) .38s both; }
+@keyframes seal-draw { from { stroke-dashoffset: 1; } }
+.vs-grade .seal { vertical-align: -2px; margin-right: .3rem; }
+.verdict-banner.tone-evidence .vb-icon { animation: seal-pop .45s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes seal-pop { from { transform: scale(.7); opacity: 0; } }
+
+/* One hairline sweeps top to bottom over each image when the evidence page opens (transform only, runs once).
+   The pseudo-element is as tall as the frame with the line on its bottom edge, so moving it from -100% to 0 sweeps the line down. */
+.compare-side .frame, .compare-proof .frame { position: relative; overflow: hidden; }
+.compare-side .frame::after, .compare-proof .frame::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 80%, rgba(96, 165, 250, .28) calc(100% - 2px), #bfdbfe calc(100% - 2px));
+  transform: translateY(-100%); opacity: 0;
+  animation: ev-sweep .9s cubic-bezier(.22, 1, .36, 1) .15s 1 both;
+}
+@keyframes ev-sweep { 0% { opacity: 1; transform: translateY(-100%); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(0); } }
+
+/* Digits keep one width wherever they update or sit in a column, so nothing jitters */
+.verdict-banner, .verdict-strip, .match-list, .compare, .hash-compare, .gate-panel, .scoreboard, .pl-gauge, .pl-cand { font-variant-numeric: tabular-nums; }

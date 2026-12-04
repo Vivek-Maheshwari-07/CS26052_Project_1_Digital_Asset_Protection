@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiClient, mediaUrl, certificateUrl, verifyPath, API_BASE } from '../api/client';
 import { useToast } from '../components/Toast';
+import Seal from '../components/Seal';
 import { IconArrowLeft, IconAlert, IconDownload, IconShield, IconCopy, IconFingerprint, IconSparkle } from '../components/Icons';
 import { gateMeta, pct, formatDate } from '../lib/format';
 
@@ -169,7 +170,7 @@ function VerdictStrip({ gm, claim, metrics, gap, registeredBefore, registeredAt,
   return (
     <section className={`verdict-strip tone-${tone}`} aria-label="Result">
       <div className="vs-main">
-        <span className="vs-grade">{gm ? (gm.grade === 'evidence' ? 'Evidence' : 'Lead') : 'No evidence'}</span>
+        <span className="vs-grade">{gm?.grade === 'evidence' && <Seal size={15} />}{gm ? (gm.grade === 'evidence' ? 'Evidence' : 'Lead') : 'No evidence'}</span>
         <h2>{headline}</h2>
         <p>{sub}</p>
         {gm?.grade === 'evidence' && <p className="vs-limit">Limit: pixel agreement cannot tell a copy from a nearly identical frame taken moments apart. Check the capture times and the images.</p>}

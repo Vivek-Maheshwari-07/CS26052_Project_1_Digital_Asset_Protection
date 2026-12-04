@@ -6,6 +6,7 @@ import Dropzone from '../components/Dropzone';
 import { IconScan, IconAlert, IconArrowRight, IconShield, IconCheck, IconArrowLeft } from '../components/Icons';
 import { verdictMeta, gateMeta, outcomeMeta, formatDate, relativeTime } from '../lib/format';
 import PipelineLive from '../components/PipelineLive';
+import Seal from '../components/Seal';
 import BoothLabel from '../components/BoothLabel';
 import useJob from '../lib/useJob';
 
@@ -18,7 +19,7 @@ function Summary({ check, guest }) {
   if (gm && claimed) {
     return (
       <div className={`verdict-banner tone-${gm.tone}`}>
-        <span className="vb-icon">{gm.grade === 'evidence' ? <IconShield size={22} /> : <IconAlert size={22} />}</span>
+        <span className="vb-icon">{gm.grade === 'evidence' ? <Seal size={22} /> : <IconAlert size={22} />}</span>
         <div>
           <strong>{gm.label}: “{claimed.title}”{claimed.is_own ? ' (your work)' : ` by ${claimed.owner_name}`}</strong>
           <p>{claim.statement} Registered {formatDate(claimed.registered_at)}.</p>
