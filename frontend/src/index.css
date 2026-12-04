@@ -1062,7 +1062,8 @@ img { display: block; max-width: 100%; }
 .cf-exhibits img { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--viewer); }
 .cf-exhibits figure > span { position: absolute; top: -7px; left: 8px; font-family: var(--mono); font-size: .62rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: .1rem .4rem; border-radius: 5px; background: var(--brand); color: #fff; }
 .cf-exhibits figcaption { font-size: .74rem; color: var(--muted); margin-top: .35rem; text-align: center; }
-.cf-chain { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; }
+.cf-chain { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: .9rem; margin: 0; padding: 0; }
+.cf-chain li:not(:last-child)::before { right: -.9rem; }
 .cf-chain li { position: relative; display: grid; gap: .15rem; padding-top: 1.4rem; min-width: 0; opacity: 0; animation: cf-step .4s cubic-bezier(.2, .9, .3, 1) forwards; animation-delay: calc(.15s + var(--i) * .12s); }
 .cf-chain li::before { content: ''; position: absolute; top: 6px; left: 12px; right: 0; height: 2px; background: var(--line-strong); }
 .cf-chain li:last-child::before { display: none; }
@@ -1081,3 +1082,7 @@ img { display: block; max-width: 100%; }
 }
 @media print { .casefile { box-shadow: none; } .cf-chain li, .cf-stamp { animation: none !important; opacity: 1 !important; } }
 @media (prefers-reduced-motion: reduce) { .cf-chain li, .cf-stamp { animation: none; opacity: 1; } }
+
+/* the Mark assistant steps back while a work is open or the landing tour is running */
+body:has(.modal-backdrop) .mark-root, body:has(.tour) .mark-root, body:has(.splash) .mark-root { opacity: 0; pointer-events: none; }
+.mark-root { transition: opacity .2s; }

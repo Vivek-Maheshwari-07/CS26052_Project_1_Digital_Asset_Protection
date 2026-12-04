@@ -32,6 +32,7 @@ export default function Splash() {
 
   useEffect(() => {
     if (state !== 'leave') return undefined;
+    window.dispatchEvent(new Event('pv:splash-done')); // the landing hero starts its entrance as the curtain lifts
     const t = setTimeout(() => setState('gone'), 750);
     return () => clearTimeout(t);
   }, [state]);

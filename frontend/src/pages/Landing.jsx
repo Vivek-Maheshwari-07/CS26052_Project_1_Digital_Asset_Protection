@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
-import { Logo, IconArrowRight, IconShield, IconFingerprint, IconScan } from '../components/Icons';
+import { Logo, IconArrowRight, IconShield, IconFingerprint, IconScan, IconHash, IconClock } from '../components/Icons';
 import results from '../data/results.json';
 import ForensicScan from '../components/ForensicScan';
 import Tour from '../components/Tour';
@@ -61,6 +61,40 @@ export default function Landing() {
     return () => window.removeEventListener('keydown', key);
   }, []);
 
+  // Hero entrance waits for the brand intro to lift, so the two never play over each other.
+  const [heroIn, setHeroIn] = useState(false);
+  useEffect(() => {
+    const go = () => setHeroIn(true);
+    if (!document.querySelector('.splash')) { const r = requestAnimationFrame(go); return () => cancelAnimationFrame(r); }
+    window.addEventListener('pv:splash-done', go, { once: true });
+    const t = setTimeout(go, 4000);
+    return () => { window.removeEventListener('pv:splash-done', go); clearTimeout(t); };
+  }, []);
+
+  // Pointer parallax: the instrument tilts toward the cursor and a soft light follows it across the grid.
+  const heroRef = useRef(null), tiltRef = useRef(null), glowRef = useRef(null);
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || !window.matchMedia('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let raf = 0, x = 0, y = 0, nx = 0, ny = 0;
+    const paint = () => {
+      raf = 0;
+      if (tiltRef.current) tiltRef.current.style.transform = `perspective(1400px) rotateY(${nx * 5}deg) rotateX(${ny * -4}deg)`;
+      if (glowRef.current) glowRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
+    const move = (e) => {
+      const r = hero.getBoundingClientRect();
+      x = e.clientX - r.left; y = e.clientY - r.top;
+      nx = (x / r.width) * 2 - 1; ny = (y / r.height) * 2 - 1;
+      hero.classList.add('is-pointing');
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const leave = () => { nx = 0; ny = 0; hero.classList.remove('is-pointing'); if (!raf) raf = requestAnimationFrame(paint); };
+    hero.addEventListener('pointermove', move);
+    hero.addEventListener('pointerleave', leave);
+    return () => { hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); };
+  }, []);
+
   return (
     <div className="lp" ref={rootRef}>
       <nav className="lp-nav">
@@ -70,9 +104,9 @@ export default function Landing() {
             <a href="#how" className="hide-sm">How it works</a>
             <a href="#claims" className="hide-sm">Evidence grades</a>
             <a href="#results" className="hide-sm">Results</a>
-            <a href="#data" className="hide-sm">Test data</a>
-            <Link to="/how-it-works" className="hide-sm">Tutorial</Link>
-            <a href="#about" className="hide-sm">About</a>
+            <a href="#data" className="hide-sm hide-md">Test data</a>
+            <Link to="/how-it-works" className="hide-sm hide-md">Tutorial</Link>
+            <a href="#about" className="hide-sm hide-md">About</a>
             <button type="button" className="lp-nav-tour hide-sm" onClick={() => setTour('guide')}>Tour</button>
             {authed ? <Link to="/dashboard" className="lp-btn primary">Open dashboard</Link>
               : <><Link to="/login">Log in</Link><Link to="/signup" className="lp-btn primary">Get started</Link></>}
@@ -80,20 +114,36 @@ export default function Landing() {
         </div>
       </nav>
 
-      <header className="lp-hero">
-        <div>
-          <span className="lp-eyebrow"><i /> Forensic provenance for digital art and photography</span>
-          <h1>Prove it&rsquo;s yours. <em>Even after it&rsquo;s edited.</em></h1>
-          <p className="lp-lead">
+      <header className={`lp-hero ${heroIn ? 'hero-in' : 'hero-wait'}`} ref={heroRef}>
+        <div className="lp-hero-glow" ref={glowRef} aria-hidden="true" />
+        <div className="lp-hero-copy">
+          <span className="lp-eyebrow h-rise" style={{ '--d': '0s' }}><i /> Forensic provenance for digital art and photography</span>
+          <h1>
+            <span className="hl-line">
+              {['Prove', 'it’s', 'yours.'].map((w, n) => <span key={w} className="hl-mask"><span className="hl-word" style={{ '--d': `${0.12 + n * 0.09}s` }}>{w}</span></span>)}
+            </span>{' '}
+            <em><span className="hl-em">Even after it&rsquo;s edited.</span><span className="hl-beam" aria-hidden="true" /></em>
+          </h1>
+          <p className="lp-lead h-rise" style={{ '--d': '.95s' }}>
             Register your original work. When a cropped, filtered, recompressed or re-rendered copy turns up, we show how it lines up with yours, with evidence a person can check, not a black-box score.
           </p>
-          <div className="lp-cta">
-            <Link to={cta} className="lp-btn primary lg">Get started <IconArrowRight size={18} /></Link>
+          <div className="lp-cta h-rise" style={{ '--d': '1.08s' }}>
+            <Link to={cta} className="lp-btn primary lg lp-shine">Get started <IconArrowRight size={18} /></Link>
             <button type="button" className="lp-btn ghost lg lp-tour-btn" onClick={() => setTour('guide')}><span className="pulse" /> Take the tour</button>
           </div>
+          <ul className="lp-trust h-rise" style={{ '--d': '1.22s' }}>
+            <li><IconHash size={15} /> Hash-chained registry</li>
+            <li><IconClock size={15} /> Bitcoin timestamp</li>
+            <li><IconScan size={15} /> Evidence you can inspect</li>
+          </ul>
         </div>
         <div className="lp-hero-art">
-          <ForensicScan />
+          <div className="lp-hero-tilt" ref={tiltRef}>
+            <ForensicScan />
+          </div>
+          <span className="hero-chip c1" style={{ '--d': '1.5s' }}><IconShield size={14} /> SHA-256 sealed</span>
+          <span className="hero-chip c2" style={{ '--d': '1.7s' }}><IconClock size={14} /> Timestamped</span>
+          <span className="hero-chip c3" style={{ '--d': '1.9s' }}><i /> Pixel evidence</span>
         </div>
       </header>
 
