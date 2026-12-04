@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digital Asset Provenance: final presentation</title>
+<!-- Source of docs/Digital_Asset_Provenance_Final_Deck.pdf and .pptx (rendered by docs/tools/build_final_deck.py). Figures from docs/BLIND_RESULTS.md and docs/BASELINES.md. -->
+<style>
+  :root { --bg:#f4f8fb; --card:#fff; --sky:#e6eff7; --line:#cbd5e1; --ink:#1e293b; --ink2:#334155; --muted:#52667a; --brand:#2563eb; --brandInk:#1d4ed8; --brandSoft:#e6eefc;
+          --ok:#15803d; --okSoft:#e7f5ec; --warn:#b45309; --warnSoft:#fdf3df; --bad:#b91c1c; --badSoft:#fdeaea; --viewer:#1b2432; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: 1280px 720px; margin: 0; }
+  body { background: #cfd8e3; font-family: "Segoe UI", Inter, Arial, sans-serif; color: var(--ink); }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: var(--bg); padding: 56px 72px 48px; break-after: page; display: flex; flex-direction: column; }
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brand); margin-bottom: 8px; }
+  h1 { font-family: Cambria, Georgia, serif; font-weight: 400; font-size: 46px; line-height: 1.08; letter-spacing: -.01em; margin-bottom: 22px; }
+  h2 { font-size: 21px; margin-bottom: 8px; }
+  p, li { font-size: 19px; line-height: 1.45; color: var(--ink2); }
+  .muted { color: var(--muted); }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+  .grid { display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+  .stat b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.05; }
+  .stat span { font-size: 16px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; }
+  .t-ev { background: var(--brandSoft); color: var(--brandInk); } .t-ld { background: var(--warnSoft); color: var(--warn); } .t-ok { background: var(--okSoft); color: var(--ok); } .t-no { background: var(--badSoft); color: var(--bad); } .t-n { background: var(--sky); color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 19px; background: var(--card); border-radius: 14px; overflow: hidden; }
+  th { text-align: left; background: var(--ink); color: #fff; font-weight: 600; padding: 10px 14px; }
+  table.compact { font-size: 16.5px; } table.compact td { padding: 8px 12px; }
+  td { padding: 10px 14px; border-top: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .shot { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 10px 30px -14px rgba(15,23,42,.35); display: block; width: 100%; object-fit: cover; object-position: top; }
+  .flow { display: flex; align-items: stretch; gap: 10px; }
+  .flow .card { flex: 1; padding: 16px; }
+  .flow .card b { display: block; font-size: 15px; color: var(--brand); letter-spacing: .06em; margin-bottom: 4px; }
+  .flow .card span { font-size: 15.5px; color: var(--ink2); line-height: 1.35; display: block; }
+  .arrow { align-self: center; color: var(--muted); font-size: 22px; }
+  ul.clean { list-style: none; display: grid; gap: 9px; }
+  ul.clean li { padding-left: 26px; position: relative; }
+  ul.clean li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 9px; height: 9px; border-radius: 50%; background: var(--brand); }
+  .quote { border-left: 5px solid var(--brand); background: var(--card); padding: 16px 22px; border-radius: 0 14px 14px 0; font-size: 18.5px; color: var(--ink); line-height: 1.5; }
+  .dark { background: var(--viewer); color: #fff; }
+  .dark h1, .dark p { color: #fff; } .dark .muted { color: #cbd5e1; } .dark .kicker { color: #93c5fd; }
+</style>
+</head>
+<body>
+
+<!-- 1 title -->
+<section class="slide dark" style="justify-content:center">
+  <div class="kicker">PROJECT-I (CEUP 301) &nbsp;|&nbsp; CSE, CSPIT, CHARUSAT</div>
+  <h1 style="font-size:66px;margin-bottom:18px">Digital Asset Provenance</h1>
+  <p style="font-size:24px;max-width:900px">Register your original images. Check suspected copies against them. See the evidence, and its limits.</p>
+  <div style="margin-top:56px;display:flex;gap:44px">
+    <p class="muted">Aayush Malhotra<br><b style="color:#fff">24CS051</b></p>
+    <p class="muted">Vivek Maheshwari<br><b style="color:#fff">24CS050</b></p>
+    <p class="muted">Manav Lathiya<br><b style="color:#fff">24CS048</b></p>
+    <p class="muted">Mentor<br><b style="color:#fff">Prof. Pinal M. Hansora</b></p>
+  </div>
+  <div class="foot" style="color:#94a3b8"><span>Group Id: CS26052</span><span>Final presentation, 5 December 2026</span></div>
+</section>
+
+<!-- 2 problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h1>A photo is easy to copy and hard to prove</h1>
+  <p style="max-width:1000px">Copies are cropped, recoloured, recompressed or screenshotted. A bare "92% similar" cannot answer the question that matters in a dispute: <b>why do you say this is a copy?</b></p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card"><span class="tag t-n">Register</span><h2 style="margin-top:12px">A dated record</h2><p>Fingerprint the original, add it to a tamper-evident hash chain, timestamp it in Bitcoin, issue a certificate.</p></div>
+    <div class="card"><span class="tag t-n">Check</span><h2 style="margin-top:12px">Only your own works</h2><p>Compare a suspected copy against your registered works, never anyone else's portfolio.</p></div>
+    <div class="card"><span class="tag t-ev">Evidence</span><h2 style="margin-top:12px">Proof a person can check</h2><p>Align the copy onto the original, compare pixels, and show the images. Otherwise say "lead", never "proof".</p></div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>2</span></div>
+</section>
+
+<!-- 3 pipeline -->
+<section class="slide">
+  <div class="kicker">Under the hood</div>
+  <h1>A check in six stages, each one there because a test failed without it</h1>
+  <div class="flow" style="margin-top:6px">
+    <div class="card"><b>G0 NORMALISE</b><span>Rotation, transparency, borders, size</span></div><div class="arrow">›</div>
+    <div class="card"><b>G1 FIND</b><span>CLIP + DINOv2 over your works; crops, 3 orientations, collage tiles</span></div><div class="arrow">›</div>
+    <div class="card"><b>G2 ALIGN</b><span>SIFT + MAGSAC homography with coverage and spread guards</span></div><div class="arrow">›</div>
+    <div class="card"><b>G3 COMPARE</b><span>Warp, colour-normalise, residual, optical flow, fine detail</span></div><div class="arrow">›</div>
+    <div class="card"><b>G4 GRADE</b><span>Evidence only when aligned pixels agree; otherwise a lead</span></div><div class="arrow">›</div>
+    <div class="card"><b>G5 PROVE</b><span>Overlay, heat-map, changed regions, matched points</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:28px">
+    <div class="card"><h2>Around the check</h2><p>SHA-256 hash chain, OpenTimestamps (Bitcoin) proof, 2-page certificate with QR code, C2PA/IPTC metadata reader, private images behind signed expiring links.</p></div>
+    <div class="card"><h2>Frozen and pinned</h2><p>Deployed gate <b>v2.0.0</b>: one YAML file, hash <code>105d1444…</code>, pinned by a test. Changing any threshold changes the hash.</p></div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>3</span></div>
+</section>
+
+<!-- 4 app -->
+<section class="slide" style="padding-bottom:40px">
+  <div class="kicker">The application</div>
+  <h1 style="margin-bottom:16px">What the user sees</h1>
+  <div class="grid" style="grid-template-columns:1.25fr 1fr;flex:1;min-height:0">
+    <div><img class="shot" src="../figures/screens/01_landing_hero.png" alt=""><p class="muted" style="font-size:15px;margin-top:8px">Landing page: the sealed-test numbers, limit included</p></div>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div><img class="shot" style="height:205px;object-position:top" src="../figures/screens/04_dashboard.png" alt=""><p class="muted" style="font-size:15px;margin-top:6px">Dashboard: works, check history, registry integrity</p></div>
+      <div><img class="shot" style="height:205px;object-position:top" src="../figures/screens/05_check_result.png" alt=""><p class="muted" style="font-size:15px;margin-top:6px">A check result: the grade comes first</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>4</span></div>
+</section>
+
+<!-- 5 evidence page -->
+<section class="slide" style="padding-bottom:40px">
+  <div class="kicker">The output</div>
+  <h1 style="margin-bottom:14px">Evidence a person can check</h1>
+  <div class="grid" style="grid-template-columns:1.55fr 1fr;flex:1;min-height:0">
+    <img class="shot" style="height:500px;object-position:left top" src="../figures/screens/06_evidence_verdict.png" alt="">
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="card"><span class="tag t-ev">Evidence</span><p style="margin-top:8px">A real result: a 30% crop of a registered photo. <b>836</b> matched points, leftover shift <b>0.04 px</b>, pixel difference <b>9 / 255</b>.</p></div>
+      <div class="card"><p>Every number links to an image below it on the page: overlay, heat-map, changed regions, matched points.</p></div>
+      <div class="card"><p>The limit is printed under every evidence claim, and the report downloads as a PDF.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>5</span></div>
+</section>
+
+<!-- 6 proof images -->
+<section class="slide" style="padding-bottom:40px">
+  <div class="kicker">The proof</div>
+  <h1 style="margin-bottom:14px">The images behind the grade</h1>
+  <img class="shot" style="height:520px" src="../figures/screens/07_evidence_proof.png" alt="">
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>6</span></div>
+</section>
+
+<!-- 7 promises -->
+<section class="slide">
+  <div class="kicker">Since the mid-term review</div>
+  <h1>What we promised, and what we did</h1>
+  <table class="compact">
+    <tr><th style="width:40%">Promised (to 5 December)</th><th>Done</th></tr>
+    <tr><td>Head-to-head with open baselines and public data</td><td>pHash, PDQ, CLIP, DINOv2 and Meta's SSCD on the same checks; VISION, Copydays and MagicBrush datasets</td></tr>
+    <tr><td>A much larger negative set and a blind test set</td><td>2,000 held-out unrelated photos; a sealed blind set of 1,400 checks, rules written before the run</td></tr>
+    <tr><td>Better blur and crop handling</td><td>Collages and picture-in-picture: found 33% → 87.5%. Blur and tiny crops: still limits, stated</td></tr>
+    <tr><td>Faster checks</td><td>Not achieved: 3.5 s → 4.2 s median (the collage search costs 0.7 s); said plainly</td></tr>
+    <tr><td>Private storage, hardening, deployed demo</td><td>Signed expiring image links, security headers, rate limits, job store, Docker; deployment in progress</td></tr>
+    <tr><td>Report with every limit stated</td><td>Final report, flaw catalogue (F1 to F12), model and data cards</td></tr>
+  </table>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>7</span></div>
+</section>
+
+<!-- 8 how we tested -->
+<section class="slide">
+  <div class="kicker">Evaluation</div>
+  <h1>Tested so that we could not fool ourselves</h1>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="card stat"><b>1,399</b><span>development checks, 713-work registry</span></div>
+    <div class="card stat"><b>12</b><span>flaws found and catalogued before tuning</span></div>
+    <div class="card stat"><b>1,400</b><span>sealed blind checks, 4 unseen phones</span></div>
+    <div class="card stat"><b>2,000</b><span>unrelated photos never used for any threshold</span></div>
+  </div>
+  <ul class="clean" style="margin-top:28px">
+    <li>Protocol and seven pass/fail expectations written and checksummed <b>before</b> the blind run; each version run once; no tuning after.</li>
+    <li>Real platform copies (Facebook, WhatsApp) of the blind photos, plus scripted edits, collages and same-scene photographs.</li>
+    <li>Leave-one-out: a photo used as a suspect is removed from the registry, so it can never match itself.</li>
+    <li>Clopper-Pearson bounds on every rate; every number regenerated by script from stored, checksummed runs.</li>
+  </ul>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>8</span></div>
+</section>
+
+<!-- 9 blind results -->
+<section class="slide">
+  <div class="kicker">Sealed blind test</div>
+  <h1 style="margin-bottom:16px">Seven expectations, written down first</h1>
+  <table>
+    <tr><th style="width:44%">Expectation</th><th>v2.0.0</th><th>v1.3.0</th><th>Outcome</th></tr>
+    <tr><td>Same-scene photos (160): false evidence at most 3%</td><td>6 (3.8%)</td><td>6 (3.8%)</td><td><span class="tag t-no">Failed, both</span></td></tr>
+    <tr><td>Real platform copies (160): evidence at least 90%</td><td><b>94.4%</b></td><td>96.9%</td><td><span class="tag t-ok">Passed</span></td></tr>
+    <tr><td>Collages (120): original found at least 70%</td><td><b>87.5%</b></td><td>33.3%</td><td><span class="tag t-ok">Passed</span></td></tr>
+    <tr><td>Single-photo edits (960): any claim not lower; evidence within 5 pts</td><td>905 = 905; 76.5%</td><td>82.5%</td><td><span class="tag t-ld">Half passed</span></td></tr>
+    <tr><td>Unrelated photos (2,000): zero false claims</td><td><b>0</b> (≤ 0.15%)</td><td>0 (earlier run)</td><td><span class="tag t-ok">Passed</span></td></tr>
+    <tr><td>Median time under 6 s</td><td>4.16 s</td><td>3.48 s</td><td><span class="tag t-ok">Passed</span></td></tr>
+    <tr><td>Wrong-work proofs (1,240 copies): not higher</td><td><b>17</b></td><td>29</td><td><span class="tag t-ok">Passed</span></td></tr>
+  </table>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>9</span></div>
+</section>
+
+<!-- 10 decision -->
+<section class="slide">
+  <div class="kicker">The decision</div>
+  <h1>The rule said v1.3.0. We deployed v2.0.0, and we say why.</h1>
+  <div class="quote" style="font-size:20px">The pre-registered deploy rule gave v1.3.0 (expectation 1, an absolute bar, failed for both versions). After seeing the blind results we deployed v2.0.0 by a judgement, not by a passed test: it ties on same-scene false evidence (6 = 6), finds far more collages (33% → 87.5%), makes fewer wrong-work proofs (29 → 17, none introduced, sign test p = 0.0005) and keeps every claim, at the cost of about 6 points of evidence and 0.7 s per check.</div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:22px">
+    <div class="card"><h2>Collage tiles</h2><p>Give the whole collage gain, at no evidence cost.</p></div>
+    <div class="card"><h2>Stricter evidence rule</h2><p>Gives the whole wrong-work gain, and the whole evidence loss: 58 proofs became leads.</p></div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>10</span></div>
+</section>
+
+<!-- 11 baselines -->
+<section class="slide">
+  <div class="kicker">Against the baselines</div>
+  <h1 style="margin-bottom:16px">Fast tools say "related". The gate shows why.</h1>
+  <table>
+    <tr><th>Method (same 1,400 blind checks)</th><th>Top-1 correct</th><th>Found at 1% false positives</th><th>Platform copies</th><th>Collages</th></tr>
+    <tr><td>pHash</td><td>61.5%</td><td>53.4%</td><td>100%</td><td>0%</td></tr>
+    <tr><td>PDQ (Meta)</td><td>61.2%</td><td>55.9%</td><td>100%</td><td>0%</td></tr>
+    <tr><td>CLIP ViT-B/32</td><td>85.7%</td><td>28.5%</td><td>82.5%</td><td>0%</td></tr>
+    <tr><td>DINOv2-small</td><td>87.8%</td><td>54.7%</td><td>100%</td><td>0%</td></tr>
+    <tr><td>SSCD (Meta copy detection)</td><td>96.3%</td><td>49.2%</td><td>100%</td><td>0%</td></tr>
+    <tr><td><b>Verification gate v2.0.0</b></td><td colspan="2">evidence with images, or a lead; 0 of 2,000 unrelated claimed</td><td>94.4% as evidence</td><td><b>87.5% found</b></td></tr>
+  </table>
+  <p class="muted" style="margin-top:14px;font-size:16px">Different questions: baselines answer "related?" in milliseconds; the gate answers "can the derivation be shown?" in seconds. Baselines beat our evidence rate on blur and shrinking. No baseline found a work inside a collage.</p>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>11</span></div>
+</section>
+
+<!-- 12 limits -->
+<section class="slide">
+  <div class="kicker">Limits, stated</div>
+  <h1 style="margin-bottom:14px">Where pixel evidence stops</h1>
+  <div class="grid" style="grid-template-columns:.95fr 1.05fr;flex:1;min-height:0">
+    <img class="shot" style="height:500px;object-fit:contain;background:#fff" src="../evidence/20261028_day9/blind_false_evidence_pairs.png" alt="">
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="card"><span class="tag t-no">The 6 false evidences</span><p style="margin-top:8px">Three pairs of frames shot <b>0.1, 3 and 0 seconds apart</b>. At pixel level they are a copy. The evidence page now shows both capture times and says so.</p></div>
+      <div class="card"><ul class="clean">
+        <li>Heavy blur, print-and-scan, tiny crops: a lead or nothing</li>
+        <li>Regenerated AI images cannot be linked by pixels</li>
+        <li>A certificate proves <b>when</b> a file was registered, not who made it</li>
+        <li>Our data: one public phone set plus our own; synthetic collages</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>12</span></div>
+</section>
+
+<!-- 13 engineering -->
+<section class="slide">
+  <div class="kicker">Built to be checked</div>
+  <h1>Engineering behind the demo</h1>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><h2>Private by design</h2><p>Checks search only your works. Images are served only through signed links that expire. Security headers and rate limits.</p></div>
+    <div class="card"><h2>Verifiable record</h2><p>Hash-chained registry, Bitcoin-anchored OpenTimestamps, public verify page, downloadable proof.</p></div>
+    <div class="card"><h2>Reproducible</h2><p>168 automated tests, frozen config pinned by hash, every result folder checksummed, Docker build for one-command deployment.</p></div>
+    <div class="card"><h2>Evidence report</h2><p>One click prints a clean A4 report: verdict, images, measurements, capture times, limits.</p></div>
+    <div class="card"><h2>Mark, the assistant</h2><p>Answers from the measured results in a fraction of a second; a small local model for open questions; microphone only on request.</p></div>
+    <div class="card"><h2>Honest interface</h2><p>Only aligned-pixel agreement is called evidence. A similarity score alone is labelled a search signal, never a copy.</p></div>
+  </div>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>13</span></div>
+</section>
+
+<!-- 14 next -->
+<section class="slide">
+  <div class="kicker">What comes next</div>
+  <h1>Where this can go</h1>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card"><h2>Close the stated gaps</h2><ul class="clean"><li>Capture-time and sensor-noise checks for near-identical frames (needs fresh data)</li><li>A learned matcher for blur and flat art, only if it beats the gate</li><li>A fast first stage (SSCD) in front of the slow proof</li></ul></div>
+    <div class="card"><h2>Grow the product</h2><ul class="clean"><li>5,000+ works with an approximate-nearest-neighbour index</li><li>Takedown-request workflow and a browser extension</li><li>Evaluation on more platforms and real generative editors</li></ul></div>
+  </div>
+  <p class="muted" style="margin-top:26px">Every next step needs new, untouched data: the blind set is spent for the questions we asked of it.</p>
+  <div class="foot"><span>Digital Asset Provenance | CS26052</span><span>14</span></div>
+</section>
+
+<!-- 15 thanks -->
+<section class="slide dark" style="justify-content:center">
+  <div class="kicker">Thank you</div>
+  <h1 style="font-size:58px">Questions and guidance welcome</h1>
+  <p style="font-size:22px;max-width:900px">Calibrated, checkable evidence, with every limit stated.</p>
+  <div style="margin-top:50px;display:flex;gap:44px">
+    <p class="muted">Aayush Malhotra<br><b style="color:#fff">24CS051</b></p>
+    <p class="muted">Vivek Maheshwari<br><b style="color:#fff">24CS050</b></p>
+    <p class="muted">Manav Lathiya<br><b style="color:#fff">24CS048</b></p>
+    <p class="muted">Mentor<br><b style="color:#fff">Prof. Pinal M. Hansora, Professor, CSE Dept.</b></p>
+  </div>
+  <div class="foot" style="color:#94a3b8"><span>Group Id: CS26052</span><span>15</span></div>
+</section>
+
+</body>
+</html>

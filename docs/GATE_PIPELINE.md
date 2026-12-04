@@ -50,6 +50,7 @@ python -m app.gate.backfill [--dry-run]     # DINOv2 + crop vectors + SIFT cache
 python -m app.gate.run --original A.jpg --suspect B.jpg [--out DIR]    # one pair, no database
 pytest                                       # offline, ~2 min
 pytest -m models                             # uses the real CLIP/DINOv2 weights
+python -m eval.baselines_eval --dataset ../dataset --out eval/results_baselines/<run>   # pHash, PDQ, CLIP, DINOv2, SSCD versus the gate (see docs/BASELINES.md; about 2 h CPU, resumable)
 ```
 Backfill and registration never modify registry (hash-chain) entries.
 

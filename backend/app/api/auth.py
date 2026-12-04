@@ -18,6 +18,7 @@ from pymongo.errors import DuplicateKeyError
 from app.config import settings
 from app.db import get_db
 from app.mailer import send_otp_email
+from app.ratelimit import limit_ip
 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -243,7 +244,7 @@ async def _consume_otp(db, email: str, purpose: str, code: str) -> dict:
 
 # ---------- routes ----------
 
-@router.get("/availability")
+@router.get("/availability", dependencies=[Depends(limit_ip("availability", 60, 60))])
 async def availability(username: Optional[str] = Query(None), email: Optional[str] = Query(None), db=Depends(get_db)):
     result = {}
     if username is not None:
@@ -261,7 +262,7 @@ async def availability(username: Optional[str] = Query(None), email: Optional[st
     return result
 
 
-@router.post("/signup/start")
+@router.post("/signup/start", dependencies=[Depends(limit_ip("signup_start", 8, 600))])
 async def signup_start(body: SignupStart, db=Depends(get_db)):
     if await db.users.find_one({"email": body.email}, {"_id": 1}):
         raise HTTPException(409, "An account with this email already exists. Try logging in.")
@@ -276,7 +277,7 @@ async def signup_start(body: SignupStart, db=Depends(get_db)):
     return await _issue_otp(db, body.email, "signup", body.full_name.split()[0], payload)
 
 
-@router.post("/otp/resend")
+@router.post("/otp/resend", dependencies=[Depends(limit_ip("otp_resend", 10, 600))])
 async def resend_otp(body: ResendRequest, db=Depends(get_db)):
     req = await db.otp_requests.find_one({"email": body.email, "purpose": body.purpose})
     if not req:
@@ -286,7 +287,7 @@ async def resend_otp(body: ResendRequest, db=Depends(get_db)):
     return await _issue_otp(db, body.email, body.purpose, req.get("name") or "there")
 
 
-@router.post("/signup/verify")
+@router.post("/signup/verify", dependencies=[Depends(limit_ip("signup_verify", 15, 600))])
 async def signup_verify(body: VerifyRequest, db=Depends(get_db)):
     req = await _consume_otp(db, body.email, "signup", body.code)
     p = req["payload"]
@@ -308,7 +309,7 @@ async def signup_verify(body: VerifyRequest, db=Depends(get_db)):
     return _session(user)
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(limit_ip("login", 20, 600))])
 async def login(form_data: OAuth2PasswordRequestForm = Depends(), db=Depends(get_db)):
     identifier = form_data.username.strip().lower()
     query = {"email": identifier} if "@" in identifier else {"username": identifier}
@@ -339,7 +340,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(), db=Depends(get
     return _session(user)
 
 
-@router.post("/password/forgot")
+@router.post("/password/forgot", dependencies=[Depends(limit_ip("password_forgot", 6, 600))])
 async def password_forgot(body: EmailOnly, db=Depends(get_db)):
     user = await db.users.find_one({"email": body.email})
     if not user:
@@ -349,7 +350,7 @@ async def password_forgot(body: EmailOnly, db=Depends(get_db)):
     return await _issue_otp(db, body.email, "reset", name)
 
 
-@router.post("/password/reset")
+@router.post("/password/reset", dependencies=[Depends(limit_ip("password_reset", 10, 600))])
 async def password_reset(body: ResetRequest, db=Depends(get_db)):
     await _consume_otp(db, body.email, "reset", body.code)
     user = await db.users.find_one({"email": body.email})

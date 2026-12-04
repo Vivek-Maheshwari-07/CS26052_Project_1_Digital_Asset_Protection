@@ -10,8 +10,8 @@ const interim = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], "u
 const FINAL = !!interim;
 const DATA_LABEL = FINAL ? "Final run: " + d.suspects.toLocaleString("en-US") + " test images" : "Interim results: batch 1, " + d.suspects + " test images";
 
-const C = { ink: "0F1B2D", ink2: "1B2A41", teal: "0E7C86", tealLt: "D7EEF0", amber: "E8A33D", amberLt: "FBEFD9", red: "B83A3A", green: "2E8B57",
-            bg: "F5F7FA", white: "FFFFFF", text: "1E2A3A", muted: "5B6B7F", line: "D9E0E8" };
+const C = { ink: "1E293B", ink2: "1B2432", teal: "2563EB", tealLt: "E6EEFC", amber: "E8A33D", amberLt: "FBEFD9", red: "B83A3A", green: "2E8B57",
+            bg: "F4F8FB", white: "FFFFFF", text: "1E293B", muted: "52667A", line: "CBD5E1" };
 const HEAD = "Cambria", BODY = "Calibri";
 const f1 = (x) => (x === null || x === undefined ? "n/a" : (Math.round(x * 10) / 10).toFixed(1) + "%");
 const f0 = (x) => (x === null || x === undefined ? "n/a" : Math.round(x) + "%");

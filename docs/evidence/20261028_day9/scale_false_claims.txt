@@ -1,0 +1,8 @@
+﻿collage FALSE claim on an extra work (lead): 1
+collage checks: 60
+collage legitimate claim on a filler: 60
+single-photo checks: 330
+false claims on extra works: 1
+   ('suspects/vis_D02_0012__o08_collage_4grid.jpg', 'xtra_coco_000000163155', 'lead', 'RELATED_DIFFERENT_CAPTURE')
+o07_collage_2up: fillers recognised 29/30
+o08_collage_4grid: fillers recognised 31/90

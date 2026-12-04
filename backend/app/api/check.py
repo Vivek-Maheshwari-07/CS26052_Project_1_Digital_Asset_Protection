@@ -12,8 +12,10 @@ from app.gate.pipeline import run_gate
 from app.fingerprint.combine import fingerprint, combined_verdict, PIPELINE_VERSION
 from app.registry.index import index
 from app.api.auth import get_current_user, utcnow
+from app.ratelimit import limit_user
 from app.api.register import read_limited, read_upload, iso_utc
 from app import storage
+from app.capture_time import capture_times_for
 
 router = APIRouter()
 
@@ -36,12 +38,50 @@ async def run_gate_safely(image_bytes: bytes, db, check_id: str, progress=None, 
         logger.exception("Gate failed for check %s", check_id)
         return {"error": f"{type(e).__name__}: {e}", "claims": [], "evidence_urls": {}}
     verdict["evidence_urls"] = {k: storage.image_url(v) for k, v in verdict.pop("evidence_paths").items()}
+    verdict["evidence_urls_by_work"] = {w: {k: storage.image_url(v) for k, v in paths.items()}
+                                        for w, paths in (verdict.pop("evidence_by_work", None) or {}).items()}
+    verdict["capture_times"] = await _capture_times(db, image_bytes, verdict)
     return verdict
+
+
+async def _capture_times(db, image_bytes: bytes, verdict: dict) -> dict:
+    """Capture times of the suspect and of every claimed work, for DISPLAY only: they never change a grade or a claim."""
+    try:
+        ids = [c["candidate_work_id"] for c in verdict.get("claims") or []]
+        paths = {}
+        for wid in ids:
+            doc = await db.works.find_one({"id": wid}, {"image_path": 1})
+            paths[wid] = (doc or {}).get("image_path")
+        return capture_times_for(image_bytes, ids, lambda w: storage.read_image(paths[w]) if paths.get(w) else None)
+    except Exception:  # noqa: BLE001  display metadata must never break a check
+        logger.exception("Capture-time lookup failed (display only)")
+        return {"suspect": None, "works": {}, "gap_seconds": {}}
 
 
 def _best_claim(gate: Optional[dict]) -> Optional[dict]:
     claims = (gate or {}).get("claims") or []
     return min(claims, key=lambda c: _CLAIM_ORDER.get(c["classification"], 9), default=None)
+
+
+def _fresh_url(url):
+    """A stored signed link expires; sign the same path again."""
+    if isinstance(url, str) and url.startswith("/uploads/"):
+        return storage.image_url(url[len("/uploads/"):].split("?", 1)[0])
+    return url
+
+
+def _resign_gate_urls(gate: Optional[dict]) -> Optional[dict]:
+    """Evidence links stored with a check were signed when it ran and expire; sign them again for every response."""
+    if not gate:
+        return gate
+    fresh = _fresh_url
+
+    out = dict(gate)
+    if out.get("evidence_urls"):
+        out["evidence_urls"] = {k: fresh(v) for k, v in out["evidence_urls"].items()}
+    if out.get("evidence_urls_by_work"):
+        out["evidence_urls_by_work"] = {w: {k: fresh(v) for k, v in urls.items()} for w, urls in out["evidence_urls_by_work"].items()}
+    return out
 
 
 def _check_response(doc: dict, full: bool = True) -> dict:
@@ -61,8 +101,8 @@ def _check_response(doc: dict, full: bool = True) -> dict:
         "gate_claim": _best_claim(doc.get("gate")),
     }
     if full:
-        out["results"] = results
-        out["gate"] = doc.get("gate")
+        out["results"] = [{**r, "image_url": _fresh_url(r.get("image_url"))} for r in results]
+        out["gate"] = _resign_gate_urls(doc.get("gate"))
     return out
 
 
@@ -136,7 +176,7 @@ async def check_core(db, current_user, image_bytes: bytes, filename: str, progre
     return _check_response(doc)
 
 
-@router.post("/works/check")
+@router.post("/works/check", dependencies=[Depends(limit_user("check", 20, 60))])
 async def check_work(image: UploadFile = File(...), db = Depends(get_db), current_user = Depends(get_current_user)):
     image_bytes = await read_limited(image)
     return await check_core(db, current_user, image_bytes, image.filename)

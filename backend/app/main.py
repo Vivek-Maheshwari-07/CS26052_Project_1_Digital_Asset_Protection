@@ -3,8 +3,9 @@ import sys
 from contextlib import asynccontextmanager
 import asyncio
 import logging
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -42,6 +43,8 @@ def _warm_models():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await ensure_auth_indexes(db)
+    await db.jobs.create_index("id", unique=True)
+    await db.jobs.create_index("created_at", expireAfterSeconds=3600)   # finished jobs are kept for an hour
     await db.works.create_index("user_id")
     await db.works.create_index("id", unique=True)
     await db.checks.create_index([("user_id", 1), ("created_at", -1)])
@@ -73,8 +76,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount static files for uploads
-app.mount("/uploads", StaticFiles(directory=storage.upload_dir()), name="uploads")
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
+@app.get("/uploads/{rel:path}")
+async def serve_upload(rel: str, exp: str = "", sig: str = ""):
+    """Uploaded works, suspects and evidence images are private: a valid, unexpired signature from the API is required."""
+    if not storage.verify_signature(rel, exp, sig):
+        raise HTTPException(403, "This link is invalid or has expired.")
+    full = storage.safe_path(rel)
+    if not full or not os.path.isfile(full):
+        raise HTTPException(404, "Not found.")
+    return FileResponse(full, headers={"Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff"})
 
 # Sample works shown in the Discover feed (only mounted when the folder exists)
 if os.path.isdir(showcase_dir()):

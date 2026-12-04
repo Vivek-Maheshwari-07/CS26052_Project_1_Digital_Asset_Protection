@@ -2,6 +2,8 @@ from fastapi import APIRouter, BackgroundTasks, Depends, UploadFile, File, Form,
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime, timezone
+import asyncio
+import hashlib
 import io
 import logging
 import time
@@ -14,6 +16,7 @@ from app.registry.index import index
 from app.registry.anchor import anchor_work
 from app.fingerprint.combine import fingerprint, PIPELINE_VERSION
 from app.api.auth import get_current_user
+from app.ratelimit import limit_user
 from app.gate.features import compute_for_registration
 from app.gate.pipeline import run_gate
 from app import storage, ingestion
@@ -93,20 +96,28 @@ def read_upload(image_bytes: bytes) -> tuple:
 
 
 def duplicate_error(work: dict, is_own: bool, confidence: float) -> HTTPException:
-    """409 for a registration that matches an existing work. Reveals nothing of another creator's work."""
+    """409 for a registration that matches an existing work.
+
+    For the caller's own work the details are returned so they can compare. For another creator's work
+    nothing identifying is returned (no id, title, owner, date or image): only that a match exists.
+    """
+    if is_own:
+        match = {
+            "id": work["id"],
+            "title": work["title"],
+            "owner_name": work["owner_name"],
+            "created_at": iso_utc(work["created_at"]),
+            "image_url": storage.image_url(work.get("image_path")),
+            "confidence": round(confidence, 4),
+        }
+    else:
+        match = {"confidence": round(confidence, 4)}
     return HTTPException(409, {
         "message": ("You've already registered a near-identical image." if is_own else
                     "This image matches a work another creator has already registered."),
         "is_own": is_own,
         "can_override": is_own,
-        "match": {
-            "id": work["id"],
-            "title": work["title"] if is_own else None,
-            "owner_name": work["owner_name"],
-            "created_at": iso_utc(work["created_at"]),
-            "image_url": storage.image_url(work.get("image_path")) if is_own else None,
-            "confidence": round(confidence, 4),
-        },
+        "match": match,
     })
 
 
@@ -147,8 +158,40 @@ async def find_duplicate(db, fp: dict) -> Optional[dict]:
     return None
 
 
+# Registration is serialised at its last step: the duplicate check is repeated under this lock and the work is
+# appended before the lock is released, so two registrations of the same image cannot both succeed.
+_register_lock = asyncio.Lock()
+# (user id, SHA-256 of the file) of registrations in progress: a double click is refused immediately.
+_inflight: set = set()
+
+
+async def _refuse_if_duplicate(db, fp: dict, user_id: str, allow_similar_own: bool) -> Optional[dict]:
+    """Raise the 409 for a near-duplicate unless it is the caller's own work and they confirmed. Returns the hit."""
+    dup = await find_duplicate(db, fp)
+    if dup:
+        work = await db.works.find_one({"id": dup["work_id"]}, {"embedding": 0, "ots_proof": 0})
+        is_own = dup["user_id"] == user_id
+        if work and not (is_own and allow_similar_own):
+            raise duplicate_error(work, is_own, dup["confidence"])
+    return dup
+
+
 async def register_core(db, current_user, image_bytes: bytes, owner_name: str, title: str, allow_similar_own: bool,
-                         schedule, progress=None) -> dict:
+                        schedule, progress=None) -> dict:
+    """Register a work (see `_register`), refusing a second identical upload from the same user while one is running."""
+    key = (str(current_user["_id"]), hashlib.sha256(image_bytes).hexdigest())
+    if key in _inflight:
+        raise HTTPException(409, {"message": "This image is already being registered. Wait for it to finish.",
+                                  "is_own": True, "can_override": False})
+    _inflight.add(key)
+    try:
+        return await _register(db, current_user, image_bytes, owner_name, title, allow_similar_own, schedule, progress)
+    finally:
+        _inflight.discard(key)
+
+
+async def _register(db, current_user, image_bytes: bytes, owner_name: str, title: str, allow_similar_own: bool,
+                    schedule, progress=None) -> dict:
     """Register a work. `schedule(fn, *args)` runs follow-up work after the response (FastAPI background
     task, or an asyncio task inside a job); `progress(stage, **data)` reports each step to a live UI."""
     def emit(stage, **data):
@@ -188,21 +231,24 @@ async def register_core(db, current_user, image_bytes: bytes, owner_name: str, t
     notices = await gate_registration_check(db, image_bytes, user_id, allow_similar_own,
                                             (lambda st, **d: emit("gate_" + st, **d)) if progress else None)
 
-    # 4. Save the original upload bytes, then append to the registry
-    image_path = storage.save_image(image_bytes, fmt)
-    record = await append_to_chain(db, {
-        "owner_name": owner_name,
-        "title": title,
-        "phash": fp["phash"],
-        "embedding": fp["embedding"],
-        "low_detail": fp["low_detail"],
-        "pipeline_version": PIPELINE_VERSION,
-        "user_id": user_id,
-        "width": width,
-        "height": height,
-        "image_path": image_path,
-    })
-    index.add(db, record.id, user_id, fp["embedding"], fp["phash"])
+    # 4. Under the lock: repeat the duplicate check (another registration may have finished while this one was
+    # being fingerprinted and gated), save the original upload bytes, append to the registry, update the index.
+    async with _register_lock:
+        await _refuse_if_duplicate(db, fp, user_id, allow_similar_own)
+        image_path = storage.save_image(image_bytes, fmt)
+        record = await append_to_chain(db, {
+            "owner_name": owner_name,
+            "title": title,
+            "phash": fp["phash"],
+            "embedding": fp["embedding"],
+            "low_detail": fp["low_detail"],
+            "pipeline_version": PIPELINE_VERSION,
+            "user_id": user_id,
+            "width": width,
+            "height": height,
+            "image_path": image_path,
+        })
+        index.add(db, record.id, user_id, fp["embedding"], fp["phash"])
     emit("chain", entry_hash=record.entry_hash, prev_hash=record.prev_hash, work_id=record.id)
 
     # 5. Timestamp the entry hash in Bitcoin via OpenTimestamps (after responding)
@@ -215,7 +261,7 @@ async def register_core(db, current_user, image_bytes: bytes, owner_name: str, t
     return {**to_response(record.model_dump()), "gate_notices": notices}
 
 
-@router.post("/register", response_model=RegisterResponse)
+@router.post("/register", response_model=RegisterResponse, dependencies=[Depends(limit_user("register", 10, 60))])
 async def register_work(
     background: BackgroundTasks,
     image: UploadFile = File(...),

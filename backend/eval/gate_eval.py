@@ -20,6 +20,7 @@ Nothing here touches the real database or backend/uploads.
 import argparse
 import asyncio
 import csv
+import hashlib
 import json
 import os
 import random
@@ -144,18 +145,11 @@ def read_originals_csv(root):
 
 # ----------------------------------------------------------------------------- registry + run
 
-async def build_registry(root, work_dir, cache_path, reuse):
-    """Mock database holding every original + distractor, with all classic and gate features."""
-    from mongomock_motor import AsyncMongoMockClient
-    from PIL import Image
+def registry_entries(root):
+    """The works that make up the registry: [(work_id, path, group)], plus counts of excluded originals and skipped duplicates.
 
-    from app import ingestion, storage
-    from app.fingerprint.combine import fingerprint_sync
-    from app.gate.features import compute_and_store
-
-    import hashlib
-
-    db = AsyncMongoMockClient().gate_eval
+    Shared by the gate evaluation and the baseline comparison so both use exactly the same gallery.
+    """
     meta = read_originals_csv(root)
     skip = registry_exclusions(root)
     entries = [(os.path.splitext(f)[0], os.path.join(root, "originals", f), meta.get(os.path.splitext(f)[0], {}).get("group") or os.path.splitext(f)[0])
@@ -172,7 +166,21 @@ async def build_registry(root, work_dir, cache_path, reuse):
             continue
         seen.add(h)
         entries.append((os.path.splitext(f)[0], p, "distractor"))
-    print(f"Registry: {len(entries)} works ({len(skip)} originals excluded, {n_dup} duplicate distractors skipped)")
+    return entries, len(skip), n_dup
+
+
+async def build_registry(root, work_dir, cache_path, reuse):
+    """Mock database holding every original + distractor, with all classic and gate features."""
+    from mongomock_motor import AsyncMongoMockClient
+    from PIL import Image
+
+    from app import ingestion, storage
+    from app.fingerprint.combine import fingerprint_sync
+    from app.gate.features import compute_and_store
+
+    db = AsyncMongoMockClient().gate_eval
+    entries, n_skip, n_dup = registry_entries(root)
+    print(f"Registry: {len(entries)} works ({n_skip} originals excluded, {n_dup} duplicate distractors skipped)")
     if not entries:
         sys.exit("No images in originals/ or distractors/")
 
@@ -216,6 +224,10 @@ async def build_registry(root, work_dir, cache_path, reuse):
         if i % 10 == 0 or i == len(entries):
             rate = (time.time() - t0) / i
             print(f"  registry {i}/{len(entries)}  ({rate:.1f}s/work)", flush=True)
+        if i % 250 == 0 and i < len(entries):
+            # checkpoint: a long build can be stopped and resumed (--reuse-registry) without losing the works done so far
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({**cached, **store}, f)
     with open(cache_path, "w", encoding="utf-8") as f:
         json.dump(store, f)
     return db, store
@@ -288,7 +300,8 @@ async def run_suspects(root, rows, db, store, out_dir, args):
             try:
                 rec["classic"] = classic_scores(raw, ids, E, B, r["original_id"])
                 with_ev = bool(args.evidence_every) and (i % args.evidence_every == 0)
-                verdict = await asyncio.wait_for(run_gate(raw, db, check_id=f"eval-{i}", with_evidence=with_ev), 180)
+                excl = {r["exclude_id"]} if r.get("exclude_id") else None
+                verdict = await asyncio.wait_for(run_gate(raw, db, check_id=f"eval-{i}", with_evidence=with_ev, exclude_work_ids=excl), 180)
                 rec["gate"] = {
                     "claims": [{"work_id": c.candidate_work_id, "classification": c.classification,
                                 "grade": CLAIM_GRADE[c.classification]} for c in verdict.claims],
@@ -719,6 +732,61 @@ def sweep(out_dir, recs, current):
 
 # ----------------------------------------------------------------------------- main
 
+def load_negatives_manifest(neg_dir):
+    """Rows for a folder of extra unrelated images (see eval/make_negatives.py); `file` becomes an absolute path."""
+    path = os.path.join(neg_dir, "manifest.csv")
+    if not os.path.exists(path):
+        sys.exit(f"{path} not found")
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rows = [{k: (v or "").strip() for k, v in r.items()} for r in csv.DictReader(f)]
+    for r in rows:
+        r["file"] = os.path.abspath(os.path.join(neg_dir, r["file"]))
+        r["relation"] = "unrelated"
+        r["split"] = r.get("split") or "test"
+    return rows
+
+
+def loo_distractor_rows(root, n, seed=7):
+    """Leave-one-out negatives: n registered distractors, each checked against the registry WITHOUT itself.
+
+    Works that are aliases of another work (same image registered twice) are left out of the sample. Anything the gate then
+    claims is a false claim, or a real near-duplicate pair that has to be looked at by hand (they are listed in the report).
+    """
+    entries, _, _ = registry_entries(root)
+    _, aliases = load_label_fixes(root)
+    alias_ids = set(aliases) | set(aliases.values())
+    pool = sorted((wid, path) for wid, path, grp in entries if grp == "distractor" and wid not in alias_ids)
+    random.Random(seed).shuffle(pool)
+    return [{"file": path, "original_id": "", "relation": "unrelated", "category": "distractor_loo", "edit": "", "tool": "",
+             "platform": "", "notes": wid, "split": "test", "exclude_id": wid} for wid, path in pool[:n]]
+
+
+def analyze_negatives(out_dir, recs):
+    """False-claim summary for a run made only of unrelated images: any evidence claim is a false evidence, any lead a false lead."""
+    ok = [r for r in recs if "error" not in r]
+    errors = [r for r in recs if "error" in r]
+    ev = [r for r in ok if evidence_claims(r)]
+    lead = [r for r in ok if claims(r) and not evidence_claims(r)]
+    shadow = [r for r in ok if any(c["classification"] in EVIDENCE for c in (r.get("gate") or {}).get("candidates", [])) and not evidence_claims(r)]
+    n = len(ok)
+    lat = [r["gate"]["timings"]["total"] for r in ok if r.get("gate")]
+    md = [f"# Gate on extra unrelated images ({datetime.now().isoformat(timespec='seconds')})", "",
+          f"{n} images checked ({len(errors)} errored). Every claim is a false claim.", "",
+          table([["false evidence (Tier 1 active claim)", len(ev), pct(len(ev), n), f"{100 * cp_upper(len(ev), n):.2f}%" if n else "-"],
+                 ["false lead (related-image claim)", len(lead), pct(len(lead), n), f"{100 * cp_upper(len(lead), n):.2f}%" if n else "-"],
+                 ["natural Tier 1/2 grade on some candidate (shadow tiers included)", len(shadow) + len(ev), pct(len(shadow) + len(ev), n), "-"]],
+                ["measure", "count", "rate", "95% upper bound"]), ""]
+    if lat:
+        md += [f"Latency per check: median {statistics.median(lat):.2f} s, 95th percentile {sorted(lat)[int(0.95 * (len(lat) - 1))]:.2f} s.", ""]
+    for title, group in (("False evidence cases", ev), ("False lead cases (first 25)", lead[:25])):
+        if group:
+            md += [f"## {title}", ""] + [f"- `{r['file']}`: " + ", ".join(f"{c['classification']} on {c['work_id']}" for c in claims(r)) for r in group] + [""]
+    if errors:
+        md += ["## Errors (first 10)", ""] + [f"- `{r['file']}`: {r['error']}" for r in errors[:10]] + [""]
+    open(os.path.join(out_dir, "negatives_summary.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
+    print("\n".join(md[:12]))
+
+
 async def amain(args):
     if args.analyze_only:
         out_dir = args.analyze_only
@@ -734,7 +802,12 @@ async def amain(args):
         if args.validate:
             validate_dataset(root)
             return
-        rows = load_manifest(root)
+        if args.negatives_dir:
+            rows = load_negatives_manifest(args.negatives_dir)
+        elif args.negatives_from_distractors:
+            rows = loo_distractor_rows(root, args.negatives_from_distractors)
+        else:
+            rows = load_manifest(root)
         if args.only_files:  # re-run just these suspects (one manifest `file` per line)
             wanted = {l.strip() for l in open(args.only_files, encoding="utf-8") if l.strip()}
             rows = [r for r in rows if r["file"] in wanted]
@@ -766,6 +839,10 @@ async def amain(args):
         json.dump(meta, open(os.path.join(out_dir, "meta.json"), "w"), indent=2)
         await run_suspects(root, rows, db, store, out_dir, args)
         recs = load_runs(out_dir)
+        if args.negatives_dir or args.negatives_from_distractors:
+            analyze_negatives(out_dir, recs)
+            print(f"\nResults in {out_dir}")
+            return
 
     overrides, aliases = load_label_fixes(args.dataset or meta.get("dataset"))
     fix_log = apply_label_fixes(recs, overrides, aliases) if (overrides or aliases) else []
@@ -799,6 +876,8 @@ def main():
     ap.add_argument("--evidence-every", type=int, default=0, help="also write evidence images for every Nth suspect")
     ap.add_argument("--sweep", action="store_true", help="also fit Tier 1 thresholds (grouped cross-validation)")
     ap.add_argument("--only-files", metavar="LIST", help="text file with one manifest `file` per line: run only these suspects")
+    ap.add_argument("--negatives-dir", metavar="DIR", help="run the gate on a folder of extra unrelated images (manifest.csv + images/) instead of the dataset manifest; reports false claims")
+    ap.add_argument("--negatives-from-distractors", type=int, metavar="N", help="leave-one-out: run the gate on N registered distractors, each against the registry without itself")
     ap.add_argument("--validate", action="store_true", help="check the dataset layout/manifest and print its coverage, then stop")
     ap.add_argument("--split", choices=["dev", "test"], help="run only suspects whose manifest `split` column matches (blank = dev)")
     args = ap.parse_args()

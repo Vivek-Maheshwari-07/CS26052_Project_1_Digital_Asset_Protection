@@ -1,79 +1,84 @@
 /**
- * Digital Twin Pipeline Simulation Data & Knowledge Base
- * Powers the interactive 3D digital twin visualization and technical deep-dives.
+ * Pipeline walkthrough content for the "How it works" page.
+ *
+ * Rules for this file (see docs/CLAIMS_AUDIT.md):
+ *  - Settings and limits quoted here come from backend/app/gate/config.yaml or from the code.
+ *  - Numbers that illustrate a step are labelled "example"; they are not measurements of a real run.
+ *  - Results quoted here come from the stored evaluation run (src/data/results.json), never from memory.
+ *  - Comparisons with other techniques say whether WE tested them. Most were not tested.
  */
 
 export const SCENARIOS = [
   {
     id: 'registration',
-    title: 'Asset Registration & Blockchain Anchoring',
-    subtitle: 'From Raw Creator Upload to Bitcoin-Anchored Legal Provenance',
-    badge: 'Registration Flow',
-    description: 'When an artist registers an artwork, we ingest it safely, extract six independent classical and learned representations, commit it to a tamper-proof SHA-256 hash chain, and anchor it in Bitcoin.',
+    title: 'Registering a work',
+    subtitle: 'From upload to a hash-chained, timestamped record',
+    badge: 'Registration',
+    description: 'When a creator registers an original, we read it safely, compute six fingerprint layers, add it to a tamper-evident SHA-256 hash chain, and request a timestamp through OpenTimestamps (anchored in Bitcoin).',
     steps: [
       {
         stepIndex: 1,
         code: 'REG_01',
-        title: 'Ingestion & Security Normalization',
-        tech: ['pil', 'exif'],
-        summary: 'Decompression-bomb protection, EXIF orientation correction, and strict RGB color transposition.',
-        explanation: 'Images uploaded from digital cameras or smartphones often carry EXIF rotation tags (e.g. portrait orientation recorded as landscape with tag 6). If unhandled, this produces disparate perceptual hashes. We normalize orientation via ImageOps.exif_transpose and guard against zip-bomb payloads (>89M pixels).',
-        metrics: { 'Decompression Cap': '89 MP', 'Color Space': 'sRGB 8-bit', 'Max Buffer': '20 MB' },
+        title: 'Safe ingestion',
+        tech: ['pil'],
+        summary: 'Size guard, orientation fix and colour-space conversion.',
+        explanation: 'Phone photos often store rotation in an EXIF tag. If it is ignored, the same photo produces different fingerprints. We apply the orientation, convert to RGB (transparent pixels on white), and refuse files over 20 MB or images over the decompression-bomb limit.',
+        metrics: { 'Upload limit': '20 MB', 'Colour space': 'RGB 8-bit', 'Transparency': 'Composited on white' },
         visualType: 'image_normalize',
         activeTech: 'pil'
       },
       {
         stepIndex: 2,
         code: 'REG_02',
-        title: 'Classical Perceptual Hashing (pHash)',
+        title: 'Perceptual hash (pHash)',
         tech: ['phash'],
-        summary: 'Extracting a 64-bit low-frequency Discrete Cosine Transform (DCT) fingerprint.',
-        explanation: 'The image is converted to grayscale, downsampled to a 32x32 luminance grid, and transformed into the frequency domain using 2D DCT. The top-left 8x8 low-frequency matrix (capturing global structure while discarding high-frequency noise) is compared against its median to yield a 64-bit binary bitstring.',
-        metrics: { 'DCT Block Size': '32×32 px', 'Selected Frequencies': '8×8 (Low-freq)', 'Hash Output': '64 bits' },
+        summary: 'A 64-bit fingerprint of the picture\'s coarse structure.',
+        explanation: 'The image is converted to grayscale, shrunk to 32 by 32 pixels and transformed with a 2D discrete cosine transform. The lowest-frequency 8 by 8 block is compared with its median to give 64 bits. Similar images give hashes that differ in only a few bits.',
+        metrics: { 'Working size': '32 × 32 px', 'Frequencies kept': '8 × 8 (lowest)', 'Output': '64 bits' },
         visualType: 'dct_mosaic',
         activeTech: 'phash'
       },
       {
         stepIndex: 3,
         code: 'REG_03',
-        title: 'Dual Semantic & Structural Embeddings',
+        title: 'Two embeddings',
         tech: ['clip', 'dinov2'],
-        summary: 'Projecting into 512-d OpenCLIP semantic space and 384-d DINOv2 self-supervised patch space.',
-        explanation: 'We extract dual high-dimensional representations: OpenCLIP (ViT-B/32) captures holistic scene semantics and artistic style, while Meta DINOv2 (ViT-S/14) extracts 5 multi-crop patch vectors capturing fine-grained localized subject structure invariant to lighting and background changes.',
-        metrics: { 'CLIP Vector': '512 floats (L2)', 'DINOv2 Vector': '384 floats × 5 crops', 'Inference Latency': '220 ms (CPU)' },
+        summary: 'OpenCLIP (512 numbers) and DINOv2-small (384 numbers, plus five crops).',
+        explanation: 'OpenCLIP ViT-B/32 describes what the picture shows. DINOv2-small describes visual structure; we also store five crop vectors (four quadrants and the centre) so that a cropped copy can still be retrieved. Both are compared by cosine similarity.',
+        metrics: { 'OpenCLIP vector': '512 numbers', 'DINOv2 vector': '384 numbers + 5 crop vectors', 'Runs on': 'CPU' },
         visualType: 'vector_space',
         activeTech: 'clip'
       },
       {
         stepIndex: 4,
         code: 'REG_04',
-        title: 'Local Feature Extraction & Caching',
+        title: 'Local features (SIFT)',
         tech: ['sift'],
-        summary: 'Extracting scale-space extrema keypoints and 128-d gradient orientation descriptors.',
-        explanation: 'OpenCV SIFT identifies scale-space extrema across Gaussian difference octaves. Keypoints with high contrast and edge-stability receive 128-dimensional orientation histograms. These descriptors are pre-cached in MongoDB for instantaneous sub-second geometric matching during future copy checks.',
-        metrics: { 'Detected Keypoints': '1,420 pts', 'Descriptor Depth': '128-d float', 'Scale Invariance': 'Scale-Space Octaves' },
+        summary: 'Distinctive points and their descriptors, cached for later checks.',
+        explanation: 'SIFT finds distinctive points (corners and textures) and describes each with 128 numbers. We keep up to 4,000 per image and cache them on disk so a later check does not recompute them for every registered work.',
+        metrics: { 'Max keypoints': '4,000', 'Descriptor': '128 numbers each', 'Working size': 'Long side up to 1,024 px' },
         visualType: 'sift_points',
         activeTech: 'sift'
       },
       {
         stepIndex: 5,
         code: 'REG_05',
-        title: 'Cryptographic Hash Chain Commitment',
+        title: 'Hash chain',
         tech: ['hash_chain'],
-        summary: 'Appending work to a linear SHA-256 blockchain ledger linking to the genesis block.',
-        explanation: 'Every registration is cryptographically chained. The entry hash is calculated over the canonical JSON of: ID, creator name, title, pHash, raw 512-d embedding vector, timestamp, and previous entry hash (prev_hash). Modifying any past registration breaks the entire mathematical chain.',
-        metrics: { 'Algorithm': 'SHA-256 Canonical JSON', 'Ledger Type': 'Sequential Hash Chain', 'Genesis Linked': 'True' },
+        summary: 'Each record includes the previous record\'s hash.',
+        explanation: 'The entry hash is the SHA-256 of a canonical JSON record (id, creator, title, pHash, embedding, time, previous hash and a few more fields). Changing any earlier record changes its hash and breaks every later link, so tampering is detectable.',
+        metrics: { 'Hash': 'SHA-256', 'Structure': 'Linear hash chain', 'First entry': 'Links to GENESIS' },
         visualType: 'hash_chain_block',
         activeTech: 'hash_chain'
       },
       {
         stepIndex: 6,
         code: 'REG_06',
-        title: 'Bitcoin Anchoring & Dual-Page Certificate',
+        title: 'Timestamp and certificate',
         tech: ['opentimestamps', 'certificate'],
-        summary: 'Submitting Merkle root to Bitcoin calendar nodes and generating verifiable PDF certificate.',
-        explanation: 'The entry hash is committed to the Bitcoin blockchain using OpenTimestamps (.ots), providing cryptographically immutable mathematical proof of existence at a specific block height. The system compiles a 2-page PDF certificate with a public QR verification endpoint.',
-        metrics: { 'Blockchain Network': 'Bitcoin Mainnet', 'Proof Format': 'OpenTimestamps (.ots)', 'Verification Link': 'Public /verify/<id>' },
+        summary: 'The entry hash is sent to OpenTimestamps; a two-page PDF certificate is issued.',
+        explanation: 'We submit the entry hash to public OpenTimestamps calendar servers. A few hours later the calendar commits it to Bitcoin, and the .ots proof can then be verified independently. The certificate lists the record, a QR link to the public page, and the six fingerprint layers.',
+        metrics: { 'Timestamp': 'OpenTimestamps (Bitcoin)', 'Confirmation': 'A few hours', 'Public page': '/verify/<id>' },
         visualType: 'certificate_pdf',
         activeTech: 'opentimestamps'
       }
@@ -81,63 +86,63 @@ export const SCENARIOS = [
   },
   {
     id: 'classical',
-    title: 'Classical Alterations & Crops (Tier 1 Evidence)',
-    subtitle: 'Catching 50% Crops, Rotations, Flips, and Heavy Compression',
-    badge: 'Tier 1 Derivation',
-    description: 'When an infringer crops down to 10%, mirrors, or heavily compresses an artwork, our geometric gate aligns the suspect onto the original and proves derivation down to the individual pixel.',
+    title: 'Checking a cropped or recompressed copy',
+    subtitle: 'Crops, rotations, flips and recompression',
+    badge: 'Pixel evidence',
+    description: 'For a copy that was cropped, mirrored or recompressed, the gate aligns it onto the original, compares the pixels that should agree, and grades the result. Values on the cards are examples; the limits are our actual settings.',
     steps: [
       {
         stepIndex: 1,
         code: 'G0',
-        title: 'Border Trimming & Normalization',
+        title: 'Normalise',
         tech: ['pil'],
-        summary: 'Stripping letterbox borders, transparent canvas padding, and recording suspect bounds.',
-        explanation: 'Art thieves often pad images with white/black bars to confuse aspect-ratio matching. Stage G0 auto-trims monochrome borders, normalizes EXIF orientation, and preserves the true underlying canvas.',
-        metrics: { 'Crop Box Trimmed': '12% letterbox removed', 'Aspect Ratio': 'Locked (Original Frame)' },
+        summary: 'Same orientation and colour handling as at registration, plus border trimming.',
+        explanation: 'Uniform light or dark bars around an image are trimmed so a letterboxed copy lines up with the original. Suspects, stored works and targets all pass through the same function.',
+        metrics: { 'Border trim': 'Flat light or dark bands', 'Example': 'Letterbox removed' },
         visualType: 'crop_trim',
         activeTech: 'pil'
       },
       {
         stepIndex: 2,
         code: 'G1',
-        title: 'Multi-Orientation Vector Retrieval',
+        title: 'Find candidate originals',
         tech: ['clip', 'dinov2'],
-        summary: 'Querying in 3 orientations (as-is, mirrored, flipped) with multi-crop DINOv2 scoring.',
-        explanation: 'To catch flipped copies, G1 embeds the suspect in normal, horizontal-flip, and vertical-flip orientations in a single batched pass. The union of top-k candidates across CLIP and DINOv2 guarantees the original is retrieved even under severe cropping.',
-        metrics: { 'Candidate Candidates': 'Top-8 retrieved', 'True Original Rank': 'Rank #1 (Score 0.941)' },
+        summary: 'The suspect is embedded as-is, mirrored and flipped; the best matches among your own works are kept.',
+        explanation: 'Each registered work is scored with OpenCLIP and DINOv2 (whole image and five crops). We keep the top three from each model and merge them. On our scripted edits the true original was in this list 99.7% of the time.',
+        metrics: { 'Views': 'As-is, mirrored, flipped', 'Candidates kept': 'Top 3 per model, merged', 'Test result': '99.7% of scripted edits' },
         visualType: 'vector_search',
         activeTech: 'dinov2'
       },
       {
         stepIndex: 3,
         code: 'G2',
-        title: 'SIFT + MAGSAC++ Homography Fitting',
+        title: 'Is it a transformed copy? (SIFT + MAGSAC)',
         tech: ['sift', 'magsac'],
-        summary: 'Dual-pass feature matching and robust projectivity estimation with crop containment check.',
-        explanation: 'We match SIFT keypoints using Lowe’s ratio test and solve the 3×3 projective homography matrix H via MAGSAC++. Crucially, our containment geometry check verifies that the bounding box of the cropped suspect is geometrically bounded within the original canvas.',
-        metrics: { 'Inlier Matches': '312 keypoint pairs', 'Reprojection Error': '0.84 px (Tightly locked)', 'Homography Matrix': 'Valid Perspective 3×3' },
+        summary: 'Match points, fit a transform, and reject accidental fits.',
+        explanation: 'SIFT points are matched between the images and a robust solver fits a 3 by 3 transform. We accept it only if enough matches agree, they are spread over the image, they cover enough of it (or one image sits inside the other for crops), and most of them agree tightly. These guards stop repeated patterns and shared logos from passing.',
+        metrics: { 'Inliers needed': '30 (12 for flat art)', 'Tight fit': '50% within 2 px', 'Orientations': 'As-is and mirrored' },
         visualType: 'homography_mesh',
         activeTech: 'magsac'
       },
       {
         stepIndex: 4,
         code: 'G3',
-        title: 'Photometric Warp & Dense Optical Flow',
+        title: 'Compare the pixels',
         tech: ['dense_flow', 'photometric'],
-        summary: '1024px reference warp, tone-curve balancing, and DIS sub-pixel motion measurement.',
-        explanation: 'The suspect is warped into the original’s 1024px coordinate system. A 3×3 color transformation matrix and non-linear tone curve are fitted to compensate for Instagram/WhatsApp compression. Dense Inverse Search (DIS) optical flow evaluates pixel displacement vectors only on textured areas.',
-        metrics: { 'Warp Frame': '1024×1024 RGB', 'Flow Median': '0.38 px (Near-zero motion)', 'Residual p90': '4.2 intensity levels' },
+        summary: 'Warp onto the original, correct brightness and colour, then measure the difference.',
+        explanation: 'The suspect is warped into the original\'s frame (long side up to 1,024 px). A colour matrix and tone curve cancel global brightness, colour and contrast edits. We then measure the residual, the share of changed pixels, optical flow and fine-detail correlation, only on pixels that have texture, because blank areas match trivially.',
+        metrics: { 'Residual limit': 'Median 4, 90th percentile 20', 'Flow limit': 'Median 3 px (1 px on route B)', 'Measured on': 'Textured pixels only' },
         visualType: 'optical_flow',
         activeTech: 'dense_flow'
       },
       {
         stepIndex: 5,
         code: 'G4_G5',
-        title: 'Tier 1 Classification & Evidence Packet',
+        title: 'Grade and show',
         tech: ['evidence'],
-        summary: 'Conclusive pixel proof verdict with aligned overlay and difference heatmap.',
-        explanation: 'Because the homography is stable, residual error is under the strict threshold, and optical flow is sub-pixel, the system outputs TIER 1 EVIDENCE. An aligned side-by-side overlay, an inlier tie-line SVG, and an intensity heatmap are saved for DMCA takedowns.',
-        metrics: { 'Verdict': 'TIER 1 (Conclusive Evidence)', 'False Positive Rate': '0.0% (Verified)', 'Claim Grade': 'Legal Evidence' },
+        summary: 'Tier 1 pixel evidence, or a lead, or nothing, with images to check.',
+        explanation: 'If every limit holds, the result is graded Tier 1: the unchanged regions agree pixel for pixel. We save an aligned overlay, a difference heat-map and a changed-region mask so a person can check the result.',
+        metrics: { 'Grade': 'Tier 1 (pixel evidence)', 'Our test': '0 of 70 look-alikes called evidence', 'Meaning': 'Evidence of derivation, not legal proof' },
         visualType: 'heatmap_tier1',
         activeTech: 'evidence'
       }
@@ -145,52 +150,52 @@ export const SCENARIOS = [
   },
   {
     id: 'ai_light',
-    title: 'Localized AI Edits & Inpainting (Tier 2 Lead)',
-    subtitle: 'Pinpointing AI Restyles, Inpainted Objects, and Modified Backgrounds',
-    badge: 'Tier 2 Lead',
-    description: 'When an AI tool (like Photoshop Generative Fill or Midjourney inpainting) alters part of an artwork, the gate locks onto the unchanged anchor geometry and illuminates the altered region on a forensic heatmap.',
+    title: 'Checking a locally edited copy',
+    subtitle: 'Showing where an edit changed the picture',
+    badge: 'Local edits',
+    description: 'When only part of an image was changed (for example an object was inpainted), the unchanged background still aligns, and the difference map shows where the picture was altered. Values on the cards are examples.',
     steps: [
       {
         stepIndex: 1,
         code: 'G1_AI',
-        title: 'Semantic Affinity Detection',
+        title: 'Retrieval from what survives',
         tech: ['clip', 'dinov2'],
-        summary: 'Retrieving original based on surviving semantic composition and style.',
-        explanation: 'Even when parts of the subject are modified by AI, OpenCLIP and DINOv2 capture the shared scene composition, lighting, and surviving elements (e.g. the architectural pillar and tiled floor in our cat sample).',
-        metrics: { 'CLIP Similarity': '0.812 (High affinity)', 'Candidate Rank': '#1 in Top-k' },
+        summary: 'The original is found from the content that was not edited.',
+        explanation: 'Even when part of the subject is changed, the rest of the scene (here the pillar and tiled floor) keeps the embeddings close, so the original usually appears among the candidates.',
+        metrics: { 'Candidate': 'Original retrieved', 'Basis': 'Unedited background' },
         visualType: 'vector_search',
         activeTech: 'clip'
       },
       {
         stepIndex: 2,
         code: 'G2_AI',
-        title: 'Anchor-Based Geometric Alignment',
+        title: 'Alignment from the unchanged area',
         tech: ['sift', 'magsac'],
-        summary: 'SIFT keypoints discard the hallucinated pixels and anchor to surviving structures.',
-        explanation: 'Generative AI destroys pixel gradients in the regenerated area, but the untouched background features retain crisp scale-space extrema. MAGSAC++ isolates inliers purely on the genuine background, calculating the exact homography.',
-        metrics: { 'Background Inliers': '164 verified pairs', 'Altered Region Inliers': '0 (Filtered out by MAGSAC++)' },
+        summary: 'Matches come from the background; the edited region has few or none.',
+        explanation: 'Generative edits change the pixels they touch, so keypoints there stop matching. The untouched background still provides consistent matches, which is enough to fit the transform.',
+        metrics: { 'Inliers': 'From the unchanged background', 'Edited region': 'Few or no matches' },
         visualType: 'homography_mesh',
         activeTech: 'sift'
       },
       {
         stepIndex: 3,
         code: 'G3_AI',
-        title: 'Dense Residual Anomaly Localization',
+        title: 'Where the images differ',
         tech: ['dense_flow', 'photometric'],
-        summary: 'Dense optical flow detects localized divergence exclusively over the AI-edited zones.',
-        explanation: 'After warping and photometric tone compensation, the untouched regions show near-zero pixel residual (< 5). However, over the AI-inpainted cat body, the optical flow vectors diverge wildly (> 18 px) and the high-pass correlation drops.',
-        metrics: { 'Background Residual': '3.8 (Agrees pixel-for-pixel)', 'Inpainted Residual': '48.2 (Massive anomaly)', 'Altered Canvas Area': '14.8%' },
+        summary: 'After alignment, the edited region stands out in the difference map.',
+        explanation: 'The unchanged regions show a small residual. In the edited region the residual and the fine-detail mismatch are large, and the changed-pixel mask marks it.',
+        metrics: { 'Background': 'Small residual', 'Edited region': 'Large residual', 'Changed area': 'Shown on the mask' },
         visualType: 'optical_flow',
         activeTech: 'dense_flow'
       },
       {
         stepIndex: 4,
         code: 'G4_AI',
-        title: 'Tier 2 Verdict & Forensic Heatmap',
+        title: 'Grade',
         tech: ['evidence'],
-        summary: 'Graded as Related Lead with human review required, generating pinpoint heatmap.',
-        explanation: 'Rather than falsely claiming identical pixel proof (Tier 1), the pipeline accurately classifies this as TIER 2 (Shadow Related Lead). The forensic heatmap highlights the exact AI-altered bounding area in vivid red while rendering the untouched ground in deep blue.',
-        metrics: { 'Verdict': 'TIER 2 (Related Lead)', 'Notice Grade': 'Lead, not absolute proof', 'Human Review': 'Mandatory Required' },
+        summary: 'Small edits can still pass as evidence; larger ones become a lead.',
+        explanation: 'On our test set, light AI edits reached Tier 1 evidence in 72% of cases and medium edits became a lead (40%) or no claim. A lead is shown as "related image, review needed" and a person must compare the images. The heat-map shows where they differ.',
+        metrics: { 'Light edits (our test)': '72% evidence', 'Medium edits (our test)': '0% evidence, 40% lead', 'Human review': 'Required for leads' },
         visualType: 'heatmap_ai',
         activeTech: 'evidence'
       }
@@ -198,52 +203,52 @@ export const SCENARIOS = [
   },
   {
     id: 'heavy_sibling',
-    title: 'Heavy AI Regeneration & Sibling Bursts (Honest Boundary)',
-    subtitle: 'Why Honest Systems Reject Hallucinations & Distinguish Camera Bursts',
-    badge: 'Honest Boundary',
-    description: 'Understanding the physical limits of computer vision: why completely regenerated prompts yield "No Claim" to prevent false legal claims, and how the pipeline prevents false alarms on multi-shot camera bursts.',
+    title: 'Where pixel evidence stops',
+    subtitle: 'Heavy regeneration, and look-alike shots',
+    badge: 'Limits',
+    description: 'Pixel methods cannot link an image that was regenerated from scratch, and two photos of the same scene can look alike. This page shows how the gate behaves in both cases and where it can still be wrong.',
     steps: [
       {
         stepIndex: 1,
         code: 'CASE_A',
-        title: 'Heavy Generative Regeneration (Case 1)',
+        title: 'Heavy regeneration',
         tech: ['sift', 'magsac'],
-        summary: 'Complete style/pose re-render using original only as a conceptual prompt.',
-        explanation: 'When someone asks Midjourney or Flux to create a new cat in the same pose, zero pixels or keypoints are shared. Holistic similarity might show faint correlation, but G2 MAGSAC++ finds fewer than 4 consistent geometric inliers. The homography fails.',
-        metrics: { 'SIFT Inlier Count': '2 (Below threshold 12)', 'Homography Status': 'REJECTED: No credible geometry' },
+        summary: 'A new image made from a prompt shares no pixels with the original.',
+        explanation: 'If an image is regenerated rather than edited, there are too few consistent matches to fit a transform, so the geometry step rejects it. Holistic similarity may still be moderate; on our test set only 44% of heavy AI edits were even retrieved.',
+        metrics: { 'Inliers needed': '30 (12 for flat art)', 'Result': 'No credible geometry', 'Our test': 'No claim for heavy edits' },
         visualType: 'heavy_ai_reject',
         activeTech: 'magsac'
       },
       {
         stepIndex: 2,
         code: 'DECISION_A',
-        title: 'Honest Boundary: "No Claim"',
+        title: 'No claim',
         tech: ['evidence'],
-        summary: 'System cleanly refuses to issue a false copyright claim.',
-        explanation: 'Competitor tools that rely purely on CLIP similarity falsely accuse artists whose work happens to share an artistic theme. Our pipeline honors an honest information ceiling: without geometric derivation, the system outputs NO CLAIM, protecting creators from liability.',
-        metrics: { 'Verdict': 'NO CLAIM', 'False Accusations': '0.0%', 'System Integrity': 'Preserved' },
+        summary: 'Without geometry the system does not claim derivation.',
+        explanation: 'A high embedding score alone can occur for images that merely share a theme. Without a credible alignment the gate issues no evidence, even though the image may be derived. This is a limit of pixel methods, not a statement that the image is original.',
+        metrics: { 'Pixel evidence': 'None issued', 'Reason': 'No credible geometry' },
         visualType: 'no_claim_state',
         activeTech: 'evidence'
       },
       {
         stepIndex: 3,
         code: 'CASE_B',
-        title: 'Camera Burst Sibling Negatives (Case 2)',
+        title: 'Two shots of the same scene',
         tech: ['dense_flow'],
-        summary: 'Two consecutive photos of the same scene taken 1 second apart.',
-        explanation: 'A photographer takes two burst shots of the cat. The pillar and ledge match, but micro-head motion, wind, and sensor photon noise differ. While naive perceptual hashing gives 95% similarity, our pipeline analyzes flat-tile noise correlation (noise_ncc).',
-        metrics: { 'Semantic Sim': '0.96 (High)', 'Sensor Noise NCC': '0.04 (Independent sensors/shots)', 'Relation': 'Sibling Capture' },
+        summary: 'Burst photos can align closely but are different photographs.',
+        explanation: 'Two shots seconds apart align well, but their pixels differ slightly. The gate requires the median residual and fine-detail correlation to be within strict limits, which kept all 20 look-alike pairs in our test from being called evidence (nine appeared as leads). We also log a sensor-noise correlation, but it is not yet used to grade.',
+        metrics: { 'Residual median limit': '4 levels', 'Fine-detail correlation': 'Must be at least 0.1', 'Our test': '0 of 20 look-alikes called evidence' },
         visualType: 'sibling_burst',
         activeTech: 'dense_flow'
       },
       {
         stepIndex: 4,
         code: 'DECISION_B',
-        title: 'Graded as "Related Different Capture"',
+        title: 'Related image: a lead',
         tech: ['evidence'],
-        summary: 'Flagged as an investigative lead, never falsely claimed as stolen evidence.',
-        explanation: 'The system recognizes the shared scene composition but accurately determines that this is a separate photograph of the same subject. It issues a RELATED_DIFFERENT_CAPTURE notice requiring human inspection, ensuring zero false-positive evidence claims.',
-        metrics: { 'Verdict': 'RELATED_DIFFERENT_CAPTURE', 'Evidence Claim': '0.0% (Zero false evidence)', 'Status': 'Human Review Requested' },
+        summary: 'Shown as "review needed", never as evidence.',
+        explanation: 'When the geometry is credible but the pixels do not agree, the result is a lead for a person to review. Known limit: two near-identical frames from a fixed camera could still pass as evidence.',
+        metrics: { 'Result': 'Related image (lead)', 'Evidence claim': 'None', 'Known limit': 'Tripod frames may pass' },
         visualType: 'related_lead',
         activeTech: 'evidence'
       }
@@ -251,213 +256,212 @@ export const SCENARIOS = [
   }
 ];
 
+// "Not tested here" means we did not evaluate that alternative in this project; the strength/limit text is general knowledge.
 export const TECH_SPECS = {
   phash: {
-    name: 'pHash (Discrete Cosine Transform)',
-    role: 'Classical 64-Bit Structural Hash',
-    category: 'Perceptual Fingerprinting',
-    equation: 'F(u, v) = (1/4) · C(u) · C(v) · ∑ ∑ [ f(x, y) × cos((2x + 1)uπ / 64) × cos((2y + 1)vπ / 64) ]',
-    plainFormula: 'Converts 32×32 pixel brightness into 2D frequency waves, discarding noise and keeping the 8×8 lowest frequencies to produce a 64-bit structural bitstring.',
-    whatItIs: 'A frequency-domain perceptual hash that reduces an image to a compact 64-bit fingerprint based on low-frequency luminance energy rather than individual pixel colors.',
-    howItWorks: 'The image is converted to grayscale, downsampled to 32×32 pixels, and transformed into 2D frequency space via Discrete Cosine Transform. The lowest-frequency 8×8 coefficients (excluding DC) capture fundamental shapes while ignoring noise. Each bit is set based on whether its coefficient exceeds the median energy.',
+    name: 'pHash (discrete cosine transform hash)',
+    role: 'Compact 64-bit fingerprint of coarse structure',
+    category: 'Perceptual fingerprinting',
+    equation: 'F(u, v) = (1/4) · C(u) · C(v) · ∑ ∑ f(x, y) · cos((2x + 1)uπ / 64) · cos((2y + 1)vπ / 64)',
+    plainFormula: 'Shrink the image to 32 by 32 brightness values, convert to frequencies, keep the lowest 8 by 8, and set each bit by whether it is above the median.',
+    whatItIs: 'A perceptual hash: a short fingerprint that changes little when an image is recompressed or slightly resized.',
+    howItWorks: 'Grayscale, resize to 32 by 32, 2D DCT, keep the lowest-frequency 8 by 8 block, compare each value with the median. Two hashes are compared by counting differing bits (Hamming distance).',
     whyWeChoseIt: [
-      'Invariant to minor compression, slight color grading, and JPEG artifacts.',
-      'Computes in under 3 milliseconds on CPU.',
-      'Enables lightning-fast bitwise XOR Hamming distance search in memory.'
+      'Very cheap to compute and to compare in memory.',
+      'Tolerates recompression and mild resizing.',
+      'Easy to explain; used as one of six fingerprint layers.'
     ],
     comparison: [
-      { name: 'Average Hash (aHash)', pro: 'Extremely fast', con: 'Only looks at mean brightness; fails if gamma or contrast is tuned', ourVerdict: 'Too brittle for real-world platforms' },
-      { name: 'Difference Hash (dHash)', pro: 'Tracks horizontal gradients', con: 'Sensitive to rotation and horizontal flipping', ourVerdict: 'Good baseline, but pHash captures 2D frequency better' },
-      { name: 'Wavelet Hash (wHash)', pro: 'Multi-resolution wavelets', con: 'Over-rewards identical backgrounds in different photos', ourVerdict: 'Tested and rejected due to false sibling matches' },
-      { name: 'DCT pHash (Our Choice)', pro: 'Optimal balance of structural stability and speed', con: 'Fails on severe crops and AI inpainting', ourVerdict: 'Selected as our classical Tier-1 anchor' }
+      { name: 'aHash, dHash, wHash', pro: 'Similar cost', con: 'Differ in what they capture', ourVerdict: 'Tested on one real case (4 images): dHash added nothing; wHash and aHash scored the added-person image higher than pHash, so blending them would have hurt.' },
+      { name: 'pHash (Our Choice)', pro: 'Cheap, compact', con: 'Fails on crops, flips and heavy edits', ourVerdict: 'In our first draft it caught 72.9% of synthetic edits at 1% false positives, but 0% of horizontal flips and 10% of 40% crops. Used as a weak signal only.' }
     ]
   },
   clip: {
-    name: 'OpenCLIP (ViT-B/32)',
-    role: 'Semantic Global Vector Embedding',
-    category: 'Deep Representation Learning',
-    equation: 'Semantic_Similarity = ( Vector_Query · Vector_Target ) / ( ||Vector_Query|| × ||Vector_Target|| )',
-    plainFormula: 'Cosine dot product between two 512-dimensional continuous vectors representing global scene semantics, lighting, and artistic concept.',
-    whatItIs: 'A Vision Transformer trained on 2 billion image-text pairs (LAION-2B) that maps images into a 512-dimensional continuous conceptual vector space.',
-    howItWorks: 'Images are preprocessed via Resize(224) and CenterCrop(224×224), then processed by a 12-layer Vision Transformer with 32×32 patch tokens. The final class token is projected into a 512-dimensional L2-normalized embedding where semantic distance correlates with cosine similarity.',
+    name: 'OpenCLIP (ViT-B/32, LAION-2B weights)',
+    role: 'Content embedding (512 numbers)',
+    category: 'Learned representation',
+    equation: 'similarity = (q · t) / (‖q‖ ‖t‖)',
+    plainFormula: 'Turn each image into 512 numbers; the more alike two pictures are in content, the closer their numbers are.',
+    whatItIs: 'A vision transformer trained on image-text pairs that maps an image to a vector in a space where similar content is close.',
+    howItWorks: 'The image is resized and centre-cropped to 224 by 224 and encoded; the vector is normalised so cosine similarity is a dot product. We compare a suspect with every registered work of the same user.',
     whyWeChoseIt: [
-      'High semantic recall: catches altered images even when pixel colors are heavily restyled.',
-      'Standardized 512-d float vectors enable exact matrix-multiplication retrieval in milliseconds.',
-      'Lightweight enough to run on CPU without needing an expensive dedicated GPU cluster.'
+      'Finds similar content after filters and colour changes.',
+      'Small enough to run on a CPU.',
+      'Weakness we measured: the centre-crop drops the edges of tall images.'
     ],
     comparison: [
-      { name: 'ResNet-50 / CNNs', pro: 'Fast local convolutions', con: 'Lacks global semantic contextual attention', ourVerdict: 'Transformers offer superior cross-style robustness' },
-      { name: 'CLIP ViT-L/14', pro: 'Higher zero-shot accuracy', con: '7× higher compute latency and 3× memory footprint', ourVerdict: 'ViT-B/32 provides the ideal latency/accuracy trade-off for CPU' },
-      { name: 'OpenCLIP ViT-B/32 (Our Choice)', pro: '512-d L2 space, 220ms CPU inference, robust to styling', con: 'CenterCrop discards edges of tall portraits', ourVerdict: 'Paired with DINOv2 to solve edge cropping' }
+      { name: 'Pad-to-square input', pro: 'Keeps the whole image', con: 'Shrinks the subject', ourVerdict: 'Tested on 4 images: similarity fell by 0.17 to 0.43, so rejected.' },
+      { name: 'Multi-crop embedding', pro: 'Covers edges', con: 'About 3 times the compute', ourVerdict: 'Tested on 4 images: neutral to slightly positive, did not separate the hard case; not adopted.' },
+      { name: 'Larger CLIP or copy-detection models (for example SSCD)', pro: 'May retrieve better', con: 'More compute or weights', ourVerdict: 'Not tested here yet; planned comparison.' },
+      { name: 'OpenCLIP ViT-B/32 (Our Choice)', pro: 'Light and widely used', con: 'Not trained for copy detection', ourVerdict: 'Paired with DINOv2 crops for retrieval.' }
     ]
   },
   dinov2: {
-    name: 'Meta DINOv2 (ViT-S/14)',
-    role: 'Fine-Grained Multi-Crop Structural Representation',
-    category: 'Self-Supervised Vision Transformer',
-    equation: 'DINO_Score = Max( Vector_Query · Vector_Crop[c] )   for c ∈ { top-left, top-right, center, bottom-left, bottom-right }',
-    plainFormula: 'Extracts 1 global vector + 5 multi-crop localized patch vectors (384-dim each) to guarantee that zoomed or cropped regions match at Rank #1.',
-    whatItIs: 'A self-supervised Vision Transformer developed by Meta that learns rich patch-level visual representations without relying on text labels.',
-    howItWorks: 'DINOv2 uses small 14×14 patches to capture detailed geometric textures. During registration, we extract 1 global 384-d vector plus 5 localized crop vectors (corners and center). During search, we compute the maximum dot product across crop candidates.',
+    name: 'DINOv2-small',
+    role: 'Structural embedding (384 numbers, plus five crops)',
+    category: 'Self-supervised vision transformer',
+    equation: 'score = max over views and crops of (q · crop_c)',
+    plainFormula: 'Compare the suspect with the whole image and with four quadrants and the centre of each registered work; keep the best score.',
+    whatItIs: 'A self-supervised vision transformer from Meta that captures visual structure without text labels.',
+    howItWorks: 'At registration we store one whole-image vector and five crop vectors. At check time the suspect, in three orientations, is compared with all of them and the best similarity is used.',
     whyWeChoseIt: [
-      'Solves the CLIP CenterCrop limitation by explicitly indexing local spatial crops.',
-      'Immune to the semantic drift of text labels; focuses on visual geometry.',
-      'Multi-crop vectors ensure a 25% crop is retrieved at Rank #1 even in large registries.'
+      'Crop vectors let a cropped copy match part of a larger original.',
+      'Adds structure information that CLIP lacks.',
+      'Small model, CPU friendly.'
     ],
     comparison: [
-      { name: 'CLIP Alone', pro: 'Understands scene context', con: 'Misses corner crops when resized to center 224px', ourVerdict: 'Insufficient on its own for small crops' },
-      { name: 'MAE (Masked Autoencoders)', pro: 'Great pixel reconstruction', con: 'Poor global retrieval representation', ourVerdict: 'DINOv2 performs significantly better for copy detection' },
-      { name: 'DINOv2 + Multi-Crop (Our Choice)', pro: 'Superior patch granularity, catches micro-crops', con: 'Requires computing 5 sub-vectors per image', ourVerdict: 'Essential companion to OpenCLIP' }
+      { name: 'CLIP alone', pro: 'Good with content', con: 'Misses crops at the edges', ourVerdict: 'Combined with DINOv2 crops; on our scripted edits the true original was in the candidate list 99.7% of the time (10% crops: 97%).' },
+      { name: 'Other self-supervised models', pro: 'Various', con: 'Various', ourVerdict: 'Not tested here.' },
+      { name: 'DINOv2-small + crops (Our Choice)', pro: 'Finds many crops', con: 'Five extra vectors per work', ourVerdict: 'Adopted.' }
     ]
   },
   sift: {
-    name: 'OpenCV SIFT (Scale-Invariant Feature Transform)',
-    role: 'Local Invariant Keypoint Extraction',
-    category: 'Geometric Computer Vision',
-    equation: 'DoG(x, y, σ) = [ Gaussian_Blur(k·σ) - Gaussian_Blur(σ) ] ∗ Image(x, y)',
-    plainFormula: 'Subtracts progressively blurred octaves to detect scale-invariant corners and textures, assigning 128-dimensional local gradient histograms to each point.',
-    whatItIs: 'The gold standard for detecting local interest points that remain invariant to scale, rotation, illumination, and 3D camera viewpoint shifts.',
-    howItWorks: 'Constructs a Difference of Gaussians (DoG) pyramid across octaves to locate stable extrema. Keypoints with low contrast or edge instability are eliminated. Each keypoint is assigned an orientation based on local image gradient directions, yielding a 128-dimensional feature vector.',
+    name: 'SIFT (scale-invariant feature transform)',
+    role: 'Distinctive local points for alignment',
+    category: 'Classical computer vision',
+    equation: 'DoG(x, y, σ) = (G(x, y, kσ) − G(x, y, σ)) ∗ I(x, y)',
+    plainFormula: 'Find points that stay recognisable when an image is scaled or rotated, and describe each with 128 numbers.',
+    whatItIs: 'A classical method that detects stable points across scales and describes the local gradients around each.',
+    howItWorks: 'Difference-of-Gaussians extrema give candidate points; weak or edge-like ones are dropped; each gets an orientation and a 128-number descriptor. Points in two images are matched with a ratio test (0.70) and a mutual-match check.',
     whyWeChoseIt: [
-      'Patent-free (since 2020) and universally supported in OpenCV.',
-      'Unsurpassed stability under scale changes (from 10% micro-crops to 200% zooms).',
-      'Descriptors pre-cached in database for instant sub-second verification.'
+      'Handles scale, rotation and (with a mirrored attempt) flips.',
+      'Deterministic and runs on a CPU.',
+      'Matches can be drawn, which makes the result checkable.'
     ],
     comparison: [
-      { name: 'ORB (Oriented FAST & Rotated BRIEF)', pro: 'Very fast binary descriptors', con: 'Fails under significant scale changes and zooms', ourVerdict: 'Failed our crop evaluation benchmark' },
-      { name: 'AKAZE', pro: 'Non-linear scale space', con: 'Slower descriptor extraction, fewer keypoints on flat art', ourVerdict: 'SIFT yielded higher inlier density' },
-      { name: 'SIFT (Our Choice)', pro: 'Proven scale/rotation mathematical invariance', con: 'Sparse on flat/vector logos (handled by our ECC fallback)', ourVerdict: 'The backbone of our geometric derivation proof' }
+      { name: 'ORB, AKAZE', pro: 'Faster or alternative', con: 'Different robustness', ourVerdict: 'Not tested here.' },
+      { name: 'Learned matchers (for example LightGlue)', pro: 'Can match blurred images', con: 'More weights and compute', ourVerdict: 'Not tested yet; planned as a fallback.' },
+      { name: 'SIFT (Our Choice)', pro: 'Robust and explainable', con: 'Few points on flat art, blur and tiny crops', ourVerdict: 'Flat art uses an ECC alignment fallback; blur and 10% crops are our weakest cases (blur 25% Tier 1).' }
     ]
   },
   magsac: {
-    name: 'MAGSAC++ (Marginalized Sample Consensus)',
-    role: 'Robust Homography Matrix Solver',
-    category: 'Robust Geometric Estimation',
-    equation: '[ x\', y\', 1 ]ᵀ  ~  H₃ₓ₃ × [ x, y, 1 ]ᵀ   where H = [ [h₁₁, h₁₂, h₁₃], [h₂₁, h₂₂, h₂₃], [h₃₁, h₃₂, 1] ]',
-    plainFormula: 'Marginalizes sample consensus over continuous noise scales to solve the 3×3 projective homography matrix relating two image planes without requiring a hardcoded inlier threshold.',
-    whatItIs: 'A state-of-the-art robust estimator that calculates the 3×3 projective homography matrix relating two planes without requiring a strict user-defined inlier threshold.',
-    howItWorks: 'Unlike classic RANSAC which uses an arbitrary binary threshold (e.g. 3 pixels), MAGSAC++ marginalizes over the noise scale sigma. It weighs all tentative matches probabilistically, ensuring that outliers and AI hallucinations are eliminated while true geometric inliers converge rapidly.',
+    name: 'MAGSAC (robust transform fitting, via OpenCV USAC)',
+    role: 'Fit the 3 by 3 transform between two images',
+    category: 'Robust geometric estimation',
+    equation: '[x\', y\', 1]ᵀ ~ H · [x, y, 1]ᵀ',
+    plainFormula: 'Find the single transform that most matched points agree with, ignoring the points that do not.',
+    whatItIs: 'A robust estimator in the RANSAC family that is less sensitive to the choice of inlier threshold.',
+    howItWorks: 'We call OpenCV\'s findHomography with the USAC MAGSAC method and a 5 px threshold, then apply our own checks: enough inliers, spread, coverage (or containment for crops), tight reprojection, and a plausible scale and perspective.',
     whyWeChoseIt: [
-      'Handles extreme outlier ratios (>80% modified pixels in AI inpainting).',
-      'Produces deterministic, mathematically optimal homography matrices.',
-      'Includes our custom containment check to verify that crops fit strictly within the canvas.'
+      'Tolerates many wrong matches.',
+      'Available in OpenCV, so no extra dependency.',
+      'The extra checks guard against accidental fits.'
     ],
     comparison: [
-      { name: 'Standard RANSAC (1981)', pro: 'Simple algorithm', con: 'Requires hardcoded threshold; unstable on mixed resolutions', ourVerdict: 'Outdated and prone to false negatives' },
-      { name: 'USAC', pro: 'Fast parallel framework', con: 'Heavy parameter configuration', ourVerdict: 'MAGSAC++ demonstrated superior accuracy' },
-      { name: 'MAGSAC++ (Our Choice)', pro: 'Threshold-free marginalization, optimal convergence', con: 'Slightly higher computation per iteration', ourVerdict: 'Enables 100% precision in homography alignment' }
+      { name: 'Plain RANSAC and other USAC variants', pro: 'Simple or fast', con: 'More threshold sensitive', ourVerdict: 'Not compared here.' },
+      { name: 'MAGSAC (Our Choice)', pro: 'Robust', con: 'A transform can still fit by accident', ourVerdict: 'Guarded by the coverage and tight-fit checks in config.yaml.' }
     ]
   },
   dense_flow: {
-    name: 'DIS Optical Flow & Photometric Normalization',
-    role: 'Sub-Pixel Motion & Pixel Residual Measurement',
-    category: 'Dense Forensic Computer Vision',
-    equation: 'Displacement_Vector(x, y) = ( u(x, y), v(x, y) )   such that   I_suspect(x + u, y + v) ≈ ToneCorrected_Original(x, y)',
-    plainFormula: 'Evaluates the dense 2D sub-pixel velocity field between warped suspect and target images, ignoring blank canvas and measuring residual error strictly on textured pixels.',
-    whatItIs: 'Dense Inverse Search (DIS) calculates the dense 2D displacement vector field between the aligned suspect and target images, paired with non-linear tone curve fitting.',
-    howItWorks: 'The suspect is warped into the 1024px reference frame. We fit a 3×3 color matrix and tone curve to cancel out contrast/saturation filters. DIS then computes pixel-by-pixel flow vectors. We mask out blank/saturated canvas areas and evaluate residuals strictly on textured, informative pixels.',
+    name: 'Dense comparison: tone correction and DIS optical flow',
+    role: 'Measure how well the aligned pixels agree',
+    category: 'Dense image comparison',
+    equation: 'residual(x, y) = | original(x, y) − normalised_suspect(x, y) |',
+    plainFormula: 'Line the images up, cancel overall brightness and colour changes, and measure what is still different, only where there is detail.',
+    whatItIs: 'The measurements behind the grade: residual, changed-pixel share, optical-flow displacement and fine-detail correlation.',
+    howItWorks: 'The suspect is warped onto the original and nudged with a small ECC alignment. A global colour matrix and tone curve are fitted, clipped pixels are ignored, and the statistics are taken on textured pixels. DIS optical flow measures leftover displacement.',
     whyWeChoseIt: [
-      'Orders of magnitude faster than deep neural flow models (RAFT) on CPU.',
-      'Exposes generative AI inpainting immediately through localized vector divergence.',
-      'Separates true pixel copies from different photos of the same scene.'
+      'Global corrections cannot hide a local edit.',
+      'Runs on a CPU.',
+      'Makes the result visible (heat-map and mask).'
     ],
     comparison: [
-      { name: 'Farnebäck Flow', pro: 'Classical quadratic polynomial', con: 'Blurry vector boundaries; slow on 1024px frames', ourVerdict: 'Too sluggish for real-time web checks' },
-      { name: 'Deep RAFT Flow', pro: 'High accuracy', con: 'Requires 2GB+ VRAM and multi-second GPU time', ourVerdict: 'Incompatible with our CPU-only constraint' },
-      { name: 'OpenCV DIS Flow (Our Choice)', pro: 'Near real-time execution on CPU, sub-pixel precision', con: 'Requires prior geometric homography alignment', ourVerdict: 'Perfect fit for our Stage G3 dense analysis' }
+      { name: 'Deep optical flow (for example RAFT)', pro: 'Accurate', con: 'Heavier; usually wants a GPU', ourVerdict: 'Not tested here.' },
+      { name: 'Farneback flow', pro: 'Classical', con: 'Slower on large frames', ourVerdict: 'Not compared here.' },
+      { name: 'DIS flow + tone correction (Our Choice)', pro: 'CPU friendly', con: 'Needs a good alignment first', ourVerdict: 'Limits chosen on the dev split and confirmed on the test split.' }
     ]
   },
   hash_chain: {
-    name: 'Sequential SHA-256 Hash Chain',
-    role: 'Cryptographic Registry Integrity',
-    category: 'Cryptographic Ledgers',
-    equation: 'Block_Hash[i] = SHA-256( Canonical_JSON(Work_Record[i])  +  Block_Hash[i - 1] )',
-    plainFormula: 'Each new registration is hashed together with the previous block hash, anchoring the entire registry ledger back to the immutable GENESIS root.',
-    whatItIs: 'A sequential, append-only cryptographic ledger where each registered work is permanently linked to the previous registration hash, originating from a known GENESIS block.',
-    howItWorks: 'When work i is registered, its canonical representation (ID, creator, title, pHash, raw 512-d CLIP vector, and timestamp) is hashed together with H_{i-1}. This produces a tamper-evident chain: modifying or deleting any historical work invalidates all subsequent block hashes.',
+    name: 'SHA-256 hash chain',
+    role: 'Tamper-evident registry',
+    category: 'Cryptographic record keeping',
+    equation: 'H[i] = SHA-256( canonical_record[i] including H[i − 1] )',
+    plainFormula: 'Each record contains the hash of the one before it, so changing an old record changes every later hash.',
+    whatItIs: 'An append-only list of records linked by hashes, starting from a GENESIS value.',
+    howItWorks: 'On registration the record (id, creator, title, pHash, embedding, time, previous hash and a few more fields) is serialised with sorted keys and hashed. Verification recomputes the chain and reports the first mismatch.',
     whyWeChoseIt: [
-      'Guarantees internal integrity without relying on external third-party databases.',
-      'Lightweight and verifiable offline with a simple shell command (sha256sum).',
-      'Provides the canonical Merkle leaf for external blockchain timestamping.'
+      'Simple and checkable by anyone with the record file.',
+      'Gives a hash to timestamp externally.',
+      'Detects changes, but cannot prevent them.'
     ],
     comparison: [
-      { name: 'Centralized SQL Database', pro: 'Easy queries', con: 'Any database administrator can backdate or alter records', ourVerdict: 'Fails basic legal evidentiary standards' },
-      { name: 'Full Blockchain Nodes', pro: 'Decentralized', con: 'Huge overhead, complex node maintenance', ourVerdict: 'Unnecessary bloat for a registry' },
-      { name: 'Linear Hash Chain (Our Choice)', pro: 'Cryptographically immutable, verifiable in seconds', con: 'Requires external anchor for real-world time', ourVerdict: 'Anchored to Bitcoin via OpenTimestamps' }
+      { name: 'Ordinary database rows', pro: 'Easy', con: 'Changes leave no trace', ourVerdict: 'The chain makes changes detectable.' },
+      { name: 'Public blockchain per record', pro: 'Decentralised', con: 'Cost and complexity', ourVerdict: 'Not used; we anchor through OpenTimestamps instead.' },
+      { name: 'Hash chain (Our Choice)', pro: 'Cheap and simple', con: 'The database owner could rebuild the whole chain', ourVerdict: 'External timestamps on entries limit that risk.' }
     ]
   },
   opentimestamps: {
-    name: 'Bitcoin OpenTimestamps (.ots)',
-    role: 'Decentralized Legal Time-Attestation',
-    category: 'Blockchain Provenance',
-    equation: 'Bitcoin_Merkle_Root = Hash( Hash( ... Hash(Block_Hash[i]) ... ) )  ∈  Bitcoin Block Header OP_RETURN',
-    plainFormula: 'Combines registration hashes into an off-chain Merkle tree and commits the Merkle root directly into the Bitcoin blockchain proof-of-work block header.',
-    whatItIs: 'An open protocol that creates cryptographically verifiable proofs that digital data existed prior to a specific point in time by anchoring Merkle tree roots into the Bitcoin blockchain.',
-    howItWorks: 'The registry hash is submitted to OpenTimestamps aggregation calendars. Calendar servers combine millions of hashes into a single Merkle tree and embed the root hash into a standard Bitcoin transaction transaction OP_RETURN output. The resulting .ots file contains the Merkle path from the user hash to the Bitcoin block header.',
+    name: 'OpenTimestamps',
+    role: 'Timestamp a hash through Bitcoin',
+    category: 'Timestamping',
+    equation: 'proof: entry hash → calendar Merkle tree → Bitcoin transaction',
+    plainFormula: 'A public calendar collects many hashes, later commits one combined hash to Bitcoin, and gives you a proof that links yours to that commitment.',
+    whatItIs: 'An open protocol that lets anyone show that a piece of data existed before a given Bitcoin block.',
+    howItWorks: 'We send the entry hash to two public calendar servers and store the returned pending proof. After Bitcoin confirms (a few hours), the proof can be upgraded and verified with the standard ots client.',
     whyWeChoseIt: [
-      'Zero transaction fees for users (aggregated off-chain).',
-      'Backed by the world’s most secure proof-of-work blockchain (Bitcoin).',
-      'Independently verifiable offline using standard open-source tools (ots verify).'
+      'Free to use.',
+      'Verifiable without trusting us.',
+      'Shows existence at a time; says nothing about authorship.'
     ],
     comparison: [
-      { name: 'Ethereum Smart Contract', pro: 'Programmable', con: 'High gas fees ($5–$30 per registration) and network volatility', ourVerdict: 'Cost-prohibitive for creators' },
-      { name: 'RFC 3161 Centralized TSA', pro: 'Fast standard', con: 'Relies on centralized corporate trust (e.g. DigiCert)', ourVerdict: 'Can be revoked or subpoenaed' },
-      { name: 'OpenTimestamps (Our Choice)', pro: 'Free, trustless, permanent, anchored in Bitcoin', con: 'Takes a few hours for block confirmation', ourVerdict: 'The gold standard for legal digital provenance' }
+      { name: 'Smart-contract timestamp', pro: 'Programmable', con: 'Fees', ourVerdict: 'Not tested here.' },
+      { name: 'RFC 3161 timestamp authority', pro: 'Standard, fast', con: 'Relies on one organisation', ourVerdict: 'Not tested here.' },
+      { name: 'OpenTimestamps (Our Choice)', pro: 'Free, independently verifiable', con: 'Confirmation takes hours', ourVerdict: 'Legal weight of a timestamp has not been reviewed.' }
     ]
   },
   c2pa: {
-    name: 'C2PA & Content Credentials',
-    role: 'Hardware Provenance & Digital Source Authenticity',
-    category: 'Metadata Security',
-    equation: 'Digital_Signature_Valid = Verify_PKI( JUMBF_Manifest_Store, X.509_Certificate_Authority )',
-    plainFormula: 'Cryptographically verifies digital certificates embedded in hardware cameras (Sony, Leica, Nikon) and authoring software (Adobe, OpenAI, Google) to verify capture origin.',
-    whatItIs: 'The open standard (Coalition for Content Provenance and Authenticity) supported by Adobe, Sony, Leica, Nikon, Microsoft, and Google for binding tamper-evident cryptographic metadata directly to media files.',
-    howItWorks: 'Compatible cameras and editors sign a cryptographic JUMBF manifest containing creation history, camera serial, and edits using private hardware keys. Our G0 origin parser reads and validates these manifests and scans IPTC DigitalSourceType tags to detect whether an image was camera-captured or AI-generated.',
+    name: 'C2PA / Content Credentials and IPTC tags',
+    role: 'Read what the file declares about its origin',
+    category: 'File metadata',
+    equation: 'manifest valid = verify( signature, certificate chain, file hash )',
+    plainFormula: 'If a file carries a signed record of how it was made, we read it; if it carries none, we say so and conclude nothing.',
+    whatItIs: 'C2PA is an open standard for signed provenance metadata. IPTC DigitalSourceType tags can declare that content is AI-generated.',
+    howItWorks: 'On each check we look for a C2PA manifest and IPTC/XMP tags and report what they say. We read only; we do not write or inject manifests.',
     whyWeChoseIt: [
-      'Separates true camera captures from generative AI at the file-header level.',
-      'Unlike easily faked EXIF text, C2PA manifests are cryptographically signed with X.509 PKI certificates.',
-      'Honest security posture: we report "no provenance metadata found" rather than guessing.'
+      'Declared AI generation is a strong signal when present: 75 of 75 Gemini edits in our set declared it.',
+      'Missing metadata is reported as "none found", never as "real".',
+      'Metadata is easily lost: none of our 49 WhatsApp copies kept any.'
     ],
     comparison: [
-      { name: 'Standard EXIF / XMP Tags', pro: 'Universally present', con: 'Trivially edited with standard tools; zero security', ourVerdict: 'Treated strictly as informational notes' },
-      { name: 'Invisible Watermarking', pro: 'Survives stripping', con: 'Alters pixels, can be scrubbed by diffusion denoisers', ourVerdict: 'Not robust as legal proof' },
-      { name: 'C2PA Content Credentials (Our Choice)', pro: 'Cryptographically unforgeable hardware-signed origin', con: 'Often stripped by social platforms like Twitter/WhatsApp', ourVerdict: 'Checked first before falling back to our geometric gate' }
+      { name: 'Invisible watermarks', pro: 'Can survive some edits', con: 'Must be embedded before release; can be attacked', ourVerdict: 'Not tested here.' },
+      { name: 'EXIF text only', pro: 'Common', con: 'Easily edited', ourVerdict: 'Treated as information only.' },
+      { name: 'C2PA / IPTC read (Our Choice)', pro: 'Signed when present', con: 'Often stripped', ourVerdict: 'Useful when present, silent otherwise.' }
     ]
   },
   pil: {
-    name: 'Pillow (PIL) Security & Ingestion',
-    role: 'Secure Image Decoding & Normalization',
-    category: 'System Ingestion',
-    equation: 'Normalized_Frame = EXIF_Orientation_Transpose( Raw_Upload )  ->  sRGB_Canvas',
-    plainFormula: 'Evaluates EXIF orientation tag 274 to rotate raw sensor bytes into display orientation, converts color to standard sRGB, and enforces an 89M pixel zip-bomb safety cap.',
-    whatItIs: 'The core Python imaging library configured with security safeguards against malicious or malformed user uploads.',
-    howItWorks: 'Enforces an 89M pixel decompression-bomb guard, handles multi-channel conversions (RGBA -> RGB with white matte), and automatically evaluates EXIF tag 274 (Orientation) to ensure that the image processed matches exactly what the creator views on screen.',
+    name: 'Pillow image ingestion',
+    role: 'Read uploads safely and consistently',
+    category: 'Ingestion',
+    equation: 'frame = to_RGB( exif_transpose( upload ) )',
+    plainFormula: 'Apply the photo\'s rotation tag, convert to RGB (transparent pixels on white), and refuse files that are too large.',
+    whatItIs: 'The Python imaging library, used with explicit safety limits.',
+    howItWorks: 'Uploads over 20 MB are refused; images above the decompression-bomb limit are rejected; EXIF orientation is applied; transparency is composited on white. Stored originals currently keep their EXIF metadata (a known gap).',
     whyWeChoseIt: [
-      'Robust native C-extensions for secure image decoding.',
-      'Standardized color handling prevents JPEG gamma drift.',
-      'Strips dangerous embedded metadata before internal pipeline processing.'
+      'Every stage sees the same pixels a person would see.',
+      'Avoids orientation bugs we hit in early tests.',
+      'Known gap: stored originals still keep their EXIF metadata.'
     ],
     comparison: [
-      { name: 'Raw cv2.imread', pro: 'Fast BGR load', con: 'Ignores EXIF orientation tags and lacks decompression-bomb guards', ourVerdict: 'Caused orientation bugs in early tests' },
-      { name: 'Pillow + exif_transpose (Our Choice)', pro: 'Standardized orientation, bomb-proof, sRGB consistency', con: 'Requires explicit color conversion for OpenCV', ourVerdict: 'Foundational G0 ingestion standard' }
+      { name: 'Reading files directly with OpenCV', pro: 'Fast', con: 'Ignores the orientation tag', ourVerdict: 'Caused orientation problems in early tests.' },
+      { name: 'Pillow with exif_transpose (Our Choice)', pro: 'Consistent orientation', con: 'Needs conversion for OpenCV', ourVerdict: 'Adopted.' }
     ]
   },
   evidence: {
-    name: 'Forensic Evidence Engine',
-    role: 'Visual Derivation & Takedown Artifacts',
-    category: 'Forensic Reporting',
-    equation: 'Pixel_Difference(x, y) = | Image_Original(x, y) - Warped_Suspect(x, y) |',
-    plainFormula: 'Per-pixel difference mapping projected onto aligned 1024px reference coordinates, producing side-by-side overlays, inlier tie-lines, and thermal intensity heatmaps for DMCA claims.',
-    whatItIs: 'Generates inspectable, visual evidence artifacts that enable creators to file successful copyright takedowns without requiring legal teams to understand computer vision math.',
-    howItWorks: 'Generates three synchronized forensic views: 1) Interactive Aligned Overlay, 2) Blue-to-Red Intensity Heatmap showing pixel deviation, and 3) Binary Changed-Region Mask highlighting localized inpainting.',
+    name: 'Evidence images',
+    role: 'Let a person check the result',
+    category: 'Reporting',
+    equation: 'difference(x, y) = | original(x, y) − aligned_suspect(x, y) |',
+    plainFormula: 'Show the images on top of each other, a map of where they differ, and the regions that changed.',
+    whatItIs: 'An aligned overlay, a difference heat-map and a changed-region mask for the strongest candidate.',
+    howItWorks: 'After alignment and tone correction, the per-pixel difference is rendered as a heat-map and thresholded into a mask. The images are stored under the check and shown on the evidence page.',
     whyWeChoseIt: [
-      'Moves beyond black-box confidence scores to transparent, verifiable proof.',
-      'Exports ready-to-use visual documentation for platform DMCA forms.',
-      'Honest grading: clearly distinguishes conclusive proof from investigative leads.'
+      'A score alone cannot be checked; images can.',
+      'Leads are labelled as leads.',
+      'A person decides what to do with the result.'
     ],
     comparison: [
-      { name: 'Single Similarity Percentage', pro: 'Simple number', con: 'Unexplainable; platforms reject takedowns without proof', ourVerdict: 'Insufficient for legal enforcement' },
-      { name: 'Forensic Evidence Suite (Our Choice)', pro: 'Aligned overlays, pixel heatmaps, and inlier tie-lines', con: 'Requires computing dense residual maps', ourVerdict: 'The centerpiece of our platform' }
+      { name: 'A single similarity percentage', pro: 'Simple', con: 'Hard to justify to someone else', ourVerdict: 'We show it only as a secondary signal.' },
+      { name: 'Evidence images (Our Choice)', pro: 'Checkable', con: 'More computation', ourVerdict: 'Evidence of derivation, not legal proof or proof of infringement.' }
     ]
   }
 };

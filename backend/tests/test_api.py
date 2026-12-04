@@ -50,7 +50,7 @@ def test_register_and_check(client, signup):
     assert data["title"] == "Test Title"
     assert (data["width"], data["height"]) == (320, 240)
     assert data["created_at"].endswith("+00:00")
-    assert data["image_url"].endswith(".jpg")
+    assert data["image_url"].split("?")[0].endswith(".jpg")
     work_id = data["id"]
 
     # 2. Test Get All Works
@@ -86,7 +86,7 @@ def test_register_and_check(client, signup):
 def test_png_keeps_its_extension(client, signup):
     r = register(client, signup(), image=generate_sample_image(fmt='PNG'))
     assert r.status_code == 200
-    assert r.json()["image_url"].endswith(".png")
+    assert r.json()["image_url"].split("?")[0].endswith(".png")
 
 
 def test_portfolios_are_isolated_per_user(client, signup):
@@ -115,7 +115,7 @@ def test_duplicate_of_someone_elses_work_is_refused(client, signup):
     assert r.status_code == 409
     detail = r.json()["detail"]
     assert detail["is_own"] is False and detail["can_override"] is False
-    assert detail["match"]["image_url"] is None  # don't leak another creator's image
+    assert set(detail["match"]) == {"confidence"}  # nothing that identifies another creator's work
     # Override flag doesn't help for someone else's work
     assert register(client, bob, title="Totally mine", allow_similar_own="true").status_code == 409
 

@@ -1,5 +1,8 @@
 """Image storage. Local disk for now; keep the interface small so it can move to S3/Cloudinary."""
+import hashlib
+import hmac
 import os
+import time
 import uuid
 
 from app.config import settings
@@ -32,5 +35,29 @@ def read_image(rel: str) -> bytes | None:
         return f.read()
 
 
-def image_url(rel: str | None) -> str | None:
-    return f"/uploads/{rel}" if rel else None
+def _signature(rel: str, exp: int) -> str:
+    key = f"media:{settings.JWT_SECRET}".encode()
+    return hmac.new(key, f"{rel}|{exp}".encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def image_url(rel: str | None, ttl: int | None = None) -> str | None:
+    """A signed, expiring link to a stored image. Files are not listed or served without a valid signature."""
+    if not rel:
+        return None
+    exp = int(time.time()) + int(ttl or settings.MEDIA_URL_TTL_SECONDS)
+    return f"/uploads/{rel}?exp={exp}&sig={_signature(rel, exp)}"
+
+
+def verify_signature(rel: str, exp: str | int | None, sig: str | None) -> bool:
+    try:
+        exp_i = int(exp)
+    except (TypeError, ValueError):
+        return False
+    return exp_i >= time.time() and hmac.compare_digest(str(sig or ""), _signature(rel, exp_i))
+
+
+def safe_path(rel: str) -> str | None:
+    """Absolute path of a stored file, or None when `rel` would leave the upload folder."""
+    base = os.path.realpath(upload_dir())
+    full = os.path.realpath(os.path.join(base, rel))
+    return full if full.startswith(base + os.sep) else None

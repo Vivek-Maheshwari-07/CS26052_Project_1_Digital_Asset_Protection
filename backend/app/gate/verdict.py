@@ -52,6 +52,7 @@ class Verdict(BaseModel):
     origin: Dict[str, Any]
     evidence_paths: Dict[str, str]
     evidence_work_id: Optional[str] = None  # the candidate the evidence images belong to
+    evidence_by_work: Dict[str, Dict[str, str]] = {}  # evidence images of every claimed candidate (work id -> {name: path})
     timings: Timings
     pipeline_version: str
     config_hash: str
@@ -67,7 +68,10 @@ def build_statement(classification: str) -> str:
     if classification == "TIER2":
         return ("The images align geometrically and their edge structure matches, but pixels differ locally. "
                 "This is consistent with an edited or re-rendered derivative; review the evidence images.")
-    if classification in ("TIER3", "RELATED_DIFFERENT_CAPTURE"):
+    if classification == "RELATED_DIFFERENT_CAPTURE":
+        return ("The images align, but their pixels differ more than an unchanged copy allows. It may be an edited, blurred "
+                "or resized copy, or a different photograph of the same scene. Human review is required; this is a lead, not proof.")
+    if classification == "TIER3":
         return ("Similar content was found, but derivation is not proven. It may be a different photograph "
                 "of the same scene. Human review is required; this is a lead, not proof.")
     return "No match found."

@@ -94,6 +94,14 @@ def test_xmp_digital_source_type_is_detected():
     r = origin.check_origin(_png(meta))
     assert r.provenance_found and r.ai_generated_declared is True
     assert "trainedalgorithmicmedia" in r.details[0].lower()
+    assert "AI-generated" in r.details[0]
+
+
+def test_source_type_running_into_binary_data_is_cut_to_the_known_term():
+    # Inside a C2PA (CBOR) block the term is followed by the next key, e.g. "j" + "parameters", with no delimiter.
+    raw = b"x" * 10 + b"http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMediajparameters" + bytes(4)
+    meta = origin.extract_metadata_signals(raw)
+    assert meta["source_types"] == ["trainedalgorithmicmedia"] and meta["ai_declared"]
 
 
 def test_exif_alone_is_not_provenance():

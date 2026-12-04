@@ -15,13 +15,13 @@ from app import storage
 
 router = APIRouter()
 
-INK = (18, 16, 31)
-MUTED = (110, 106, 133)
-BRAND = (91, 76, 240)
-BRAND_2 = (177, 61, 240)
-LINE = (230, 228, 240)
-SOFT = (246, 245, 251)
-OK = (15, 159, 110)
+INK = (30, 41, 59)          # Frost Archive palette (13 Nov 2026), same as the web app
+MUTED = (82, 102, 122)
+BRAND = (37, 99, 235)
+BRAND_2 = (59, 130, 246)
+LINE = (203, 213, 225)
+SOFT = (244, 248, 251)
+OK = (21, 128, 61)
 
 
 def latin1(text: str) -> str:
@@ -120,7 +120,7 @@ def build_certificate(record: dict, check: dict, stack: dict | None = None) -> b
     intact = check["intact"] and check["linked"]
     pdf.set_xy(left, y)
     pdf.set_font("Helvetica", "B", 9)
-    pdf.set_text_color(*(OK if intact else (224, 56, 78)))
+    pdf.set_text_color(*(OK if intact else (185, 28, 28)))
     pdf.cell(col_w, 5, "Record verified intact in the registry chain" if intact
              else "Warning: this record failed registry verification")
     anchor = record.get("anchor_status")
@@ -219,11 +219,11 @@ def _stack_page(pdf: FPDF, record: dict, stack: dict) -> None:
         pdf.set_font("Courier", "", 8.5)
         pdf.set_text_color(*(INK if layer["digest"] else MUTED))
         pdf.cell(W - 54, 5, latin1(layer["digest"] or "pending (computed in the background after registration)"))
-        y += 17.5
+        y += 16.5
 
     y += 2
     pdf.set_fill_color(*BRAND)
-    pdf.rect(left, y, W - 48, 20, "F")
+    pdf.rect(left, y, W - 48, 18, "F")
     pdf.set_xy(left + 3, y + 3)
     pdf.set_font("Helvetica", "B", 10)
     pdf.set_text_color(255, 255, 255)
@@ -232,7 +232,7 @@ def _stack_page(pdf: FPDF, record: dict, stack: dict) -> None:
     pdf.set_font("Courier", "B", 10)
     pdf.cell(W - 54, 6, latin1(stack["composite"] or "available once every layer has been computed"))
 
-    pdf.set_xy(left, H - 33)
+    pdf.set_xy(left, y + 21)  # below the composite box, never over it
     pdf.set_font("Helvetica", "", 7.5)
     pdf.set_text_color(*MUTED)
     pdf.multi_cell(W - 48, 3.8, "Digests are derived from the stored original and its stored vectors when this certificate is issued. The "

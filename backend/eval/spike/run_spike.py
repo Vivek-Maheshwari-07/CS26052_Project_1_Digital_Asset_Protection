@@ -1,5 +1,4 @@
 import sys
-import os
 from pathlib import Path
 import cv2
 import numpy as np
@@ -12,7 +11,6 @@ import skimage.metrics
 import torch
 from transformers import AutoImageProcessor, AutoModel, pipeline
 import traceback
-import math
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
@@ -88,7 +86,6 @@ def save_synth(name, img):
 
 w, h = orig_clean.size
 def center_crop(img, area_pct):
-    target_area = w * h * (area_pct / 100.0)
     scale = (area_pct / 100.0) ** 0.5
     cw, ch = int(w * scale), int(h * scale)
     left = (w - cw) // 2
@@ -534,8 +531,8 @@ try:
     det1 = pipeline("image-classification", model="umm-maybe/AI-image-detector", device="cpu")
     det2 = pipeline("image-classification", model="Ateeqq/ai-vs-human-image-detector", device="cpu")
     
-    print(f"Model 1: umm-maybe/AI-image-detector | License: cc-by-4.0 | Input: 224x224")
-    print(f"Model 2: Ateeqq/ai-vs-human-image-detector | License: apache-2.0 | Input: 224x224")
+    print("Model 1: umm-maybe/AI-image-detector | License: cc-by-4.0 | Input: 224x224")
+    print("Model 2: Ateeqq/ai-vs-human-image-detector | License: apache-2.0 | Input: 224x224")
     
     ai_images = {"ORIG": orig_raw}
     for k, v in suspects.items(): ai_images[k] = v

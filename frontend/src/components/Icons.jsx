@@ -37,8 +37,8 @@ export const Logo = ({ size = 28 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
     <defs>
       <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#6366f1" />
-        <stop offset="1" stopColor="#c026d3" />
+        <stop offset="0" stopColor="#2563eb" />
+        <stop offset="1" stopColor="#3b82f6" />
       </linearGradient>
     </defs>
     <rect width="32" height="32" rx="9" fill="url(#logo-g)" />

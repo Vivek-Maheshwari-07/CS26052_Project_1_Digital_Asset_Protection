@@ -1,366 +1,160 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useVoiceTrigger } from './useVoiceTrigger';
-import { executeMarkAction } from './markActions';
+import { executeMarkAction, ACTION_LABELS } from './markActions';
 import { API_BASE } from '../../api/client';
 import './mark.css';
+
+const SUGGESTIONS = ['How accurate is it?', 'What are the limits?', 'Evidence or lead?', 'Check a copy', 'Open the tutorial'];
+const SOURCE_LABEL = { facts: 'From the measured results', model: 'Local model', app: null, fallback: null };
+const readPref = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; } };
+const writePref = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch { /* storage blocked */ } };
+
+const Icon = {
+  spark: <path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" />,
+  mic: <><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M19 11a7 7 0 0 1-14 0M12 18v3" /></>,
+  send: <path d="M4 12l16-8-6 16-2-7z" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+  sound: <><path d="M4 10v4h4l5 4V6L8 10z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" /></>,
+  mute: <><path d="M4 10v4h4l5 4V6L8 10z" /><path d="M17 9l4 6M21 9l-4 6" /></>,
+};
+const Svg = ({ d, size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
 
 export default function MarkOrb() {
   const navigate = useNavigate();
   const location = useLocation();
-
-  const [isOpen, setIsOpen] = useState(false);
-  const [isThinking, setIsThinking] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [inputText, setInputText] = useState('');
+  const [open, setOpen] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [input, setInput] = useState('');
   const [spotlight, setSpotlight] = useState(null);
+  const [voiceReplies, setVoiceReplies] = useState(() => readPref('mark.voiceReplies', false));
+  const [wakeEnabled, setWakeEnabled] = useState(() => readPref('mark.wake', false));
+  const [messages, setMessages] = useState([{
+    role: 'assistant',
+    content: "Hi, I'm Mark. Ask me how accurate the checks are, what a result means, or tell me where to go. I answer from the project's measured results; open questions go to a small model running on this computer.",
+  }]);
+  const endRef = useRef(null);
+  const inputRef = useRef(null);
+  const speakRef = useRef(() => {});
 
-  const [messages, setMessages] = useState([
-    {
-      role: 'assistant',
-      content:
-        "Hey! I'm Mark, your AI Provenance Copilot running on local Qwen 2.5. Say 'Hey Mark' or ask me to register works, explain computer vision math, or explode pixels in 3D!",
-      action: 'NONE',
-    },
-  ]);
-
-  const messagesEndRef = useRef(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+  useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, open, thinking]);
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); setSpotlight(null); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const send = useCallback(async (text, { voice = false } = {}) => {
+    const q = text?.trim();
+    if (!q || thinking) return;
+    setOpen(true);
+    setInput('');
+    setMessages((m) => [...m, { role: 'user', content: q }]);
+    setThinking(true);
+    let reply;
+    try {
+      const resp = await fetch(`${API_BASE}/api/mark/chat`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: q, current_path: location.pathname }),
+      });
+      if (!resp.ok) throw new Error(String(resp.status));
+      const data = await resp.json();
+      const note = executeMarkAction({ action: data.action, target: data.target, tech: data.tech, navigate, setSpotlight });
+      reply = note
+        ? { role: 'assistant', content: note, source: 'app' }
+        : { role: 'assistant', content: data.reply, action: data.action, target: data.target, source: data.source };
+    } catch {
+      reply = { role: 'assistant', content: "I can't reach the server right now. You can still use the menu: Register, Check a copy, or the Tutorial on the home page.", source: 'fallback' };
+    } finally {
+      setThinking(false);
     }
-  }, [messages, isOpen]);
+    setMessages((m) => [...m, reply]);
+    if (voice || voiceReplies) speakRef.current(reply.content);
+  }, [thinking, location.pathname, navigate, voiceReplies]);
 
-  // Handle User Message (via voice or text input)
-  const handleSendMessage = useCallback(
-    async (text) => {
-      const trimmed = text?.trim();
-      if (!trimmed || isThinking) return;
+  const voiceApi = useVoiceTrigger({ onCommand: send, onWake: () => setOpen(true), wakeEnabled });
+  const { supported, listening, speaking, interim, listenOnce, speak, stopSpeaking } = voiceApi;
+  useEffect(() => { speakRef.current = speak; }, [speak]);
 
-      // Add user message to conversation
-      setMessages((prev) => [...prev, { role: 'user', content: trimmed }]);
-      setInputText('');
-      setIsOpen(true); // Automatically open drawer if voice activated
-
-      // Quick conversational reply if user simply invoked the wake word
-      if (/^(hey\s+mark|hi\s+mark|mark|marc)$/i.test(trimmed)) {
-        const welcomeReply =
-          "I'm listening! You can ask me to register your work, explain the math, or explode pixels in 3D.";
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: welcomeReply,
-            action: 'NONE',
-          },
-        ]);
-        speak(welcomeReply);
-        return;
-      }
-
-      setIsThinking(true);
-
-      try {
-        const resp = await fetch(`${API_BASE}/api/mark/chat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            message: trimmed,
-            current_path: location.pathname,
-          }),
-        });
-
-        if (!resp.ok) {
-          throw new Error(`Server returned ${resp.status}`);
-        }
-
-        const data = await resp.json();
-        const replyText = data.reply || "I've processed your request.";
-
-        // Add assistant message
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: replyText,
-            action: data.action,
-            target: data.target,
-            tech: data.tech,
-          },
-        ]);
-
-        // Speak the reply aloud if not muted
-        speak(replyText);
-
-        // Execute deterministic UI action
-        executeMarkAction({
-          action: data.action,
-          target: data.target,
-          tech: data.tech,
-          navigate,
-          setSpotlight,
-        });
-      } catch (err) {
-        console.error('[Mark Copilot] Request error:', err);
-        const errorReply =
-          "I'm currently unable to reach the local model, but you can explore the 3D twin or register your artwork directly.";
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: errorReply,
-            action: 'NONE',
-          },
-        ]);
-        speak(errorReply);
-      } finally {
-        setIsThinking(false);
-      }
-    },
-    [isThinking, location.pathname, navigate]
-  );
-
-  // Wire Voice Hook
-  const {
-    isListening,
-    isSpeaking,
-    transcript,
-    wakeWordDetected,
-    speak,
-    stopSpeaking,
-    toggleMic,
-  } = useVoiceTrigger({
-    onVoiceCommand: handleSendMessage,
-    onWake: () => setIsOpen(true),
-    isMuted,
-    isOpen,
-  });
-
-  const handleMuteToggle = () => {
-    if (!isMuted) {
-      stopSpeaking();
-      setIsMuted(true);
-    } else {
-      setIsMuted(false);
-    }
-  };
-
-  const orbStateClass = isThinking
-    ? 'is-thinking'
-    : isSpeaking
-    ? 'is-speaking'
-    : isListening || wakeWordDetected
-    ? 'is-listening'
-    : '';
+  const toggleVoice = () => { const v = !voiceReplies; setVoiceReplies(v); writePref('mark.voiceReplies', v); if (!v) stopSpeaking(); };
+  const toggleWake = () => { const v = !wakeEnabled; setWakeEnabled(v); writePref('mark.wake', v); };
+  const state = thinking ? 'thinking' : speaking ? 'speaking' : listening ? 'listening' : '';
 
   return (
     <>
-      {/* Interactive Spotlight Beam (Tutorial & Dropzone Highlight) */}
       {spotlight && (
-        <div
-          className="mark-spotlight-beam"
-          style={{
-            top: `${spotlight.top}px`,
-            left: `${spotlight.left}px`,
-            width: `${spotlight.width}px`,
-            height: `${spotlight.height}px`,
-          }}
-        >
-          <div className="mark-spotlight-tooltip">
-            <span>✨ {spotlight.message}</span>
-            {spotlight.onNext && (
-              <button onClick={spotlight.onNext}>Next Step ➔</button>
-            )}
-            <button onClick={() => setSpotlight(null)}>Got it</button>
+        <div className="mark-spot" style={{ top: spotlight.top, left: spotlight.left, width: spotlight.width, height: spotlight.height }}>
+          <div className="mark-spot-tip" role="dialog" aria-label="Guided tour">
+            <p>{spotlight.message}</p>
+            <div>
+              {spotlight.onNext && <button className="mark-spot-next" onClick={spotlight.onNext}>Next</button>}
+              <button onClick={() => setSpotlight(null)}>{spotlight.onNext ? 'Skip' : 'Got it'}</button>
+            </div>
           </div>
         </div>
       )}
 
-      {/* Floating Mark Widget Container */}
-      <div className="mark-widget-container">
-        {/* Open Drawer */}
-        {isOpen && (
-          <aside className="mark-drawer" aria-label="Mark AI Copilot">
-            {/* Header */}
-            <div className="mark-drawer-header">
-              <div className="mark-copilot-identity">
-                <div className="mark-mini-avatar">M</div>
-                <div className="mark-identity-text">
-                  <h4>
-                    Mark <span className="mark-model-tag">Qwen 2.5 1.5B Local</span>
-                  </h4>
-                  <div className="mark-status-line">
-                    {isThinking
-                      ? 'Thinking on GPU...'
-                      : isSpeaking
-                      ? 'Speaking...'
-                      : isListening
-                      ? "Listening for 'Hey Mark'..."
-                      : 'Active • Provenance Copilot'}
-                  </div>
-                </div>
+      <div className="mark-root">
+        {open && (
+          <section className="mark-panel" aria-label="Mark assistant">
+            <header className="mark-head">
+              <span className={`mark-avatar ${state}`}><Svg d={Icon.spark} size={16} /></span>
+              <div className="mark-title">
+                <strong>Mark</strong>
+                <small aria-live="polite">{thinking ? 'Thinking…' : listening ? (wakeEnabled ? 'Listening for “Hey Mark”' : 'Listening…') : speaking ? 'Speaking…' : 'Assistant · runs on this computer'}</small>
               </div>
+              <button className="mark-icon" onClick={toggleVoice} aria-pressed={voiceReplies} title={voiceReplies ? 'Spoken replies on' : 'Spoken replies off (voice questions are still answered aloud)'}>
+                <Svg d={voiceReplies ? Icon.sound : Icon.mute} />
+              </button>
+              <button className="mark-icon" onClick={() => { setOpen(false); stopSpeaking(); }} aria-label="Close Mark"><Svg d={Icon.close} /></button>
+            </header>
 
-              <div className="mark-header-controls">
-                <button
-                  className="mark-icon-btn"
-                  onClick={handleMuteToggle}
-                  title={isMuted ? 'Unmute voice replies' : 'Mute voice replies'}
-                  aria-label="Toggle mute"
-                >
-                  {isMuted ? '🔇' : '🔊'}
-                </button>
-                <button
-                  className="mark-icon-btn"
-                  onClick={() => {
-                    setIsOpen(false);
-                    stopSpeaking();
-                  }}
-                  title="Minimize Mark"
-                  aria-label="Close"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            {/* Visualizer Wave when speaking or listening */}
-            {(isSpeaking || isListening) && (
-              <div className="mark-audio-bar">
-                <span className="wave-line" />
-                <span className="wave-line" />
-                <span className="wave-line" />
-                <span className="wave-line" />
-                <span className="wave-line" />
-              </div>
-            )}
-
-            {/* Conversation Log */}
-            <div className="mark-chat-scroll">
-              {messages.map((m, idx) => (
-                <div key={idx} className={`mark-msg ${m.role}`}>
+            <div className="mark-log" aria-live="polite">
+              {messages.map((m, i) => (
+                <div key={i} className={`mark-msg ${m.role}`}>
                   <div className="mark-bubble">{m.content}</div>
-                  {m.action && m.action !== 'NONE' && (
-                    <div className="mark-action-badge">
-                      ⚡ Action: {m.action.replace('_', ' ')}
+                  {(SOURCE_LABEL[m.source] || (m.action && m.action !== 'NONE')) && (
+                    <div className="mark-meta">
+                      {m.action && m.action !== 'NONE' && <span className="mark-done">{ACTION_LABELS[m.action] || 'Done'}</span>}
+                      {SOURCE_LABEL[m.source] && <span>{SOURCE_LABEL[m.source]}</span>}
                     </div>
                   )}
                 </div>
               ))}
-              {isThinking && (
-                <div className="mark-msg assistant">
-                  <div className="mark-bubble" style={{ opacity: 0.8 }}>
-                    <em>Thinking...</em>
-                  </div>
-                </div>
+              {thinking && <div className="mark-msg assistant"><div className="mark-bubble mark-typing"><i /><i /><i /></div></div>}
+              <div ref={endRef} />
+            </div>
+
+            <div className="mark-chips">
+              {SUGGESTIONS.map((s) => <button key={s} onClick={() => send(s)} disabled={thinking}>{s}</button>)}
+            </div>
+
+            <form className="mark-input" onSubmit={(e) => { e.preventDefault(); send(input); }}>
+              <input ref={inputRef} autoFocus value={input} onChange={(e) => setInput(e.target.value)} disabled={thinking}
+                placeholder={listening && interim ? `“${interim}”` : 'Ask a question or say where to go'} aria-label="Message Mark" />
+              {supported && (
+                <button type="button" className={`mark-icon ${listening ? 'on' : ''}`} onClick={listenOnce} aria-pressed={listening}
+                  title={listening ? 'Stop listening' : 'Speak one question'}>
+                  <Svg d={Icon.mic} />
+                </button>
               )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Chips */}
-            <div className="mark-suggestions">
-              <button
-                className="mark-chip"
-                onClick={() => handleSendMessage('Please explode pixels in 3D')}
-              >
-                💥 Explode pixels in 3D
-              </button>
-              <button
-                className="mark-chip"
-                onClick={() => handleSendMessage('How do I register a new artwork?')}
-              >
-                🛡️ Register my artwork
-              </button>
-              <button
-                className="mark-chip"
-                onClick={() => handleSendMessage('Scan an image for copyright theft')}
-              >
-                🔍 Check an image
-              </button>
-              <button
-                className="mark-chip"
-                onClick={() => handleSendMessage('Explain how pHash and SIFT work')}
-              >
-                📐 Explain pHash vs SIFT
-              </button>
-              <button
-                className="mark-chip"
-                onClick={() => handleSendMessage('Start onboarding tutorial')}
-              >
-                🧭 Guided Tour
-              </button>
-            </div>
-
-            {/* Input Bar */}
-            <form
-              className="mark-input-bar"
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSendMessage(inputText);
-              }}
-            >
-              <input
-                type="text"
-                className="mark-input-field"
-                placeholder={transcript ? `"${transcript}"` : "Ask Mark or say 'Hey Mark'..."}
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-              />
-              <button
-                type="button"
-                className={`mark-mic-btn ${isListening ? 'active' : ''}`}
-                onClick={toggleMic}
-                title={isListening ? 'Microphone active' : 'Click to speak'}
-              >
-                🎙️
-              </button>
-              <button type="submit" className="mark-send-btn" title="Send message">
-                ➔
-              </button>
+              <button type="submit" className="mark-send" disabled={!input.trim() || thinking} aria-label="Send"><Svg d={Icon.send} /></button>
             </form>
-          </aside>
+            {supported && (
+              <label className="mark-wake">
+                <input type="checkbox" checked={wakeEnabled} onChange={toggleWake} />
+                Listen for “Hey Mark” (uses the microphone while on)
+              </label>
+            )}
+          </section>
         )}
 
-        {/* Floating 3D Glowing Orb Button */}
-        <button
-          className={`mark-orb-trigger ${orbStateClass}`}
-          onClick={() => setIsOpen((prev) => !prev)}
-          title="Mark - AI Provenance Copilot (Say 'Hey Mark')"
-          aria-label="Toggle Mark AI Copilot"
-        >
-          {/* Wake Word Badge */}
-          <div className="mark-wake-pill">
-            <span className="pill-dot" />
-            <span>Hey Mark</span>
-          </div>
-
-          {/* Spherical Glowing Layers */}
-          <div className="mark-orb-ring" />
-          <div className="mark-orb-ring-secondary" />
-          <div className="mark-orb-core" />
-
-          {/* Central Logo / Pulse Wave Icon */}
-          <div className="mark-orb-icon">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-              <line x1="12" x2="12" y1="19" y2="22" />
-            </svg>
-          </div>
+        <button className={`mark-fab ${state} ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)}
+          aria-label={open ? 'Close Mark' : 'Ask Mark'} aria-expanded={open}>
+          <Svg d={open ? Icon.close : Icon.spark} size={22} />
+          {!open && <span className="mark-fab-label">Ask Mark</span>}
         </button>
       </div>
     </>

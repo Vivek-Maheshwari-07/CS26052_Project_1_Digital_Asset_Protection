@@ -15,6 +15,10 @@ def isolated_settings(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "OTS_ENABLED", False)
     # The gate needs DINOv2 weights; tests that exercise it switch it on and stub run_gate.
     monkeypatch.setattr(settings, "GATE_ENABLED", False)
+    # Rate limits are tested on their own (tests/test_security_batch1.py); other tests make many calls.
+    monkeypatch.setattr(settings, "RATE_LIMIT_ENABLED", False)
+    from app import ratelimit
+    ratelimit.reset()
 
 
 @pytest.fixture

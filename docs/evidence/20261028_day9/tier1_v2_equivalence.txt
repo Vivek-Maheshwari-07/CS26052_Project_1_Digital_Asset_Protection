@@ -1,0 +1,16 @@
+﻿config in use: 2.0.0-dev.1 66d0389f6ce0
+28621 stored candidates: classifier (v2-dev config) against the study's rule: 0 mismatches
+
+| source | checks | true Tier 1 (v2-dev) | checks with false evidence (v2-dev) |
+|---|---|---|---|
+| main dataset | 1324 | 1068 of 1261 | 1 |
+| platform + Copydays | 589 | 386 of 571 | 0 |
+| degradation ladder | 480 | 336 of 480 | 0 |
+| stacked edits | 300 | 224 of 298 | 0 |
+| overlay (no collage) | 240 | 216 of 240 | 0 |
+| originals leave-one-out | 277 | - | 0 |
+| same-scene, 3 more phones | 210 | - | 1 |
+| distractor leave-one-out | 612 | - | 1 |
+| COCO photographs | 2000 | - | 0 |
+
+all: 2230 of 2850 true Tier 1; 3 checks of 6032 with false evidence

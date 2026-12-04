@@ -1,0 +1,12 @@
+{
+ "started": "2026-11-01T11:39:50",
+ "methods": [
+  "phash",
+  "pdq",
+  "clip",
+  "dino",
+  "sscd"
+ ],
+ "dataset": "C:\\Users\\Anisha\\Desktop\\Aayush\\24CS051\\DigitalAsset\\dataset_external\\survey_all",
+ "sscd_weights": "sscd_disc_mixup.torchscript.pt"
+}
