@@ -37,12 +37,12 @@ export const Logo = ({ size = 28 }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
     <defs>
       <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#2563eb" />
-        <stop offset="1" stopColor="#3b82f6" />
+        <stop offset="0" stopColor="#2b3fa3" />
+        <stop offset="1" stopColor="#3a4fb8" />
       </linearGradient>
     </defs>
     <rect width="32" height="32" rx="9" fill="url(#logo-g)" />
     <path d="M10 22V10h6.5a4.5 4.5 0 0 1 0 9H13" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="22.5" cy="22.5" r="2" fill="#fff" />
+    <circle cx="22.5" cy="22.5" r="2.6" fill="#b53a24" stroke="#fff" strokeWidth="1.4" />
   </svg>
 );
