@@ -86,7 +86,7 @@
 .fs-hud > div:first-child b { color: var(--brand); }
 
 .fs-steps { list-style: none; display: flex; gap: .3rem; margin: .7rem 0 0; padding: 0; counter-reset: fs; }
-.fs-steps li { flex: 1; min-width: 0; display: flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .45rem; border-top: 2px solid var(--line); transition: color .3s, border-color .3s; }
+.fs-steps li { flex: 1; min-width: 0; display: flex; align-items: center; gap: .3rem; font-size: .76rem; font-weight: 600; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .45rem; border-top: 2px solid var(--line); transition: color .3s, border-color .3s; }
 .fs-steps li i { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--line-strong); transition: background .3s; }
 .fs-steps li.done { color: var(--ink-2); border-color: var(--brand); }
 .fs-steps li.done i { background: var(--brand); }

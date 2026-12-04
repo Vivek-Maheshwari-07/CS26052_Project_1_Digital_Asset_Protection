@@ -11,7 +11,7 @@ const W = 470, H = 618, GAP = 60;
 const PTS = [[31, 11], [37, 24], [14, 31], [27, 40], [41, 29], [44, 36], [66, 12], [84, 21], [62, 31], [91, 39], [74, 46], [57, 50], [18, 70], [47, 86], [71, 76], [86, 61]];
 const STEPS = [
   { at: 0, key: 'register', label: 'Register', log: 'original.png · SHA-256 a3f9…7c21 · sealed 4 Dec 2026' },
-  { at: 900, key: 'arrive', label: 'Upload copy', log: 'suspect.jpg · mirrored, re-encoded · searching your works' },
+  { at: 900, key: 'arrive', label: 'Upload', log: 'suspect.jpg · mirrored, re-encoded · searching your works' },
   { at: 2000, key: 'match', label: 'Match', log: 'SIFT keypoints · 472 matched' },
   { at: 4500, key: 'align', label: 'Align', log: 'MAGSAC homography · 100% inliers · shift 0.09 px' },
   { at: 5800, key: 'scan', label: 'Compare', log: 'pixel residual · 90th percentile 13 / 255' },
