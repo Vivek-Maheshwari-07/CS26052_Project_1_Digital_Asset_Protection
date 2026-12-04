@@ -5,7 +5,7 @@ import './Tour.css';
 /* A guided spotlight tour of the landing page. Each step scrolls its element into view, dims everything else
    and explains it in a small card. Arrow keys, Enter and Esc work. Presenter mode advances on its own,
    with a progress bar, so it can run behind someone who is talking. Steps whose element is missing are skipped. */
-export const TOUR_STEPS = [
+const TOUR_STEPS = [
   { sel: '.lp-hero h1', title: 'One promise', body: 'Register your original once. If an edited copy turns up later, Provenance shows, pixel by pixel, that it came from your work.' },
   { sel: '.fs', title: 'The whole pipeline in ten seconds', body: 'This runs on real output. Keypoints are matched, the copy is aligned onto the original, a heat-map shows what changed, and only then is it graded.', place: 'left' },
   { sel: '.lp-strip', title: 'Measured, not claimed', body: 'A sealed test on photographs we never trained or tuned on, run once. The limits are printed right next to the wins.' },

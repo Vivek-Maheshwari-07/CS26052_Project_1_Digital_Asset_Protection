@@ -198,6 +198,36 @@ function ScoreBar({ label, value, color, children }) {
   );
 }
 
+/** The case-file header: a case number, the two exhibits and the chain of custody, in the order it happened. */
+function CaseFile({ check, match, gm, meta }) {
+  const caseNo = `PRV-${check.id.replace(/-/g, '').slice(0, 4)}-${check.id.replace(/-/g, '').slice(4, 8)}`.toUpperCase();
+  const d = (x) => formatDate(x, { dateStyle: 'medium' });
+  const steps = [
+    ['Registered', d(match.registered_at)],
+    ['Chained', match.entry_hash ? `${match.entry_hash.slice(0, 10)}…` : 'registry entry'],
+    ['Timestamp', 'submitted to OpenTimestamps'],
+    ['Checked', d(check.created_at)],
+    ['Graded', gm ? gm.label : meta.label],
+  ];
+  return (
+    <section className={`casefile tone-${meta.tone}`} aria-label="Case file">
+      <div className="cf-top">
+        <span className="cf-no"><small>Case file</small>{caseNo}</span>
+        <span className={`cf-stamp tone-${meta.tone}`}>{gm?.grade === 'evidence' ? 'Evidence' : gm ? 'Lead · review' : 'Similar only'}</span>
+      </div>
+      <div className="cf-body">
+        <div className="cf-exhibits">
+          <figure><span>Exhibit A</span><img src={mediaUrl(match.image_url)} alt="Registered original" /><figcaption>Registered original</figcaption></figure>
+          <figure><span>Exhibit B</span><img src={mediaUrl(check.query_image_url)} alt="Suspected copy" /><figcaption>Suspected copy</figcaption></figure>
+        </div>
+        <ol className="cf-chain">
+          {steps.map(([t, v], i) => <li key={t} style={{ '--i': i }}><i /><b>{t}</b><small>{v}</small></li>)}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 export default function Evidence() {
   const { checkId, matchWorkId } = useParams();
   const toast = useToast();
@@ -265,6 +295,8 @@ export default function Evidence() {
         <span>Generated {formatDate(new Date().toISOString(), { dateStyle: 'long', timeStyle: 'short' })} · Check {check.id}</span>
         <span>Public record of the registered work: {verifyLink}</span>
       </div>
+
+      <CaseFile check={check} match={match} gm={gm} meta={meta} />
 
       <header className={`evidence-head tone-${meta.tone}`}>
         <div>
