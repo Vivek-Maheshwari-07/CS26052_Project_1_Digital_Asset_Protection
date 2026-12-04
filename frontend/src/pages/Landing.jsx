@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../AuthContext';
-import { Logo, IconArrowRight, IconShield, IconFingerprint, IconScan, IconHash, IconClock } from '../components/Icons';
+import { Logo, IconArrowRight, IconShield, IconFingerprint, IconScan, IconHash, IconClock, IconQr } from '../components/Icons';
 import results from '../data/results.json';
 import ForensicScan from '../components/ForensicScan';
 import Tour from '../components/Tour';
@@ -108,6 +108,7 @@ export default function Landing() {
             <Link to="/how-it-works" className="hide-sm hide-md">Tutorial</Link>
             <a href="#about" className="hide-sm hide-md">About</a>
             <button type="button" className="lp-nav-tour hide-sm" onClick={() => setTour('guide')}>Tour</button>
+            <Link to="/booth/screen" className="lp-nav-qr" title="Phone demo: scan a QR code"><IconQr size={17} /> <span>Phone demo</span></Link>
             {authed ? <Link to="/dashboard" className="lp-btn primary">Open dashboard</Link>
               : <><Link to="/login">Log in</Link><Link to="/signup" className="lp-btn primary">Get started</Link></>}
           </div>
@@ -130,6 +131,7 @@ export default function Landing() {
           <div className="lp-cta h-rise" style={{ '--d': '1.08s' }}>
             <Link to={cta} className="lp-btn primary lg lp-shine">Get started <IconArrowRight size={18} /></Link>
             <button type="button" className="lp-btn ghost lg lp-tour-btn" onClick={() => setTour('guide')}><span className="pulse" /> Take the tour</button>
+            <Link to="/booth/screen" className="lp-qr-link"><IconQr size={18} /> Try it on your phone</Link>
           </div>
           <ul className="lp-trust h-rise" style={{ '--d': '1.22s' }}>
             <li><IconHash size={15} /> Hash-chained registry</li>

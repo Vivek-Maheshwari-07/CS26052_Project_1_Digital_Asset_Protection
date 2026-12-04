@@ -5,8 +5,8 @@
 }
 .fs-top { display: flex; align-items: center; gap: .4rem; padding: .15rem .35rem .65rem; }
 .fs-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
-.fs-title { margin-left: .5rem; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
-.fs-live { margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--signal-ink); }
+.fs-title { margin-left: .5rem; font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.fs-live { margin-left: auto; display: inline-flex; align-items: center; gap: .35rem; font-family: var(--mono); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--signal-ink); }
 .fs-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 0 rgb(var(--signal-rgb) / .6); animation: fs-ping 1.6s ease-out infinite; }
 @keyframes fs-ping { 70%, 100% { box-shadow: 0 0 0 7px rgb(var(--signal-rgb) / 0); } }
 
@@ -25,11 +25,11 @@
 .fs-pane img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .fs-left img { border-radius: 0 6px 6px 0; }
 .fs-tag {
-  position: absolute; left: .55rem; top: .55rem; z-index: 3; font-size: .66rem; font-weight: 600; letter-spacing: .02em; padding: .22rem .5rem; border-radius: 6px;
+  position: absolute; left: .55rem; top: .55rem; z-index: 3; font-size: .76rem; font-weight: 600; letter-spacing: .02em; padding: .22rem .5rem; border-radius: 6px;
   background: rgb(var(--scrim-rgb) / .72); color: #fff; backdrop-filter: blur(6px);
 }
 .fs-stamp-sm {
-  position: absolute; right: .5rem; bottom: .55rem; z-index: 3; font-family: var(--mono); font-size: .6rem; text-transform: uppercase; letter-spacing: .08em;
+  position: absolute; right: .5rem; bottom: .55rem; z-index: 3; font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em;
   padding: .2rem .45rem; border: 1px solid rgb(var(--signal-rgb) / .7); color: #bae6fd; border-radius: 5px; background: rgb(var(--scrim-rgb) / .6);
   transform: rotate(-4deg); animation: fs-press .5s .3s cubic-bezier(.3, 1.6, .5, 1) both;
 }
@@ -38,7 +38,7 @@
 /* the copy slot, then the copy arriving at a tilt, mirrored */
 .fs-slot {
   position: absolute; inset: 6% 8%; display: grid; place-items: center; text-align: center; padding: 1rem; border-radius: 10px;
-  border: 1.5px dashed rgb(var(--signal-rgb) / .35); color: rgb(255 255 255 / .55); font-size: .72rem; transition: opacity .3s;
+  border: 1.5px dashed rgb(var(--signal-rgb) / .35); color: rgb(255 255 255 / .55); font-size: .8rem; transition: opacity .3s;
 }
 .fs.is-arrive .fs-slot { opacity: 0; }
 .fs-copy { position: absolute; inset: 0; overflow: hidden; border-radius: 6px 0 0 6px; opacity: 0; transform: translateX(45%) rotate(8deg) scale(.86);
@@ -72,7 +72,7 @@
   opacity: 0; transform: translate(-50%, -50%) rotate(-6deg) scale(1.9); pointer-events: none;
 }
 .fs-verdict b { display: block; font-family: var(--display); font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; }
-.fs-verdict small { display: block; font-size: .68rem; opacity: .9; }
+.fs-verdict small { display: block; font-size: .78rem; opacity: .9; }
 .fs.is-verdict .fs-verdict { animation: fs-seal .55s cubic-bezier(.3, 1.5, .45, 1) forwards; }
 .fs.is-verdict .fs-verdict::after { content: ''; position: absolute; inset: -4px; border-radius: 18px; border: 2px solid var(--ok); animation: fs-ripple .9s .25s ease-out forwards; opacity: 0; }
 @keyframes fs-seal { to { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(1); } }
@@ -81,18 +81,18 @@
 /* readouts */
 .fs-hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .65rem; }
 .fs-hud > div { padding: .5rem .65rem; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
-.fs-hud small { display: block; font-size: .66rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.fs-hud small { display: block; font-size: .76rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .fs-hud b { font-family: var(--mono); font-size: 1rem; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 .fs-hud > div:first-child b { color: var(--brand); }
 
 .fs-steps { list-style: none; display: flex; gap: .3rem; margin: .7rem 0 0; padding: 0; counter-reset: fs; }
-.fs-steps li { flex: 1; min-width: 0; display: flex; align-items: center; gap: .35rem; font-size: .7rem; font-weight: 600; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .45rem; border-top: 2px solid var(--line); transition: color .3s, border-color .3s; }
+.fs-steps li { flex: 1; min-width: 0; display: flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .45rem; border-top: 2px solid var(--line); transition: color .3s, border-color .3s; }
 .fs-steps li i { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: var(--line-strong); transition: background .3s; }
 .fs-steps li.done { color: var(--ink-2); border-color: var(--brand); }
 .fs-steps li.done i { background: var(--brand); }
 .fs-steps li.now { color: var(--brand-ink); border-color: var(--signal); }
 .fs-steps li.now i { background: var(--signal); box-shadow: 0 0 0 3px rgb(var(--signal-rgb) / .3); }
-.fs-log { margin-top: .6rem; padding: .5rem .7rem; border-radius: 9px; background: var(--brand-soft); font-family: var(--mono); font-size: .72rem; color: var(--brand-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs-log { margin-top: .6rem; padding: .5rem .7rem; border-radius: 9px; background: var(--brand-soft); font-family: var(--mono); font-size: .8rem; color: var(--brand-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fs-prompt { color: var(--signal-ink); font-weight: 600; }
 .fs-log-text { display: inline-block; animation: fs-type .8s steps(36) both; }
 @keyframes fs-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -105,9 +105,9 @@
 @media (max-width: 560px) {
   .fs { padding: .55rem .55rem .8rem; border-radius: 16px; }
   .fs-steps li { font-size: 0; gap: 0; justify-content: center; }
-  .fs-steps li.now { font-size: .68rem; gap: .3rem; flex: 2.4; }
+  .fs-steps li.now { font-size: .78rem; gap: .3rem; flex: 2.4; }
   .fs-verdict b { font-size: .95rem; }
   .fs-verdict small { display: none; }
-  .fs-tag { font-size: .6rem; }
+  .fs-tag { font-size: .72rem; }
   .fs-stamp-sm { display: none; }
 }

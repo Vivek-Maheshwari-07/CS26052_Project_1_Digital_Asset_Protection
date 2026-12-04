@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, NavLink, Navigate, useNavigate, useLocati
 import { startTransition, useContext, useEffect, useRef, useState } from 'react';
 import { AuthProvider, AuthContext } from './AuthContext';
 import { ToastProvider } from './components/Toast';
-import { Logo, IconGrid, IconPlus, IconScan, IconLogout } from './components/Icons';
+import { Logo, IconGrid, IconPlus, IconScan, IconLogout, IconQr } from './components/Icons';
 import Register from './pages/Register';
 import Check from './pages/Check';
 import Dashboard from './pages/Dashboard';
@@ -98,6 +98,7 @@ function AppShell({ children }) {
                             </>
                         )}
                         <NavLink to="/check"><IconScan size={16} /> <span>Check a copy</span></NavLink>
+                        {!guest && <NavLink to="/booth/screen" title="Phone demo: QR code"><IconQr size={16} /> <span>Phone demo</span></NavLink>}
                     </nav>
                     <UserMenu />
                 </div>

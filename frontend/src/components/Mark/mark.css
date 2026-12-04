@@ -26,7 +26,7 @@
 .mark-avatar.listening { animation: mark-pulse 1.6s infinite; }
 .mark-title { display: grid; line-height: 1.2; margin-right: auto; min-width: 0; }
 .mark-title strong { font-size: .98rem; color: var(--ink); }
-.mark-title small { font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mark-title small { font-size: .82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .mark-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--ink-2); cursor: pointer; flex: none; }
 .mark-icon:hover { background: var(--surface-2); }
@@ -40,7 +40,7 @@
 .mark-bubble { padding: .6rem .8rem; border-radius: 14px; font-size: .88rem; line-height: 1.5; }
 .mark-msg.assistant .mark-bubble { background: var(--surface-2); color: var(--ink); border-top-left-radius: 4px; }
 .mark-msg.user .mark-bubble { background: var(--brand); color: #fff; border-top-right-radius: 4px; }
-.mark-meta { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; font-size: .72rem; color: var(--muted); }
+.mark-meta { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; font-size: .78rem; color: var(--muted); }
 .mark-done { color: var(--brand-ink); font-weight: 600; }
 .mark-typing { display: inline-flex; gap: 4px; align-items: center; height: 34px; }
 .mark-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: mark-dot 1s infinite ease-in-out; }
@@ -49,7 +49,7 @@
 
 .mark-chips { display: flex; gap: .4rem; padding: .45rem .9rem .6rem; overflow-x: auto; scrollbar-width: none; }
 .mark-chips::-webkit-scrollbar { display: none; }
-.mark-chips button { flex: none; padding: .38rem .7rem; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: .78rem; font-weight: 500; cursor: pointer; }
+.mark-chips button { flex: none; padding: .38rem .7rem; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: .84rem; font-weight: 500; cursor: pointer; }
 .mark-chips button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-ink); }
 .mark-chips button:disabled { opacity: .5; cursor: default; }
 
@@ -58,7 +58,7 @@
 .mark-input input:focus { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
 .mark-send { width: 40px; height: 40px; border-radius: 11px; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
 .mark-send:disabled { background: var(--line-strong); cursor: default; }
-.mark-wake { display: flex; align-items: center; gap: .45rem; padding: 0 .9rem .7rem; font-size: .74rem; color: var(--muted); cursor: pointer; }
+.mark-wake { display: flex; align-items: center; gap: .45rem; padding: 0 .9rem .7rem; font-size: .8rem; color: var(--muted); cursor: pointer; }
 .mark-wake input { accent-color: var(--brand); }
 
 /* guided tour highlight */

@@ -13,8 +13,8 @@
 }
 @keyframes tour-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 .tour-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .45rem; }
-.tour-count { font-family: var(--mono); font-size: .72rem; font-weight: 600; color: var(--signal-ink); letter-spacing: .06em; }
-.tour-live { display: inline-flex; align-items: center; gap: .3rem; font-family: var(--mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--bad); }
+.tour-count { font-family: var(--mono); font-size: .78rem; font-weight: 600; color: var(--signal-ink); letter-spacing: .06em; }
+.tour-live { display: inline-flex; align-items: center; gap: .3rem; font-family: var(--mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--bad); }
 .tour-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--bad); animation: tour-blink 1.2s ease-in-out infinite; }
 @keyframes tour-blink { 50% { opacity: .25; } }
 .tour-x { margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
