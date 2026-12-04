@@ -100,7 +100,7 @@ export default function Landing() {
 
       <HashVsPerceptual />
 
-      <section className="lp-sec" id="how">
+      <section className="lp-sec" id="how" data-eyebrow="01 · The process">
         <h2>From upload to evidence in four steps</h2>
         <p className="sub">Built for independent illustrators and photographers who want a dated record of their originals and a way to review suspected copies.</p>
         <div className="lp-steps">
@@ -117,7 +117,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec" id="claims">
+      <section className="lp-sec lp-band" id="claims" data-eyebrow="02 · The grades">
         <h2>We call it evidence only when the pixels agree</h2>
         <p className="sub">Every result carries a grade. A dispute should never rest on a guess, so the system separates pixel evidence from what only deserves a look.</p>
         <div className="lp-claims">
@@ -127,7 +127,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec" id="results">
+      <section className="lp-sec" id="results" data-eyebrow="03 · The results">
         <div className="lp-two">
           <div>
             <h2>More evidence, fewer false alarms</h2>
@@ -158,7 +158,7 @@ export default function Landing() {
         )}
       </section>
 
-      <section className="lp-sec" id="data">
+      <section className="lp-sec lp-band" id="data" data-eyebrow="04 · The test data">
         <h2>Tested on varied data</h2>
         <p className="sub">Our own dataset of illustrations, flat art, transparent sprites, phone portraits, night shots and documents, plus public phone-photo, print-and-scan and AI-edit sets, with real WhatsApp and Facebook round-trips.</p>
         <div className="lp-data">
@@ -169,7 +169,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec" data-eyebrow="05 · The people">
         <h2>Who it is for</h2>
         <div className="lp-purpose" style={{ marginTop: '1.4rem' }}>
           {[[IconFingerprint, 'Independent creators', 'Register originals, check suspected copies, and keep a certificate that records when you registered.'],
@@ -180,7 +180,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec" id="about">
+      <section className="lp-sec lp-band" id="about" data-eyebrow="06 · The project">
         <h2>About</h2>
         <p className="sub">Provenance is a student project that explores how far a registered original and a pixel-level comparison can go towards evidence of copying, and says plainly where they stop. A certificate proves when a work was registered, not who made it.</p>
         <div className="lp-team">

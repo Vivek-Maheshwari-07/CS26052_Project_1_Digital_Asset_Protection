@@ -70,7 +70,7 @@ function SamplePin({ item, index }) {
   return (
     <article className="pin" style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}>
       <a className="pin-media" href={mediaUrl(item.image_url)} target="_blank" rel="noreferrer"
-        style={{ aspectRatio: `${item.width} / ${item.height}` }} aria-label={`Open ${item.title}`}>
+        style={{ aspectRatio: `1 / ${Math.min(1.5, Math.max(0.62, item.height / item.width))}` }} aria-label={`Open ${item.title}`}>
         {!loaded && <span className="pin-shimmer" />}
         <img src={mediaUrl(item.image_url)} alt={item.title} loading="lazy" className={loaded ? 'loaded' : ''} onLoad={() => setLoaded(true)} />
       </a>
@@ -108,7 +108,7 @@ function Discover() {
   return (
     <>
       <div className="sample-banner"><IconImage size={16} /> Sample library: {feed.total} placeholder works we use to test the registry at scale. Titles and creators are generated labels.</div>
-      <Masonry items={feed.items} getRatio={(w) => w.height / w.width}
+      <Masonry items={feed.items} getRatio={(w) => Math.min(1.5, Math.max(0.62, w.height / w.width))}
         renderItem={(w, i) => <SamplePin key={w.id} item={w} index={i} />} />
       {feed.next !== null && (
         <div className="load-more">
@@ -220,7 +220,8 @@ export default function Dashboard() {
   }, [works, query, sort]);
 
   const getRatio = useCallback(
-    (w) => (w.width && w.height ? w.height / w.width : measured[w.id] || 1.25),
+    // Grid tiles keep a calm 0.62-1.5 shape; a 6:1 panorama or a 1:5 banner is cropped in its tile and shown whole when opened.
+    (w) => Math.min(1.5, Math.max(0.62, w.width && w.height ? w.height / w.width : measured[w.id] || 1.25)),
     [measured],
   );
   const onMeasured = useCallback((id, r) => setMeasured((m) => (m[id] ? m : { ...m, [id]: r })), []);

@@ -85,7 +85,7 @@ export default function HashVsPerceptual() {
   const phBits = orig && copy ? orig.bits.filter((v, i) => v !== copy.bits[i]).length : 0;
 
   return (
-    <section className="lp-sec hv" id="why-not-a-hash" aria-labelledby="hv-title">
+    <section className="lp-sec hv" id="why-not-a-hash" data-eyebrow="00 · Why not just a hash" aria-labelledby="hv-title">
       <h2 id="hv-title">An exact hash can’t tell a copy from a stranger</h2>
       <p className="sub">
         A file’s SHA-256 hash is the right tool for proving a file is untouched. Change anything, even one pixel, and it turns into a completely different string.

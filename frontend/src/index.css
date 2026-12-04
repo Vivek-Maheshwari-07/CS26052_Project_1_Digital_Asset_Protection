@@ -601,7 +601,7 @@ img { display: block; max-width: 100%; }
 .meta-list { display: grid; gap: .55rem; margin-bottom: 1.3rem; font-size: .9rem; color: var(--ink-2); }
 .meta-list div { display: flex; align-items: center; gap: .55rem; }
 .meta-list svg { color: var(--faint); flex-shrink: 0; }
-.hash-block { display: grid; gap: .8rem; padding: 1rem; border-radius: var(--radius); background: var(--surface-2); }
+.hash-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; padding: 1rem; border-radius: var(--radius); background: var(--surface-2); }
 .hash-label { display: flex; align-items: center; gap: .35rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: .3rem; }
 .hash-value {
   width: 100%; display: flex; align-items: center; gap: .6rem;
@@ -876,7 +876,7 @@ img { display: block; max-width: 100%; }
   .modal { grid-template-columns: 1fr; overflow-y: auto; }
   .modal-media img { max-height: 55vh; }
   .modal-nav { display: none; }
-  .split, .check-result, .evidence-grid, .verify-grid, .success-card { grid-template-columns: 1fr; }
+  .split, .check-result, .evidence-grid, .verify-grid, .success-card { grid-template-columns: minmax(0, 1fr); }
   .split-side, .suspect, .compare, .verify-media { position: static; }
   .dropzone { min-height: 300px; }
 }
@@ -917,13 +917,13 @@ img { display: block; max-width: 100%; }
 .tech-sub { display: flex; align-items: center; gap: .4rem; font-size: .88rem; margin: 1.1rem 0 .5rem; color: var(--ink-2); }
 
 /* Evidence page: verdict, then the two images large, then the alignment proof, then record and technical details */
-.evidence-stack { display: grid; gap: 1.25rem; }
+.evidence-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .evidence-stack .compare { position: static; }
 .evidence-stack .compare-side .frame { aspect-ratio: 4 / 3; }
 .gate-panel { display: grid; grid-template-columns: minmax(260px, .9fr) 2fr; gap: 1.6rem; align-items: start; }
 .gate-panel .gate-images { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
-.evidence-lower { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
-@media (max-width: 960px) { .gate-panel, .evidence-lower { grid-template-columns: 1fr; } }
+.evidence-lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 960px) { .gate-panel, .evidence-lower { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { .gate-panel .gate-images { grid-template-columns: 1fr; } }
 .gate-text > p { margin: .55rem 0; }
 .gate-text .explain { margin: .4rem 0 .8rem; }
@@ -1031,3 +1031,8 @@ img { display: block; max-width: 100%; }
 .bs-gallery { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .6rem; }
 .bs-warn { margin-bottom: 1rem; }
 @media (max-width: 860px) { .bs-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Images of any shape: nothing grows past the screen, nothing is stretched ---------- */
+.suspect img, .verify-media img, .pl-evidence img { max-height: 70vh; object-fit: contain; background: var(--viewer); }
+.dz-nopreview { display: grid; justify-items: center; gap: .4rem; padding: 2.4rem 1.4rem; text-align: center; color: var(--muted); font-size: .88rem; }
+.dz-nopreview strong { color: var(--ink); word-break: break-all; }

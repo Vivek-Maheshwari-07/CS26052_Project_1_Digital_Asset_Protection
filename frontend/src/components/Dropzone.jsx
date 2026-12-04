@@ -6,13 +6,15 @@ const MAX_BYTES = 20 * 1024 * 1024;
 const formatSize = (b) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
 
 /** Drag-and-drop / click / paste image picker with a live preview. */
-export default function Dropzone({ file, onFile, disabled, hint = 'PNG, JPG, WEBP up to 20 MB', children }) {
+export default function Dropzone({ file, onFile, disabled, hint = 'PNG, JPG, WEBP or iPhone HEIC, up to 20 MB', children }) {
   const inputRef = useRef(null);
   const [drag, setDrag] = useState(false);
   const [error, setError] = useState(null);
   const [preview, setPreview] = useState(null);
+  const [noPreview, setNoPreview] = useState(false); // formats the browser can't draw (HEIC on Windows Chrome)
 
   useEffect(() => {
+    setNoPreview(false);
     if (!file) { setPreview(null); return; }
     const url = URL.createObjectURL(file);
     setPreview(url);
@@ -21,7 +23,8 @@ export default function Dropzone({ file, onFile, disabled, hint = 'PNG, JPG, WEB
 
   const accept = (f) => {
     if (!f) return;
-    if (!f.type.startsWith('image/')) return setError('That file isn’t an image.');
+    // Some systems report HEIC photos with no MIME type at all, so the extension counts too.
+    if (!f.type.startsWith('image/') && !/\.(heic|heif)$/i.test(f.name)) return setError('That file isn’t an image.');
     if (f.size > MAX_BYTES) return setError('Images must be 20 MB or smaller.');
     setError(null);
     onFile(f);
@@ -53,7 +56,9 @@ export default function Dropzone({ file, onFile, disabled, hint = 'PNG, JPG, WEB
         <input ref={inputRef} type="file" accept="image/*" hidden onChange={(e) => { accept(e.target.files[0]); e.target.value = ''; }} />
         {file && preview ? (
           <div className="dz-preview">
-            <img src={preview} alt="Selected" />
+            {noPreview
+              ? <div className="dz-nopreview"><IconImage size={28} /><strong>{file.name}</strong><span>This browser can’t preview the format. It will be converted to JPEG when you upload it.</span></div>
+              : <img src={preview} alt="Selected" onError={() => setNoPreview(true)} />}
             {children}
             {!disabled && (
               <button type="button" className="dz-clear" onClick={(e) => { e.stopPropagation(); onFile(null); }} aria-label="Remove image">

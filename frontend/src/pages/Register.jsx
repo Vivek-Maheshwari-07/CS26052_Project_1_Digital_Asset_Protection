@@ -1,3 +1,4 @@
+import Stamp from '../components/Stamp';
 import { useState, useContext, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { certificateUrl, mediaUrl, verifyPath } from '../api/client';
@@ -115,6 +116,7 @@ export default function Register() {
           <div className="success-media">
             <img src={mediaUrl(result.image_url)} alt={result.title} />
             <span className="chip chip-success"><IconShield size={13} /> Registered</span>
+            <Stamp date={result.created_at} />
           </div>
           <div className="success-body">
             <div className="success-ring sm"><IconCheck size={24} /></div>

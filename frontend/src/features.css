@@ -302,3 +302,43 @@
 
 /* Digits keep one width wherever they update or sit in a column, so nothing jitters */
 .verdict-banner, .verdict-strip, .match-list, .compare, .hash-compare, .gate-panel, .scoreboard, .pl-gauge, .pl-cand { font-variant-numeric: tabular-nums; }
+
+/* ---------- Ledger & Seal: section numbering, bands, hash-chain links, notary stamp ---------- */
+.lp-sec { padding-block: 3.4rem; }
+.lp-sec[data-eyebrow]::before {
+  content: attr(data-eyebrow); display: flex; align-items: center; gap: .7rem; margin-bottom: .9rem;
+  font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--seal);
+}
+.lp-sec[data-eyebrow]::after { content: none; }
+.lp-band { background: var(--surface-2); box-shadow: 0 0 0 100vmax var(--surface-2); clip-path: inset(0 -100vmax); }
+.lp-band .lp-card { background: var(--surface); }
+.lp-eyebrow i { background: var(--seal); box-shadow: 0 0 0 3px var(--seal-soft); }
+.lp-card .num { width: auto; height: auto; background: none; border-radius: 0; display: block; place-items: unset; margin-bottom: .5rem;
+  font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 2.3rem; line-height: 1; color: var(--seal); }
+
+/* The four steps are linked like blocks in the registry's hash chain: each link draws when its card scrolls in */
+.lp-steps { gap: 1.7rem; }
+.lp-steps > .lp-card { position: relative; }
+.lp-steps > .lp-card:not(:last-child)::after {
+  content: ''; position: absolute; top: 2.15rem; left: calc(100% + 2px); width: calc(1.7rem - 4px); height: 2px;
+  background: repeating-linear-gradient(90deg, var(--brand) 0 5px, transparent 5px 8px);
+  transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.22, 1, .36, 1) .35s;
+}
+.lp-steps > .lp-card.is-in:not(:last-child)::after, .lp-steps:not(.x) > .lp-card:not(.reveal):not(:last-child)::after { transform: scaleX(1); }
+.reveal-ready .lp-steps > .lp-card:nth-child(2)::after { transition-delay: .55s; }
+.reveal-ready .lp-steps > .lp-card:nth-child(3)::after { transition-delay: .75s; }
+@media (max-width: 980px) { .lp-steps > .lp-card::after { display: none; } }
+
+/* The notary stamp on the registration success screen */
+.stamp { position: absolute; right: 1rem; bottom: 1rem; display: grid; place-items: center; color: var(--seal); pointer-events: none;
+  transform: rotate(-9deg); mix-blend-mode: multiply; opacity: .92; animation: stamp-press .55s cubic-bezier(.34, 1.45, .5, 1) .25s both; }
+.stamp svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 1px 0 rgb(var(--seal-rgb) / .25)); }
+.stamp-ring { fill: none; stroke: currentColor; stroke-width: 3; }
+.stamp-ring.thin { stroke-width: 1.2; }
+.stamp-arc { font-family: var(--mono); font-size: 9.2px; font-weight: 600; letter-spacing: .13em; fill: currentColor; }
+.stamp-day { font-family: var(--serif); font-size: 19px; fill: currentColor; }
+.stamp-year { font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .12em; fill: currentColor; }
+.stamp-ink { position: absolute; inset: 6%; border-radius: 50%; border: 2px solid currentColor; opacity: 0; animation: stamp-ink .7s ease-out .55s both; }
+@keyframes stamp-press { 0% { transform: rotate(-22deg) scale(1.9); opacity: 0; } 55% { opacity: .95; } 78% { transform: rotate(-7deg) scale(.94); } 100% { transform: rotate(-9deg) scale(1); opacity: .92; } }
+@keyframes stamp-ink { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.45); opacity: 0; } }
+@media (max-width: 700px) { .stamp { width: 96px !important; height: 96px !important; } }
