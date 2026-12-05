@@ -124,8 +124,15 @@ def duplicate_error(work: dict, is_own: bool, confidence: float) -> HTTPExceptio
     })
 
 
+# Gate grades that refuse a registration when the matched work belongs to another creator. TIER1 (pixel
+# evidence) always refuses; these "aligned but changed" grades refuse too, because an AI edit or retouch of
+# someone else's photo lands here. Weak similarity (TIER3) never refuses.
+BLOCK_RELATED_FROM_OTHERS = {"TIER2", "RELATED_DIFFERENT_CAPTURE"}
+
+
 async def gate_registration_check(db, image_bytes: bytes, user_id: str, allow_similar_own: bool, progress=None) -> List[str]:
-    """Run the gate on a new upload. Returns notices for the response; raises 409 on a Tier 1 hit.
+    """Run the gate on a new upload. Returns notices for the response; raises 409 on a Tier 1 hit, and on a
+    Tier 2 / related hit against another creator's work.
 
     A gate failure never blocks a registration: the fingerprint duplicate check above still applies.
     """
@@ -145,11 +152,16 @@ async def gate_registration_check(db, image_bytes: bytes, user_id: str, allow_si
         is_own = work.get("user_id") == user_id
         if claim.classification == "TIER1" and not (is_own and allow_similar_own):
             raise duplicate_error(work, is_own, 1.0)
+        if not is_own and claim.classification in BLOCK_RELATED_FROM_OTHERS:
+            # Aligned onto another creator's earlier work but too changed for pixel evidence: typically an
+            # AI-edited or heavily retouched copy. The earlier registration wins, so this one is refused.
+            raise HTTPException(409, {
+                "message": "This image looks like an edited version of a work another creator has already "
+                           "registered, so it can't be registered. The earlier registration wins.",
+                "is_own": False, "can_override": False, "match": {}, "related": True,
+            })
         if is_own:
             notices.append(f"Looks related to your registered work \"{work['title']}\".")
-        else:
-            notices.append("This image looks related to a work another creator has registered. "
-                           "It was still registered, and both records are kept.")
     return notices
 
 

@@ -92,15 +92,27 @@ def test_register_tier1_of_own_work_can_be_confirmed(client, signup, gate_on, mo
     assert register(client, alice, title="again", image=other, allow_similar_own="true").status_code == 200
 
 
-def test_register_lead_only_warns_and_still_registers(client, signup, gate_on, monkeypatch):
+def test_register_refuses_edited_copy_of_another_creators_work(client, signup, gate_on, monkeypatch):
+    # An AI edit or retouch of someone else's photo aligns but is too changed for pixel evidence: still refused.
     alice, bob = signup(), signup(username="bob", email="bob@example.com")
     alice_work = register(client, alice).json()["id"]
     monkeypatch.setattr("app.api.register.run_gate",
                         lambda *a, **k: _async(fake_verdict("RELATED_DIFFERENT_CAPTURE", alice_work)))
     r = register(client, bob, title="Mine", image=generate_sample_image(variant=1))
+    assert r.status_code == 409
+    detail = r.json()["detail"]
+    assert detail["is_own"] is False and detail["can_override"] is False and detail["match"] == {}
+    assert "alice" not in detail["message"].lower()  # nothing about the other creator leaks
+
+
+def test_register_lead_on_own_work_only_warns(client, signup, gate_on, monkeypatch):
+    alice = signup()
+    own = register(client, alice).json()["id"]
+    monkeypatch.setattr("app.api.register.run_gate",
+                        lambda *a, **k: _async(fake_verdict("RELATED_DIFFERENT_CAPTURE", own)))
+    r = register(client, alice, title="Second take", image=generate_sample_image(variant=1))
     assert r.status_code == 200
-    assert len(r.json()["gate_notices"]) == 1 and "Mine" not in r.json()["gate_notices"][0]
-    assert "alice" not in r.json()["gate_notices"][0].lower()  # nothing about the other creator leaks
+    assert len(r.json()["gate_notices"]) == 1
 
 
 def test_registration_computes_gate_features_for_the_new_work(client, signup, gate_on, monkeypatch):
