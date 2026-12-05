@@ -277,7 +277,9 @@ export default function PipelineLive({ kind, file, events, status, elapsed, onCo
     <div className={`pl ${settled ? 'is-settled' : ''}`}>
       <div className="pl-head">
         <div><strong>{kind === 'register' ? 'Registering your work' : 'Checking your image'}</strong>
-          <small>Every step below is running on your photo right now</small></div>
+          <small>{!settled && (elapsed || 0) > 12
+            ? 'Still working. The first run after start-up loads the models and can take about a minute.'
+            : 'Every step below is running on your photo right now'}</small></div>
         <span className="pl-timer">{(elapsed || 0).toFixed(1)}s</span>
       </div>
       <div className="pl-body">

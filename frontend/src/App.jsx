@@ -90,15 +90,15 @@ function AppShell({ children }) {
                     <NavLink to={guest ? '/booth' : '/dashboard'} className="brand"><Logo /> <span>Provenance</span></NavLink>
                     <nav className="nav-pills">
                         {guest ? (
-                            <NavLink to="/booth"><IconGrid size={16} /> <span>Gallery</span></NavLink>
+                            <NavLink to="/booth" aria-label="Gallery"><IconGrid size={16} /> <span>Gallery</span></NavLink>
                         ) : (
                             <>
-                                <NavLink to="/dashboard"><IconGrid size={16} /> <span>Dashboard</span></NavLink>
-                                <NavLink to="/works/new"><IconPlus size={16} /> <span>Register</span></NavLink>
+                                <NavLink to="/dashboard" aria-label="Dashboard"><IconGrid size={16} /> <span>Dashboard</span></NavLink>
+                                <NavLink to="/works/new" aria-label="Register"><IconPlus size={16} /> <span>Register</span></NavLink>
                             </>
                         )}
-                        <NavLink to="/check"><IconScan size={16} /> <span>Check a copy</span></NavLink>
-                        {!guest && <NavLink to="/booth/screen" title="Phone demo: QR code"><IconQr size={16} /> <span>Phone demo</span></NavLink>}
+                        <NavLink to="/check" aria-label="Check a copy"><IconScan size={16} /> <span>Check a copy</span></NavLink>
+                        {!guest && <NavLink to="/booth/screen" title="Phone demo: QR code" aria-label="Phone demo"><IconQr size={16} /> <span>Phone demo</span></NavLink>}
                     </nav>
                     <UserMenu />
                 </div>
