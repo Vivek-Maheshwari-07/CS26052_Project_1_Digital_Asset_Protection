@@ -4,7 +4,7 @@ import { AuthContext } from '../AuthContext';
 import { apiClient, mediaUrl } from '../api/client';
 import Dropzone from '../components/Dropzone';
 import { IconScan, IconAlert, IconArrowRight, IconShield, IconCheck, IconArrowLeft } from '../components/Icons';
-import { verdictMeta, gateMeta, outcomeMeta, formatDate, relativeTime } from '../lib/format';
+import { verdictMeta, gateMeta, outcomeMeta, claimsOf, claimsByWork, formatDate, relativeTime } from '../lib/format';
 import PipelineLive from '../components/PipelineLive';
 import Seal from '../components/Seal';
 import BoothLabel from '../components/BoothLabel';
@@ -14,9 +14,23 @@ import { takePendingCheck } from '../lib/handoff';
 function Summary({ check, guest }) {
   const top = check.results[0];
   const meta = outcomeMeta(check);
-  const claim = check.gate_claim;
+  // The strongest claim whose work is in this result. A collage can hold several works, so do not look at one claim only.
+  const claims = claimsOf(check);
+  const claim = claims.find((c) => check.results.some((r) => r.work_id === c.candidate_work_id));
   const gm = claim && gateMeta(claim.classification);
   const claimed = gm && check.results.find((r) => r.work_id === claim.candidate_work_id);
+  if (!claimed && claims.length) {
+    // Saved before the result carried claimed works: the gate found something, but this record cannot name it.
+    return (
+      <div className="verdict-banner tone-warn">
+        <span className="vb-icon"><IconAlert size={22} /></span>
+        <div>
+          <strong>The check found {claims.length === 1 ? 'a work' : `${claims.length} works`} that need a look</strong>
+          <p>This result was saved before it could list them. Run the check again to see which works and the evidence.</p>
+        </div>
+      </div>
+    );
+  }
   if (gm && claimed) {
     return (
       <div className={`verdict-banner tone-${gm.tone}`}>
@@ -149,8 +163,8 @@ export default function Check() {
   };
 
   if (check) {
-    const claimedId = check.gate_claim?.candidate_work_id;
-    const relevant = check.results.filter((r) => r.verdict !== 'no_match' || r.work_id === claimedId);
+    const claimByWork = claimsByWork(check);
+    const relevant = check.results.filter((r) => r.verdict !== 'no_match' || claimByWork.has(r.work_id));
     const shown = relevant.length ? relevant : check.results.slice(0, 3);
     return (
       <div className="page-enter">
@@ -170,7 +184,7 @@ export default function Check() {
             <div className="match-list">
               {shown.map((m, i) => (
                 <MatchCard key={m.work_id} match={m} checkId={check.id} rank={i}
-                  claim={m.work_id === claimedId ? check.gate_claim : null} />
+                  claim={claimByWork.get(m.work_id) || null} />
               ))}
               {shown.length === 0 && <p className="muted">The registry is empty.</p>}
             </div>

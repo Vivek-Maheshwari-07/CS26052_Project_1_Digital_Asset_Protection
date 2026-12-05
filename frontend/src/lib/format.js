@@ -19,6 +19,19 @@ export const GATE_CLAIMS = {
 
 export const gateMeta = (classification) => GATE_CLAIMS[classification] || null;
 
+const CLAIM_ORDER = ['TIER1', 'TIER2', 'RELATED_DIFFERENT_CAPTURE', 'TIER3'];
+const claimRank = (c) => { const i = CLAIM_ORDER.indexOf(c.classification); return i < 0 ? CLAIM_ORDER.length : i; };
+
+/** Every claim the gate made on a check, strongest first. A collage can carry several (one per work found in it). */
+export const claimsOf = (check) => [...(check?.gate?.claims || [])].sort((a, b) => claimRank(a) - claimRank(b));
+
+/** The gate's claim for each work, keyed by work id. */
+export const claimsByWork = (check) => {
+  const byWork = new Map();
+  claimsOf(check).forEach((c) => { if (!byWork.has(c.candidate_work_id)) byWork.set(c.candidate_work_id, c); });
+  return byWork;
+};
+
 /** What a check shows as its outcome: the gate's grade first; a similarity-only result is never called a copy. */
 export const outcomeMeta = (check) => {
   const gm = check?.gate_claim && gateMeta(check.gate_claim.classification);
