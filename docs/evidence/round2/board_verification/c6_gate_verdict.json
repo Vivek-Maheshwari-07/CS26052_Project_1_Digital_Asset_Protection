@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.1.0",
+  "check_id": "b3140815-aed5-4a6f-964c-38616dc9c45b",
+  "claims": [],
+  "candidates": [
+    {
+      "work_id": "cli-original",
+      "classification": "NONE",
+      "metrics": {
+        "clip_sim": 0.725060224533081,
+        "dino_sim": 0.37740036845207214,
+        "via_crop": true,
+        "via_tile": false,
+        "inlier_count": 4,
+        "inlier_coverage_q": 0.0,
+        "inlier_coverage_t": 0.0,
+        "tight_inlier_frac": 0.0,
+        "flip": "h",
+        "flipped": true,
+        "method": "sift",
+        "low_feature": false,
+        "credible": false,
+        "verify_reason": "not_enough_matches"
+      },
+      "error_reason": null
+    }
+  ],
+  "metrics": {
+    "lead_score": 0.37740036845207214
+  },
+  "shadow": {},
+  "origin": {
+    "provenance_found": false,
+    "details": [
+      "no provenance metadata found"
+    ],
+    "ai_generated_declared": null,
+    "c2pa": {
+      "found": false
+    },
+    "notes": [],
+    "ml_detector": {
+      "available": false,
+      "reason_code": "not_implemented",
+      "probability_ai": null,
+      "model_name": null
+    },
+    "watermark": {
+      "available": false,
+      "reason_code": "not_implemented",
+      "watermark_found": null,
+      "payload": null
+    }
+  },
+  "evidence_paths": {},
+  "evidence_work_id": null,
+  "evidence_by_work": {},
+  "timings": {
+    "g0_normalize": 0.05279289999998582,
+    "g1_retrieve": 0.7032485999989149,
+    "g2_verify": 0.41322050000053423,
+    "g3_dense": 4.000012268079445e-07,
+    "g4_classify": 1.1000000085914508e-05,
+    "g5_evidence": 0.0,
+    "candidates_wall": 0.4140633999995771,
+    "total": 1.2161353999999847
+  },
+  "pipeline_version": "1.3.0",
+  "config_hash": "59d26cfa7b1caa173d5871b9a4c28f64ea9b86cc55418ec137659625dfb81739",
+  "warnings": []
+}

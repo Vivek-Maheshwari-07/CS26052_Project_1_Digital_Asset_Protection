@@ -8,6 +8,21 @@
 }
 .mark-fab:hover { background: var(--brand-ink); transform: translateY(-1px); }
 .mark-fab.open { width: 48px; padding: 0; justify-content: center; background: var(--ink); }
+/* Once the visitor knows what it is, the button is just its icon (less of the page covered); the label returns on hover and focus. */
+.mark-fab.compact { width: 48px; padding: 0; gap: 0; justify-content: center; }
+.mark-fab.compact .mark-fab-label { display: none; }
+.mark-fab.compact:hover, .mark-fab.compact:focus-visible { width: auto; padding: 0 1.1rem 0 .95rem; gap: .5rem; }
+.mark-fab.compact:hover .mark-fab-label, .mark-fab.compact:focus-visible .mark-fab-label { display: inline; }
+
+/* A wide screen makes room for the open panel instead of letting it sit on top of the page's buttons. */
+#root { transition: padding-right .2s ease; }
+@media (min-width: 1100px) { body.mark-open #root { padding-right: 410px; } }
+/* ...and the narrower top bar keeps only the current page's name, as on a phone. */
+@media (min-width: 1100px) and (max-width: 1399px) {
+  body.mark-open .nav-pills a span { display: none; }
+  body.mark-open .nav-pills a.active span { display: inline; }
+  body.mark-open .topbar .brand span { display: none; }
+}
 .mark-fab.listening { box-shadow: 0 0 0 0 rgba(37, 99, 235, .5); animation: mark-pulse 1.6s infinite; }
 .mark-fab.thinking svg { animation: mark-spin 1.2s linear infinite; }
 @keyframes mark-pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .45); } 100% { box-shadow: 0 0 0 16px rgba(37, 99, 235, 0); } }
@@ -47,8 +62,7 @@
 .mark-typing i:nth-child(2) { animation-delay: .15s; } .mark-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes mark-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 
-.mark-chips { display: flex; gap: .4rem; padding: .45rem .9rem .6rem; overflow-x: auto; scrollbar-width: none; }
-.mark-chips::-webkit-scrollbar { display: none; }
+.mark-chips { display: flex; flex-wrap: wrap; gap: .4rem; padding: .45rem .9rem .6rem; }
 .mark-chips button { flex: none; padding: .38rem .7rem; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-size: .84rem; font-weight: 500; cursor: pointer; }
 .mark-chips button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand-ink); }
 .mark-chips button:disabled { opacity: .5; cursor: default; }

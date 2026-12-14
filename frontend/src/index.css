@@ -221,7 +221,7 @@ img { display: block; max-width: 100%; }
 
 .auth-main {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 3rem 1.5rem 1.5rem;
+  padding: 3rem 1.5rem 5.5rem; /* the bottom room keeps the floating Ask Mark button off the last links */
   min-height: 100vh;
 }
 .auth-mobile-brand { display: none; margin-bottom: 2rem; }
@@ -391,7 +391,7 @@ img { display: block; max-width: 100%; }
 .nav-pills a {
   display: inline-flex; align-items: center; gap: .45rem;
   padding: .48rem .95rem; border-radius: 10px;
-  font-size: .9rem; font-weight: 500; color: var(--muted);
+  font-size: .9rem; font-weight: 500; color: var(--muted); white-space: nowrap;
   transition: background .15s, color .15s;
 }
 .nav-pills a:hover { color: var(--ink); background: var(--surface-2); }
@@ -429,7 +429,7 @@ img { display: block; max-width: 100%; }
 .menu-item.danger { color: var(--bad); }
 .menu-item.danger:hover { background: var(--bad-soft); }
 
-.app-container { max-width: 1320px; margin: 0 auto; padding: 2.25rem 1.5rem 4rem; }
+.app-container { max-width: 1320px; margin: 0 auto; padding: 2.25rem 1.5rem 6rem; } /* room to scroll the last content clear of the floating Ask Mark button */
 
 .full-loader { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1.25rem; }
 .full-loader .spinner { border-color: var(--line); border-top-color: var(--brand); }
@@ -890,8 +890,9 @@ img { display: block; max-width: 100%; }
   .topbar-inner { gap: .75rem; padding: .6rem 1rem; }
   .topbar .brand span { display: none; }
   .nav-pills a span { display: none; }
+  .nav-pills a.active span { display: inline; font-size: .84rem; white-space: nowrap; } /* icons alone are cryptic: the current page keeps its name */
   .nav-pills a { padding: .5rem .75rem; }
-  .app-container { padding: 1.5rem 1rem 3rem; }
+  .app-container { padding: 1.5rem 1rem 5.5rem; }
   .stats { grid-template-columns: 1fr; gap: .6rem; }
   .field-row { flex-direction: column; gap: 0; }
   .stepper-label { display: none; }

@@ -64,6 +64,44 @@ def _best_claim(gate: Optional[dict]) -> Optional[dict]:
     return min(claims, key=lambda c: _CLAIM_ORDER.get(c["classification"], 9), default=None)
 
 
+def _result_row(w: dict, verdict: dict, is_own: bool) -> dict:
+    return {
+        "work_id": w["id"],
+        "title": w["title"],
+        "owner_name": w["owner_name"],
+        "is_own": is_own,
+        "registered_at": iso_utc(w["created_at"]),
+        "image_url": storage.image_url(w.get("image_path")),
+        "work_phash": w["phash"],
+        "entry_hash": w["entry_hash"],
+        **verdict,
+    }
+
+
+async def _with_claimed_works(db, results: list, gate: Optional[dict], hits: list, works: dict, is_own: bool) -> list:
+    """Every work the gate made a claim about must be in the result list, or the result page cannot show
+    (or link to) it. The whole-image search drops weak scorers, which is exactly what happens to a work that
+    only fills one tile of a collage: the gate finds it through the tile search. Claimed works go first, in
+    claim order (strongest grade first); the rest keep their similarity order."""
+    claims = sorted((gate or {}).get("claims") or [], key=lambda c: _CLAIM_ORDER.get(c["classification"], 9))
+    order = [c["candidate_work_id"] for c in claims]
+    if not order:
+        return results
+    have = {r["work_id"] for r in results}
+    scores = {h["work_id"]: h for h in hits}
+    for wid in order:
+        if wid in have:
+            continue
+        w = works.get(wid) or await db.works.find_one({"id": wid}, {"embedding": 0, "ots_proof": 0})
+        if not w:
+            continue
+        h = scores.get(wid) or {"phash_score": 0.0, "embedding_score": 0.0}
+        results.append(_result_row(w, combined_verdict(h["phash_score"], h["embedding_score"]), is_own))
+        have.add(wid)
+    rank = {wid: i for i, wid in enumerate(order)}
+    return sorted(results, key=lambda r: rank.get(r["work_id"], len(order)))  # stable: unclaimed keep their order
+
+
 def _fresh_url(url):
     """A stored signed link expires; sign the same path again."""
     if isinstance(url, str) and url.startswith("/uploads/"):
@@ -144,23 +182,14 @@ async def check_core(db, current_user, image_bytes: bytes, filename: str, progre
         v = combined_verdict(h["phash_score"], h["embedding_score"])
         if v["verdict"] == "no_match" and len(results) >= KEEP_CLOSEST:
             continue
-        results.append({
-            "work_id": w["id"],
-            "title": w["title"],
-            "owner_name": w["owner_name"],
-            "is_own": scope_id == user_id,
-            "registered_at": iso_utc(w["created_at"]),
-            "image_url": storage.image_url(w.get("image_path")),
-            "work_phash": w["phash"],
-            "entry_hash": w["entry_hash"],
-            **v,
-        })
+        results.append(_result_row(w, v, scope_id == user_id))
     emit("scores", results=[{"work_id": r["work_id"], "title": r["title"], "image_url": r["image_url"],
                              "phash": r["phash_score"], "embedding": r["embedding_score"], "confidence": r["confidence"]} for r in results])
 
     # 3. Geometric gate: alignment-based verdict with evidence images (never breaks the check)
     check_id = str(uuid.uuid4())
     gate = await run_gate_safely(image_bytes, db, check_id, progress, scope_id)
+    results = await _with_claimed_works(db, results, gate, hits, works, scope_id == user_id)
 
     # 4. Keep the suspect image and the result as match history
     doc = {

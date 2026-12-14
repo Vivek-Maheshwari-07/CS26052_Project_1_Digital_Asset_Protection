@@ -3,7 +3,7 @@ import { IconImage, IconClose } from './Icons';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
-const formatSize = (b) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
+const formatSize = (b) => (b > 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : b < 1024 ? `${b} bytes` : `${Math.round(b / 1024)} KB`);
 
 /** Drag-and-drop / click / paste image picker with a live preview. */
 export default function Dropzone({ file, onFile, disabled, hint = 'PNG, JPG, WEBP or iPhone HEIC, up to 20 MB', children }) {
@@ -57,7 +57,7 @@ export default function Dropzone({ file, onFile, disabled, hint = 'PNG, JPG, WEB
         {file && preview ? (
           <div className="dz-preview">
             {noPreview
-              ? <div className="dz-nopreview"><IconImage size={28} /><strong>{file.name}</strong><span>This browser can’t preview the format. It will be converted to JPEG when you upload it.</span></div>
+              ? <div className="dz-nopreview"><IconImage size={28} /><strong>{file.name}</strong><span>No preview for this file (common for iPhone HEIC photos). If it is a real image it will be converted to JPEG when you upload it.</span></div>
               : <img src={preview} alt="Selected" onError={() => setNoPreview(true)} />}
             {children}
             {!disabled && (

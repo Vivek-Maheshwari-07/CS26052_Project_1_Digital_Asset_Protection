@@ -6,7 +6,7 @@ import './Splash.css';
    Once per browser session, skipped by any click or key, never on the booth phone pages or verify links,
    and never for people who ask for reduced motion. */
 const KEY = 'pv-intro-seen';
-const SKIP = /^\/(booth|verify)/;
+const SKIP = /^\/(booth|verify|board)/;
 const NAME = 'Provenance';
 
 function shouldShow(pathname) {

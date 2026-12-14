@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import logging
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -19,6 +20,8 @@ from app.config import settings
 from app.db import get_db
 from app.mailer import send_otp_email
 from app.ratelimit import limit_ip
+
+logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
@@ -210,6 +213,8 @@ async def _issue_otp(db, email: str, purpose: str, name: str, payload: Optional[
     try:
         await send_otp_email(email, name, code, purpose)
     except Exception:
+        # The page says only 'try again'; the real cause (a refused mail login, a wrong host) belongs in the server log.
+        logger.exception("Could not send the %s code email (check the SMTP_* lines in backend/.env; run: python -m app.mail_test you@example.com)", purpose)
         raise HTTPException(502, "We couldn't send the verification email. Check the address and try again.")
 
     sends = (existing.get("sends", 0) + 1) if existing and existing["expires_at"] > now else 1

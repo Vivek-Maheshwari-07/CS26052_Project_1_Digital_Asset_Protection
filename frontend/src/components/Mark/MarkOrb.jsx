@@ -40,6 +40,14 @@ export default function MarkOrb() {
   const speakRef = useRef(() => {});
 
   useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: 'end' }); }, [messages, open, thinking]);
+  // Wide screens make room for the open panel (CSS: body.mark-open) instead of letting it cover buttons; the round button
+  // shrinks to its icon once the visitor knows what it is (the label returns on hover and focus).
+  useEffect(() => {
+    document.body.classList.toggle('mark-open', open);
+    if (open) writePref('mark.known', true);
+    return () => document.body.classList.remove('mark-open');
+  }, [open]);
+  const known = !open && readPref('mark.known', false); // read on each toggle of `open`, which is what re-renders this
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); setSpotlight(null); } };
     window.addEventListener('keydown', onKey);
@@ -151,7 +159,7 @@ export default function MarkOrb() {
           </section>
         )}
 
-        <button className={`mark-fab ${state} ${open ? 'open' : ''}`} onClick={() => setOpen((o) => !o)}
+        <button className={`mark-fab ${state} ${open ? 'open' : ''} ${known ? 'compact' : ''}`} onClick={() => setOpen((o) => !o)}
           aria-label={open ? 'Close Mark' : 'Ask Mark'} aria-expanded={open}>
           <Svg d={open ? Icon.close : Icon.spark} size={22} />
           {!open && <span className="mark-fab-label">Ask Mark</span>}
