@@ -4,6 +4,7 @@ import { AuthContext } from '../../AuthContext';
 import { BOARD_CASES, BOARD_ORIGINAL } from '../../data/boardCases';
 import { IconAlert, IconArrowRight, Logo } from '../Icons';
 import Seal from '../Seal';
+import BoardLegend from './BoardLegend';
 import { IconNone } from './CardLabels';
 import { gradeDisplay } from './boardLayout';
 import { getBoardScenes } from './boardScenes';
@@ -71,6 +72,8 @@ export default function Fallback() {
           <p className="board-scene-kicker">Scene 3 · {scenes[2].name}</p>
           <h2 id="board-threads-heading">{scenes[2].heading}</h2>
           <p className="board-scene-body">{scenes[2].body}</p>
+
+          <BoardLegend variant="static" />
 
           <ul className="board-fallback-grid">
             {BOARD_CASES.map((item) => (

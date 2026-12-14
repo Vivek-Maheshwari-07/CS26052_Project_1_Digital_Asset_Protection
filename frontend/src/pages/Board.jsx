@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import BoardHud from '../components/board/BoardHud';
+import BoardLegend from '../components/board/BoardLegend';
 import CardLabels from '../components/board/CardLabels';
-import { gradeDisplay } from '../components/board/boardLayout';
+import { gradeDisplay, MOBILE_LAYOUT_MQ } from '../components/board/boardLayout';
 import CasePanel from '../components/board/CasePanel';
 import Fallback from '../components/board/Fallback';
 import SceneText from '../components/board/SceneText';
@@ -22,8 +23,14 @@ export default function Board() {
   const [hoveredId, setHoveredId] = useState(null);
   const [announcement, setAnnouncement] = useState('');
   const [isMobile, setIsMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches
+    () => typeof window !== 'undefined' && window.matchMedia?.(MOBILE_LAYOUT_MQ).matches
   );
+  const [useKeyLegend, setUseKeyLegend] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 1024 || window.innerWidth < window.innerHeight)
+  );
+  const [legendOpen, setLegendOpen] = useState(false);
 
   const invalidateRef = useRef(null);
   const labelRefs = useRef({});
@@ -31,9 +38,12 @@ export default function Board() {
   const lastFocusedIdRef = useRef(null);
   const pageRef = useRef(null);
   const hudRef = useRef(null);
+  const keyBtnRef = useRef(null);
+  const popoverRef = useRef(null);
   const hudHeightRef = useRef(0);
   const sheetHeightRef = useRef(0);
-  const textBottomRef = useRef(0);
+  const textRectRef = useRef({ top: 0, bottom: 0 });
+  const isMobileRef = useRef(isMobile);
 
   const handleScroll = useCallback(() => {
     if (!document.hidden) {
@@ -78,6 +88,7 @@ export default function Board() {
   const selectCard = useCallback((id) => {
     setFocusedId(id);
     if (id) {
+      setLegendOpen(false);
       lastFocusedIdRef.current = id;
       const item = BOARD_CASES.find((c) => c.id === id);
       if (item) {
@@ -132,16 +143,45 @@ export default function Board() {
   }, [focusedId, closePanel, stepCard]);
 
   useEffect(() => {
-    const mq = window.matchMedia?.('(max-width: 767px)');
-    if (!mq) return undefined;
-    const onChange = () => setIsMobile(mq.matches);
-    onChange();
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
+    if (!legendOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setLegendOpen(false);
+        keyBtnRef.current?.focus();
+      }
+    };
+    const onPointerDown = (e) => {
+      if (popoverRef.current?.contains(e.target) || keyBtnRef.current?.contains(e.target)) return;
+      setLegendOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [legendOpen]);
+
+  useEffect(() => {
+    const mq = window.matchMedia?.(MOBILE_LAYOUT_MQ);
+    const onResize = () => {
+      const mobile = mq ? mq.matches : false;
+      isMobileRef.current = mobile;
+      setIsMobile(mobile);
+      setUseKeyLegend(window.innerWidth < 1024 || window.innerWidth < window.innerHeight);
+    };
+    onResize();
+    mq?.addEventListener?.('change', onResize);
+    window.addEventListener('resize', onResize);
+    return () => {
+      mq?.removeEventListener?.('change', onResize);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
-  const handleTextBottom = useCallback((bottom) => {
-    textBottomRef.current = bottom;
+  const handleTextRect = useCallback((rect) => {
+    textRectRef.current = rect;
     invalidateRef.current?.();
   }, []);
 
@@ -196,7 +236,8 @@ export default function Board() {
             invalidateRef={invalidateRef}
             hudHeightRef={hudHeightRef}
             sheetHeightRef={sheetHeightRef}
-            textBottomRef={textBottomRef}
+            textRectRef={textRectRef}
+            isMobileRef={isMobileRef}
           />
         </Suspense>
 
@@ -206,7 +247,21 @@ export default function Board() {
           focusedId={focusedId}
         />
 
-        <BoardHud hudRef={hudRef} sceneIndex={sceneIndex} onNext={scrollToProgress} />
+        <BoardHud
+          hudRef={hudRef}
+          sceneIndex={sceneIndex}
+          onNext={scrollToProgress}
+          legendOpen={legendOpen}
+          onToggleLegend={() => setLegendOpen((o) => !o)}
+          keyBtnRef={keyBtnRef}
+        />
+
+        <BoardLegend
+          variant="popover"
+          id="board-legend-popover"
+          visible={useKeyLegend && legendOpen}
+          popoverRef={popoverRef}
+        />
 
         <ul className="board-sr-cards" aria-label="Inspectable copies on the board">
           {BOARD_CASES.map((item) => {
@@ -234,8 +289,12 @@ export default function Board() {
 
         <SceneText
           sceneIndex={sceneIndex}
-          hideForPanel={isMobile && Boolean(focusedItem)}
-          onTextBottomChange={handleTextBottom}
+          hideForPanel={Boolean(focusedItem)}
+          onTextRectChange={handleTextRect}
+        />
+        <BoardLegend
+          variant="bar"
+          visible={!useKeyLegend && sceneIndex >= 2 && !focusedItem}
         />
         <CasePanel item={focusedItem} onClose={closePanel} onStep={stepCard} onHeightChange={handleSheetHeight} />
       </div>
