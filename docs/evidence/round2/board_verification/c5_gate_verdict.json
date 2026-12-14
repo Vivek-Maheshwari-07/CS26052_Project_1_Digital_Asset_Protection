@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.1.0",
+  "check_id": "1a57ad35-aba1-47a6-8035-8ee842beff9a",
+  "claims": [
+    {
+      "classification": "RELATED_DIFFERENT_CAPTURE",
+      "grade": "lead",
+      "candidate_work_id": "cli-original",
+      "statement": "The images align, but their pixels differ more than an unchanged copy allows. It may be an edited, blurred or resized copy, or a different photograph of the same scene. Human review is required; this is a lead, not proof.",
+      "human_review_required": true
+    }
+  ],
+  "candidates": [
+    {
+      "work_id": "cli-original",
+      "classification": "TIER2",
+      "metrics": {
+        "clip_sim": 0.952928900718689,
+        "dino_sim": 0.98796546459198,
+        "via_crop": false,
+        "via_tile": false,
+        "inlier_count": 689,
+        "inlier_coverage_q": 0.9849855899810791,
+        "inlier_coverage_t": 0.9849860668182373,
+        "tight_inlier_frac": 0.9912917271407837,
+        "flip": "",
+        "flipped": false,
+        "method": "sift",
+        "low_feature": false,
+        "credible": true,
+        "verify_reason": "credible",
+        "residual_median": 5.0,
+        "residual_p90": 20.0,
+        "changed_frac": 2.586441014057307e-05,
+        "hp_ncc": 0.9768314255370543,
+        "noise_ncc": 0.674121744387653,
+        "info_frac": 0.6078182458925977,
+        "low_information": false,
+        "flow_median_px": 0.16972914338111877,
+        "edge_corr_fine": 0.966557733237949,
+        "ssim": 0.921350359916687,
+        "ecc_applied": true,
+        "chroma_compared": true
+      },
+      "error_reason": null
+    }
+  ],
+  "metrics": {
+    "lead_score": 0.98796546459198
+  },
+  "shadow": {
+    "cli-original": {
+      "classification": "TIER2",
+      "metrics": {
+        "clip_sim": 0.952928900718689,
+        "dino_sim": 0.98796546459198,
+        "via_crop": false,
+        "via_tile": false,
+        "inlier_count": 689,
+        "inlier_coverage_q": 0.9849855899810791,
+        "inlier_coverage_t": 0.9849860668182373,
+        "tight_inlier_frac": 0.9912917271407837,
+        "flip": "",
+        "flipped": false,
+        "method": "sift",
+        "low_feature": false,
+        "credible": true,
+        "verify_reason": "credible",
+        "residual_median": 5.0,
+        "residual_p90": 20.0,
+        "changed_frac": 2.586441014057307e-05,
+        "hp_ncc": 0.9768314255370543,
+        "noise_ncc": 0.674121744387653,
+        "info_frac": 0.6078182458925977,
+        "low_information": false,
+        "flow_median_px": 0.16972914338111877,
+        "edge_corr_fine": 0.966557733237949,
+        "ssim": 0.921350359916687,
+        "ecc_applied": true,
+        "chroma_compared": true
+      }
+    }
+  },
+  "origin": {
+    "provenance_found": false,
+    "details": [
+      "no provenance metadata found"
+    ],
+    "ai_generated_declared": null,
+    "c2pa": {
+      "found": false
+    },
+    "notes": [],
+    "ml_detector": {
+      "available": false,
+      "reason_code": "not_implemented",
+      "probability_ai": null,
+      "model_name": null
+    },
+    "watermark": {
+      "available": false,
+      "reason_code": "not_implemented",
+      "watermark_found": null,
+      "payload": null
+    }
+  },
+  "evidence_paths": {
+    "overlay": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/overlay.jpg",
+    "heatmap": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/heatmap.jpg",
+    "changes": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/changes.jpg",
+    "matches": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/matches.jpg"
+  },
+  "evidence_work_id": "cli-original",
+  "evidence_by_work": {
+    "cli-original": {
+      "overlay": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/overlay.jpg",
+      "heatmap": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/heatmap.jpg",
+      "changes": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/changes.jpg",
+      "matches": "evidence/1a57ad35-aba1-47a6-8035-8ee842beff9a/matches.jpg"
+    }
+  },
+  "timings": {
+    "g0_normalize": 0.04319810000015423,
+    "g1_retrieve": 0.6597651000010956,
+    "g2_verify": 0.30172489999858954,
+    "g3_dense": 1.7474132000006648,
+    "g4_classify": 4.850000004807953e-05,
+    "g5_evidence": 0.2126959999986866,
+    "candidates_wall": 2.0510611000008794,
+    "total": 2.9809299999997165
+  },
+  "pipeline_version": "1.3.0",
+  "config_hash": "59d26cfa7b1caa173d5871b9a4c28f64ea9b86cc55418ec137659625dfb81739",
+  "warnings": []
+}

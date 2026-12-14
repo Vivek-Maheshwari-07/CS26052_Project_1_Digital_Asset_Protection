@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { startTransition, useContext, useEffect, useRef, useState } from 'react';
+import { lazy, startTransition, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import { AuthProvider, AuthContext } from './AuthContext';
 import { ToastProvider } from './components/Toast';
 import { Logo, IconGrid, IconPlus, IconScan, IconLogout, IconQr } from './components/Icons';
@@ -17,6 +17,8 @@ import Booth from './pages/Booth';
 import BoothScreen from './pages/BoothScreen';
 import MarkOrb from './components/Mark/MarkOrb';
 import Splash from './components/Splash';
+
+const Board = lazy(() => import('./pages/Board'));
 
 const FullPageLoader = () => (
     <div className="full-loader"><Logo size={40} /><span className="spinner" /></div>
@@ -112,7 +114,7 @@ function AppShell({ children }) {
 function MarkForMembers() {
     const { user } = useContext(AuthContext);
     const { pathname } = useLocation();
-    if (user?.is_guest || pathname === '/booth' || pathname === '/booth/screen') return null;
+    if (user?.is_guest || pathname === '/booth' || pathname === '/booth/screen' || pathname === '/board') return null;
     return <MarkOrb />;
 }
 
@@ -125,6 +127,7 @@ function App() {
             <Routes>
                 <Route path="/" element={<Landing />} />
                 <Route path="/how-it-works" element={<DigitalTwin />} />
+                <Route path="/board" element={<Suspense fallback={<FullPageLoader />}><Board /></Suspense>} />
                 <Route path="/booth" element={<Booth />} />
                 <Route path="/booth/screen" element={<BoothScreen />} />
                 <Route path="/digital-twin" element={<Navigate to="/how-it-works" replace />} />

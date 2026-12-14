@@ -106,6 +106,7 @@ export default function Landing() {
             <a href="#results" className="hide-sm">Results</a>
             <a href="#data" className="hide-sm hide-md">Test data</a>
             <Link to="/how-it-works" className="hide-sm hide-md">Tutorial</Link>
+            <Link to="/board" className="hide-sm hide-md">See the board</Link>
             <a href="#about" className="hide-sm hide-md">About</a>
             <button type="button" className="lp-nav-tour hide-sm" onClick={() => setTour('guide')}>Tour</button>
             <Link to="/booth/screen" className="lp-nav-qr" title="Phone demo: scan a QR code"><IconQr size={17} /> <span>Phone demo</span></Link>
@@ -132,6 +133,7 @@ export default function Landing() {
             <Link to={cta} className="lp-btn primary lg lp-shine">Get started <IconArrowRight size={18} /></Link>
             <button type="button" className="lp-btn ghost lg lp-tour-btn" onClick={() => setTour('guide')}><span className="pulse" /> Take the tour</button>
             <Link to="/booth/screen" className="lp-qr-link"><IconQr size={18} /> Try it on your phone</Link>
+            <Link to="/board" className="lp-qr-link">See it on a board</Link>
           </div>
           <ul className="lp-trust h-rise" style={{ '--d': '1.22s' }}>
             <li><IconHash size={15} /> Hash-chained registry</li>
