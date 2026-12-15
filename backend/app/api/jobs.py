@@ -95,13 +95,15 @@ async def register_start(
     owner_name: str = Form(...),
     title: str = Form(...),
     allow_similar_own: bool = Form(False),
+    confirm_ai_declared: bool = Form(False),
     db=Depends(get_db),
     current_user=Depends(get_current_user),
 ):
     image_bytes = await read_limited(image)
     job = _new_job(str(current_user["_id"]), "register")
     asyncio.create_task(_run(job, lambda emit: register_core(
-        db, current_user, image_bytes, owner_name, title, allow_similar_own, _schedule, emit), db))
+        db, current_user, image_bytes, owner_name, title, allow_similar_own, _schedule, emit,
+        confirm_ai_declared=confirm_ai_declared), db))
     return {"job_id": job["id"]}
 
 

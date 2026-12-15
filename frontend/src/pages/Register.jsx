@@ -45,6 +45,26 @@ function DuplicateNotice({ conflict, onOverride, loading }) {
   );
 }
 
+function AiDeclaredNotice({ conflict, onConfirm, loading }) {
+  return (
+    <div className="conflict">
+      <div className="conflict-head">
+        <IconAlert size={18} />
+        <strong>{conflict.message}</strong>
+      </div>
+      {conflict.details?.length > 0 && (
+        <ul className="small muted">{conflict.details.map((d) => <li key={d}>{d}</li>)}</ul>
+      )}
+      <button className="btn btn-ghost" onClick={onConfirm} disabled={loading}>
+        Register it anyway, labelled as AI-generated
+      </button>
+      <p className="small muted">
+        This reads only what the file says about itself. A copy that lost its metadata (a screenshot, a chat app) cannot be recognised this way.
+      </p>
+    </div>
+  );
+}
+
 export default function Register() {
   const { user } = useContext(AuthContext);
   const toast = useToast();
@@ -58,7 +78,7 @@ export default function Register() {
   const job = useJob();
   const busy = useRef(false);
 
-  const submit = async (allowSimilarOwn = false) => {
+  const submit = async (allowSimilarOwn = false, confirmAi = false) => {
     if (!imageFile || !ownerName.trim() || !title.trim() || busy.current) return;
     busy.current = true;
     setLoading(true);
@@ -70,6 +90,7 @@ export default function Register() {
       formData.append('title', title.trim());
       formData.append('image', imageFile);
       if (allowSimilarOwn) formData.append('allow_similar_own', 'true');
+      if (confirmAi) formData.append('confirm_ai_declared', 'true');
       // The work is registered by a server job; the live view below shows each stage as it runs.
       const r = await job.start('/api/works/register/start', formData);
       if (!r || r.status === 'error') {
@@ -176,7 +197,9 @@ export default function Register() {
             onChange={(e) => setOwnerName(e.target.value)} maxLength={80} disabled={loading} />
 
           {error && <div className="alert alert-error"><IconAlert /> {error}</div>}
-          {conflict && <DuplicateNotice conflict={conflict} loading={loading} onOverride={() => submit(true)} />}
+          {conflict && (conflict.ai_generated_declared
+            ? <AiDeclaredNotice conflict={conflict} loading={loading} onConfirm={() => submit(false, true)} />
+            : <DuplicateNotice conflict={conflict} loading={loading} onOverride={() => submit(true)} />)}
 
           {(
             <button className="btn btn-primary btn-block" disabled={!imageFile || !title.trim() || !ownerName.trim()}>
