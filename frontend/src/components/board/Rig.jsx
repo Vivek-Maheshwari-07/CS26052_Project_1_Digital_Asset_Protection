@@ -11,7 +11,8 @@ export default function Rig({
   labelRefs,
   hudHeightRef,
   sheetHeightRef,
-  textBottomRef,
+  textRectRef,
+  isMobileRef,
   onFirstFrame,
 }) {
   const { camera, scene, size } = useThree();
@@ -88,18 +89,28 @@ export default function Rig({
     posCurve.getPointAt(clamp01(nextP), posVec);
     lookCurve.getPointAt(clamp01(nextP), lookVec);
 
+    const isPhoneLayout = Boolean(isMobileRef?.current);
+    const rect = textRectRef?.current;
+    const textCenterY = rect ? (rect.top + rect.bottom) * 0.5 : 0;
+    const textAtTop = Boolean(rect && rect.bottom > 0 && textCenterY < size.height * 0.5);
+
     if (isPortrait) {
       const vTan = Math.tan((targetFov * Math.PI) / 360);
       const hTan = vTan * Math.max(0.35, aspect);
-      const freeTop = (textBottomRef?.current || 230) + 10;
-      const freeBottom = size.height - 20;
+      const freeTop = textAtTop
+        ? rect.bottom + 10
+        : (hudHeightRef?.current || 72) + 24;
+      const freeBottom = textAtTop
+        ? size.height - 20
+        : (rect?.top > 200 ? rect.top : size.height - 220) - 44;
       const freeH = Math.max(200, freeBottom - freeTop);
       const freeCenterPx = (freeTop + freeBottom) * 0.5;
       const targetNdcY = 1 - (2 * freeCenterPx) / Math.max(1, size.height);
 
       const minD_h = 2.85 / (hTan * 0.93);
-      // Include +1.05 z-offset for foreground card c5 (z = +0.75 vs look.z = -0.3) and frame/tilt margin
-      const minD_v = ((8.45 * 0.5 * size.height) / freeH) / vTan + 1.05;
+      // Include z-offset for foreground card c5 (z = +0.75 vs look.z = -0.3) and frame/tilt margin
+      const zOffset = aspect >= 0.6 ? 0.85 : 1.05;
+      const minD_v = ((8.45 * 0.5 * size.height) / freeH) / vTan + zOffset;
       const fitD = Math.max(minD_h, minD_v);
       const fitLookX = 0.15;
       const fitLookY = 0.18 - targetNdcY * (fitD * vTan);
@@ -136,7 +147,7 @@ export default function Rig({
       euler.set(layout.rot[0], layout.rot[1], layout.rot[2]);
       normalVec.set(0, 0, 1).applyEuler(euler);
       focusLookVec.set(cardPos[0], cardPos[1], cardPos[2]);
-      if (isPortrait) {
+      if (isPhoneLayout) {
         const focusDist = 4.8;
         const freeTop = (hudHeightRef?.current || 113) + 12;
         const sheetH = sheetHeightRef?.current || Math.round(size.height * 0.36);
@@ -148,7 +159,7 @@ export default function Rig({
         focusPosVec.copy(focusLookVec).addScaledVector(normalVec, focusDist);
       } else {
         focusLookVec.x += 0.55;
-        focusPosVec.copy(focusLookVec).addScaledVector(normalVec, 2.85);
+        focusPosVec.copy(focusLookVec).addScaledVector(normalVec, isPortrait ? 3.8 : 2.85);
       }
     }
 
@@ -167,7 +178,7 @@ export default function Rig({
     const labelAlpha = clamp01((nextP - 0.42) / 0.10);
     const w = size.width;
     const h = size.height;
-    const hideOthersOnPhone = (isPortrait || w < 768) && Boolean(focusedId);
+    const hideOthersOnPhone = (isPortrait || isPhoneLayout) && Boolean(focusedId);
     const projectedLabels = [];
     Object.entries(labelRefs.current || {}).forEach(([id, el]) => {
       if (!el) return;
@@ -193,10 +204,14 @@ export default function Rig({
         const lh = el.offsetHeight || 24;
         const minY = focusedId
           ? (hudHeightRef?.current || 113) + 8
-          : Math.max(8, (textBottomRef?.current || 220) + 6);
-        const maxY = focusedId
+          : textAtTop
+            ? Math.max(8, rect.bottom + 6)
+            : (hudHeightRef?.current || 72) + 12;
+        const maxY = focusedId && isPhoneLayout
           ? h - (sheetHeightRef?.current || 300) - lh - 14
-          : h - lh - 12;
+          : !textAtTop && rect?.top > 200
+            ? Math.min(h - lh - 12, rect.top - lh - 10)
+            : h - lh - 12;
         const clampedX = Math.max(8 + lw * 0.5, Math.min(w - 8 - lw * 0.5, x));
         const clampedY = Math.max(minY, Math.min(maxY, y));
         projectedLabels.push({ el, x: clampedX, y: clampedY, lw, lh, minY, maxY, alpha: effectiveAlpha });

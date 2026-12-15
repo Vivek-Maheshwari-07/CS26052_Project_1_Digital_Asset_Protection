@@ -4,7 +4,7 @@ import { AuthContext } from '../../AuthContext';
 import { IconArrowRight } from '../Icons';
 import { getBoardScenes } from './boardScenes';
 
-export default function SceneText({ sceneIndex, hideForPanel, onTextBottomChange }) {
+export default function SceneText({ sceneIndex, hideForPanel, onTextRectChange }) {
   const { status } = useContext(AuthContext);
   const scenes = getBoardScenes();
   const primaryCta = status === 'authed' ? '/works/new' : '/signup';
@@ -13,12 +13,23 @@ export default function SceneText({ sceneIndex, hideForPanel, onTextBottomChange
   useEffect(() => {
     const el = activeRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const sync = () => onTextBottomChange?.(Math.ceil(el.getBoundingClientRect().bottom));
+    const sync = () => {
+      const r = el.getBoundingClientRect();
+      onTextRectChange?.({ top: Math.ceil(r.top), bottom: Math.ceil(r.bottom) });
+    };
     sync();
+    const raf = requestAnimationFrame(sync);
     const ro = new ResizeObserver(sync);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [sceneIndex, onTextBottomChange]);
+    el.addEventListener('transitionend', sync);
+    window.addEventListener('resize', sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      el.removeEventListener('transitionend', sync);
+      window.removeEventListener('resize', sync);
+    };
+  }, [sceneIndex, onTextRectChange]);
 
   return (
     <div

@@ -2,6 +2,8 @@ import { gateMeta } from '../../lib/format';
 
 // Pure layout & keyframe coordinates (no three.js import so HTML-only modules can share it).
 
+export const MOBILE_LAYOUT_MQ = '(max-width: 767px)';
+
 export const ORIGINAL_POS = [0, 0, 0];
 export const ORIGINAL_SIZE = { width: 1.52, height: 1.98, depth: 0.024 };
 export const CARD_SIZE = { width: 1.22, height: 1.6, depth: 0.022 };
@@ -28,9 +30,9 @@ export function getCardPos(id, isPortrait) {
 export const CAMERA_KEYFRAMES = [
   { name: 'Hook', pos: [0, 0.05, 4.0], look: [0, 0, 0] },
   { name: 'The spread', pos: [0.1, 0.2, 11.8], look: [0.1, 0.15, -0.5] },
-  { name: 'The threads', pos: [-0.45, 0.75, 12.2], look: [0.1, 0.1, -0.5] },
-  { name: 'Deep zoom', pos: [0.65, -1.55, 8.0], look: [0.78, -1.55, 0.38] },
-  { name: 'Where it stops', pos: [0.1, 0.2, 12.6], look: [0.1, 0.1, -0.5] },
+  { name: 'The threads', pos: [-1.05, 0.05, 12.2], look: [-1.05, -0.05, -0.5] },
+  { name: 'Deep zoom', pos: [-1.05, -0.05, 11.1], look: [-1.05, -0.10, 0.0] },
+  { name: 'Where it stops', pos: [-0.95, -0.45, 12.6], look: [-0.95, -0.55, -0.5] },
 ];
 
 export function easeOutCubic(t) {

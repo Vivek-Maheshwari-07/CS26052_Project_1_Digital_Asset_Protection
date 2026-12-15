@@ -59,6 +59,16 @@ class Settings(BaseSettings):
     # A new registration is refused as a duplicate if it is this close to an existing work
     DUPLICATE_EMBEDDING: float = 0.95
     DUPLICATE_PHASH: float = 0.9
+    # ...but a perceptual-hash match alone is not enough: 64 bits of low-frequency layout cannot tell two product shots on the
+    # same backdrop apart (audit: lookalike pHash 0.94 with embedding 0.76). A pHash-only duplicate also needs this embedding score.
+    DUPLICATE_PHASH_MIN_EMBEDDING: float = 0.80
+
+    # What registration does with an upload whose own metadata (signed C2PA manifest or IPTC DigitalSourceType) declares it
+    # AI-generated. "block": refuse it, unless the creator confirms (then it is registered and labelled AI-generated);
+    # "label": register it and label it; "off": ignore the declaration. This reads only what the file says about itself:
+    # metadata removed by a screenshot, a re-save or a chat app is invisible to it (no pixel-level AI detector ships; see
+    # docs/GATE_AUDIT.md).
+    AI_DECLARED_POLICY: str = "block"
 
     # Folder of sample images shown in the dashboard Discover feed (default: <repo>/dataset/distractors)
     SHOWCASE_DIR: str = ""

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BOARD_CASES, BOARD_ORIGINAL } from '../../data/boardCases';
+import { MOBILE_LAYOUT_MQ } from './boardLayout';
 import Card from './Card';
 import Original from './Original';
 import Rig from './Rig';
@@ -9,7 +10,7 @@ import Threads from './Threads';
 
 function isPhoneViewport() {
   if (typeof window === 'undefined') return false;
-  return window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 768;
+  return window.matchMedia?.('(pointer: coarse)').matches || window.matchMedia?.(MOBILE_LAYOUT_MQ).matches;
 }
 function getBgHex() {
   if (typeof document === 'undefined') return '#f5f8fc';
@@ -40,7 +41,8 @@ export default function BoardScene({
   invalidateRef,
   hudHeightRef,
   sheetHeightRef,
-  textBottomRef,
+  textRectRef,
+  isMobileRef,
 }) {
   const bgHex = useMemo(() => getBgHex(), []);
   const phoneMode = useMemo(() => isPhoneViewport(), []);
@@ -147,7 +149,8 @@ export default function BoardScene({
           labelRefs={labelRefs}
           hudHeightRef={hudHeightRef}
           sheetHeightRef={sheetHeightRef}
-          textBottomRef={textBottomRef}
+          textRectRef={textRectRef}
+          isMobileRef={isMobileRef}
           onFirstFrame={onFirstFrame}
         />
         <Original texture={textures.original} />
