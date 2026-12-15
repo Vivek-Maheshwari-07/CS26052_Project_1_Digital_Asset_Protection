@@ -20,11 +20,9 @@ Groups (expected product behaviour):
   negative_sibling different real photos in the same style (jersey product shots) by another creator  -> must be registered, no claim
 """
 import glob
-import io
 import json
 import os
 import random
-import re
 import sys
 import time
 
