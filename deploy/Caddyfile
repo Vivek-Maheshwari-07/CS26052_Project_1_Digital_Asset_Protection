@@ -1,0 +1,13 @@
+# Caddy gets and renews the HTTPS certificate for {$DOMAIN} by itself (the name must already point to this server).
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API, signed images, sample works and the health check go to the backend; everything else is the website.
+	@backend path /api/* /uploads/* /showcase/* /health
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+	handle {
+		reverse_proxy frontend:80
+	}
+}
