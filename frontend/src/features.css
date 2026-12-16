@@ -137,11 +137,6 @@
 .lp-lead { font-size: 1.15rem; line-height: 1.6; color: var(--muted); max-width: 36rem; margin-bottom: 2rem; }
 .lp-cta { display: flex; gap: .9rem; flex-wrap: wrap; }
 .lp-hero-art { position: relative; z-index: 1; }
-.lp-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem; box-shadow: var(--shadow-md); }
-.lp-demo img { width: 100%; border-radius: 10px; display: block; }
-.lp-demo figcaption { font-size: .8rem; color: var(--muted); margin-top: .7rem; text-align: center; }
-.lp-chips { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; justify-content: center; }
-.lp-chips span { font-size: .8rem; padding: .25rem .65rem; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
 
 .lp-strip { max-width: 1180px; margin: 0 auto; padding: 0 1.5rem 3.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .lp-strip > div { padding: 1.3rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
@@ -210,27 +205,13 @@
   -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(var(--scrim-rgb) / .55) 60%, transparent 100%);
 }
 
-/* forensic lens: viewfinder brackets, a draggable before/after divider, a slow scan beam */
-.lens { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem; box-shadow: var(--shadow-md); }
-.lens-frame { position: relative; border-radius: 12px; overflow: hidden; background: var(--viewer); aspect-ratio: 426 / 560; max-height: 520px; margin: 0 auto; user-select: none; }
-.lens-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.lens-divider { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(var(--ink-rgb) / .25); pointer-events: none; }
-.lens-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-  background: #fff; color: var(--brand-ink); box-shadow: 0 6px 18px -4px rgb(var(--ink-rgb) / .45); }
-.lens-tag { position: absolute; top: 12px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; padding: .25rem .55rem; border-radius: 99px;
-  background: rgba(255, 255, 255, .92); color: var(--ink); pointer-events: none; }
-.lens-tag.left { left: 12px; } .lens-tag.right { right: 12px; }
+/* viewfinder corner brackets (booth screen) */
+
 .vf { position: absolute; width: 22px; height: 22px; border: 2px solid rgba(255, 255, 255, .9); pointer-events: none; }
 .vf.tl { top: 42px; left: 10px; border-right: 0; border-bottom: 0; }
 .vf.tr { top: 42px; right: 10px; border-left: 0; border-bottom: 0; }
 .vf.bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
 .vf.br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
-.lens-beam { position: absolute; left: 0; right: 0; height: 70px; top: -70px; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(var(--scan-rgb) / .28) 70%, rgb(var(--scan-rgb) / .9) 100%); animation: lens-scan 5.5s cubic-bezier(.22, 1, .36, 1) infinite; }
-@keyframes lens-scan { 0% { top: -70px; opacity: 0; } 12% { opacity: 1; } 70% { top: 100%; opacity: 1; } 100% { top: 100%; opacity: 0; } }
-.lens-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
-.lens-range:focus-visible + * , .lens-frame:focus-within { outline: 2px solid var(--brand-2); outline-offset: 3px; }
-.lens figcaption { font-size: .8rem; color: var(--muted); margin-top: .75rem; text-align: center; line-height: 1.45; }
 
 /* staggered reveal on scroll (only once the hook has armed it, so content never stays hidden) */
 .reveal-ready .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1); }
@@ -241,7 +222,7 @@
 .reveal-ready .lp-purpose > .reveal:nth-child(3), .reveal-ready .lp-team > .reveal:nth-child(3), .reveal-ready .lp-strip > .reveal:nth-child(3) { transition-delay: .14s; }
 .reveal-ready .lp-steps > .reveal:nth-child(4), .reveal-ready .lp-data > .reveal:nth-child(4), .reveal-ready .lp-strip > .reveal:nth-child(4) { transition-delay: .21s; }
 .lp-strip strong { font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { .lens-beam { display: none; } }
+
 @media print { .reveal { opacity: 1 !important; transform: none !important; } }
 .lp-strip strong span { font-size: inherit; color: inherit; font-weight: inherit; }
 
@@ -504,18 +485,12 @@ button.lp-btn { font: inherit; font-weight: 600; }
 }
 .lp-hero h1 em { background: none; }
 
-/* Phone demo (QR) entry points */
-.lp-links a.lp-nav-qr { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border-radius: 99px; border: 1px solid var(--brand-line); background: var(--brand-soft); color: var(--brand-ink); font-weight: 600; }
-.lp-links a.lp-nav-qr:hover { background: var(--brand); border-color: var(--brand); color: #fff; }
-@media (max-width: 620px) { .lp-links a.lp-nav-qr span { display: none; } .lp-links a.lp-nav-qr { padding: .5rem; } }
-.lp-qr-btn svg { color: var(--brand); }
-.lp-qr-btn:hover svg { color: inherit; }
+/* Landing navigation on small screens */
 @media (max-width: 620px) {
   .lp-nav-inner { padding-inline: 1rem; }
   .lp-links { gap: .55rem; }
   .lp-links .lp-btn { padding: .5rem .85rem; }
 }
-@media (max-width: 1100px) { .lp-links a.lp-nav-qr span { display: none; } .lp-links a.lp-nav-qr { padding: .5rem; } }
 @media (max-width: 900px) { .lp-links a.hide-sm, .lp-links button.hide-sm { display: none; } }
 @media (max-width: 360px) { .lp-brand { font-size: 0; gap: 0; } .lp-links .lp-btn { padding: .5rem .7rem; } }
 .lp-cta { align-items: center; }

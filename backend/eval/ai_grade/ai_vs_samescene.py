@@ -1,9 +1,10 @@
 """Credible-but-not-Tier-1 pairs: true AI derivatives (Gemini dev, MagicBrush) vs false pairs (same-scene / wrong work / negatives)."""
 import csv, os, sys
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))  # repository root
 os.environ["GATE_CONFIG"] = "config_v2.yaml"
-sys.path.insert(0, r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend")
+sys.path.insert(0, os.path.join(REPO, "backend"))
 from app.gate.classify import classify_candidate
-R = r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend\eval\results_gate"
+R = os.path.join(REPO, "backend/eval/results_gate")
 F = ["flow_median_px", "hp_ncc", "edge_corr_fine", "residual_median", "residual_p90", "changed_frac", "tight_inlier_frac", "dino_sim"]
 def f(x):
     try: return float(x)

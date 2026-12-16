@@ -1,10 +1,11 @@
 """Re-grade every stored per-candidate row under v2.0.0 and v2.1.0 (classification is a pure function of the stored measurements)."""
 import csv, os, sys, collections, yaml
-sys.path.insert(0, r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend")
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))  # repository root
+sys.path.insert(0, os.path.join(REPO, "backend"))
 from app.gate import classify as cl
 from app.gate.settings import GateSettings
 G = os.path.dirname(cl.__file__)
-R = r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend\eval\results_gate"
+R = os.path.join(REPO, "backend/eval/results_gate")
 cfg = {v: GateSettings(**yaml.safe_load(open(os.path.join(G, f), encoding="utf-8"))) for v, f in [("v2.0", "config_v2.yaml"), ("v2.1", "config_v2_1.yaml")]}
 def f(x):
     try: return float(x)

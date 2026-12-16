@@ -2,7 +2,7 @@
 
 usage: python capture_screens.py <out_dir> <token> <evidence_url> <lead_url> <check_url>
 The app must be running (frontend on :5173, backend on :8000). The token is put in localStorage, as the app does after a login.
-Pass the evidence/lead/check paths of real gate results to screenshot (see docs/PLAN_LOG.md, 13 Nov)."""
+Pass the evidence/lead/check paths of real gate results to screenshot (see docs/archive/PLAN_LOG.md, 13 Nov)."""
 import asyncio
 import base64
 import json

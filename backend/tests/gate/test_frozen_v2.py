@@ -22,7 +22,7 @@ def test_frozen_v2_hash_is_pinned(monkeypatch):
     monkeypatch.setenv("GATE_CONFIG", str(GATE_DIR / "config_v2.yaml"))
     settings, config_hash, _ = gate_settings.load_settings()
     assert settings.version == "2.0.0"
-    assert config_hash == "105d144423201d0bbb60ee4e9a8a5d1519b14813a424f4049251a71578b59322"   # recorded in docs/PLAN_LOG.md on 12 Nov 2026
+    assert config_hash == "105d144423201d0bbb60ee4e9a8a5d1519b14813a424f4049251a71578b59322"   # recorded in docs/archive/PLAN_LOG.md on 12 Nov 2026
     assert (settings.tier1_flow_median_max_px, settings.tier1b_hp_ncc_min, settings.tier1_flat_edge_corr_min) == (0.35, 0.9, 0.95)
     assert settings.query_tiles and settings.query_tile_scales == (0.5,) and settings.query_tile_max == 6 and settings.evidence_max_claims == 3
 

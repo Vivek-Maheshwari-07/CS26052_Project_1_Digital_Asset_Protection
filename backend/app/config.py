@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     # AI-generated. "block": refuse it, unless the creator confirms (then it is registered and labelled AI-generated);
     # "label": register it and label it; "off": ignore the declaration. This reads only what the file says about itself:
     # metadata removed by a screenshot, a re-save or a chat app is invisible to it (no pixel-level AI detector ships; see
-    # docs/GATE_AUDIT.md).
+    # docs/evaluation/GATE_AUDIT.md).
     AI_DECLARED_POLICY: str = "block"
 
     # Folder of sample images shown in the dashboard Discover feed (default: <repo>/dataset/distractors)

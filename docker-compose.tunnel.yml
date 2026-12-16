@@ -1,0 +1,54 @@
+# Run the whole app on THIS computer and share it through a free Cloudflare "quick tunnel" (no account, no card, no domain).
+# The public address (https://<random>.trycloudflare.com) is new on every start and works only while this stack runs.
+#   powershell -ExecutionPolicy Bypass -File deploy\tunnel\start.ps1      (starts everything and prints the address)
+# Needs backend/.env (copy backend/.env.example). Uses its own empty MongoDB container, not your local database.
+name: provenance-tunnel   # own project name, so it never mixes with the local docker-compose.yml stack
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - tunnel_mongo:/data/db
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      GATE_CONFIG: config_v2_1.yaml
+      UPLOAD_DIR: /data/uploads
+      JWT_SECRET: ${TUNNEL_JWT_SECRET:?run deploy/tunnel/start.ps1, it creates this}
+      FRONTEND_ORIGIN: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      BOOTH_MODE: "false"
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1",
+              "--proxy-headers", "--forwarded-allow-ips", "*"]
+    depends_on:
+      - mongo
+    volumes:
+      - tunnel_uploads:/data/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: same-origin
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./deploy/tunnel/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "--url", "http://frontend:80"]
+    depends_on:
+      - frontend
+
+volumes:
+  tunnel_mongo:
+  tunnel_uploads:

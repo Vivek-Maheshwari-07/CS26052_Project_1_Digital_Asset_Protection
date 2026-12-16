@@ -10,7 +10,7 @@ Reads    DATASET_DIR/originals/*            (and optionally DATASET_DIR/original
 Writes   DATASET_DIR/suspects/<id>__<edit>.<ext>
 Appends  DATASET_DIR/manifest.csv rows with relation=classical
 
-See docs/DATASET_SPEC.md for the full dataset layout.
+See docs/technical/DATASET_SPEC.md for the full dataset layout.
 """
 import argparse
 import csv
