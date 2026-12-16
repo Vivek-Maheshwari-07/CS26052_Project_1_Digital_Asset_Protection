@@ -1,6 +1,6 @@
 # v2.1.0 (15 Dec 2026): identical to the frozen v2.0.0 (config_v2.yaml, hash 105d1444) plus one new grade, AI_DERIVATIVE
 # ("likely AI-edited copy", a strong lead, never pixel evidence). Rule chosen on the development split (Gemini AI edits vs 187
-# false credible pairs: 0 false), tested once on MagicBrush AI edits and the sealed-test false pairs: docs/AI_EDIT_GRADE.md.
+# false credible pairs: 0 false), tested once on MagicBrush AI edits and the sealed-test false pairs: docs/evaluation/AI_EDIT_GRADE.md.
 version: "2.1.0"
 modes:
   tier1: "active"

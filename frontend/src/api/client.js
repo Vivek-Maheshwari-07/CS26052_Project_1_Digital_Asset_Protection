@@ -1,6 +1,11 @@
 // In dev, call the backend through Vite's proxy (same origin), so it also works from a phone on the
-// LAN, where "localhost" would be the phone itself. Production builds talk to the backend directly.
-export const API_BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '' : 'http://localhost:8000');
+// LAN, where "localhost" would be the phone itself. Production builds talk to the backend directly, unless
+// VITE_API_URL=same-origin: then the page and the API share one address and a reverse proxy routes /api,
+// /uploads and /showcase to the backend (the tunnel stack in docker-compose.tunnel.yml does this).
+const configured = import.meta.env.VITE_API_URL;
+export const API_BASE = configured === 'same-origin'
+  ? ''
+  : configured || (import.meta.env.DEV ? '' : 'http://localhost:8000');
 
 /** Absolute URL for an `/uploads/...` path returned by the API. */
 export const mediaUrl = (path) => (path ? `${API_BASE}${path}` : null);

@@ -248,7 +248,8 @@ async def retrieve(image: Image.Image, db, owner_id: Optional[str] = None,
     c_scores, d_scores, from_crop = score_index(dual_index, embs)
     from_tile = np.zeros(len(dual_index.ids), dtype=bool)
     if owner_id is not None:  # only the caller's own works are searched
-        mine = np.array([o == owner_id for o in dual_index.owners])
+        allowed = {owner_id} if isinstance(owner_id, str) else set(owner_id)  # one id, or the booth gallery's set
+        mine = np.array([o in allowed for o in dual_index.owners])
         if not mine.any():
             return [], 0.0
         c_scores = np.where(mine, c_scores, -2.0)

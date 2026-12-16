@@ -4,8 +4,8 @@
 # Recipes (fixed in advance): ladder resize_25,resize_10,jpeg_q15,jpeg_q5,blur_s1,blur_s2,noise_s2; stacked s01..s10 (all);
 # overlay o01,o03,o04,o05,o06,o10,o11 and collages o07,o08,o09; sampling seed 20261112, 10 photos per phone.
 set -e
-cd /c/Users/Anisha/Desktop/Aayush/24CS051/DigitalAsset/backend
-D=/c/Users/Anisha/Desktop/Aayush/24CS051/DigitalAsset; X="$D/dataset_external"; PY=./venv/Scripts/python.exe; SEED=20261112
+cd "$(dirname "$0")/.."
+D="$(cd .. && pwd)"; X="$D/dataset_external"; PY=./venv/Scripts/python.exe; SEED=20261112
 mkdir -p "$X/_empty"
 $PY -m eval.make_platform_set --vision "$X/vision_blind" --copydays "$X/_empty" --base-dataset "$D/dataset" --out "$X/blind_src"
 $PY -m eval.make_original_loo_set --src "$X/blind_src" --out "$X/blind_loo"

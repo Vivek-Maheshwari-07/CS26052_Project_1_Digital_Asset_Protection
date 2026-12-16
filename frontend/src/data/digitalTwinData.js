@@ -1,7 +1,7 @@
 /**
  * Pipeline walkthrough content for the "How it works" page.
  *
- * Rules for this file (see docs/CLAIMS_AUDIT.md):
+ * Rules for this file (see docs/evaluation/CLAIMS_AUDIT.md):
  *  - Settings and limits quoted here come from backend/app/gate/config.yaml or from the code.
  *  - Numbers that illustrate a step are labelled "example"; they are not measurements of a real run.
  *  - Results quoted here come from the stored evaluation run (src/data/results.json), never from memory.

@@ -3,7 +3,7 @@
     python -m eval.gate_eval --dataset DATASET_DIR [--out DIR] [--limit N] [--resume] [--sweep]
     python -m eval.gate_eval --analyze-only OUT_DIR [--sweep]      # recompute tables from a finished run
 
-DATASET_DIR layout (see docs/DATASET_SPEC.md):
+DATASET_DIR layout (see docs/technical/DATASET_SPEC.md):
     originals/<id>.<ext>      registered works (positives are measured against these)
     distractors/<id>.<ext>    extra registered works that nothing should match (registry scale / noise)
     suspects/<file>           every image that gets checked
@@ -865,7 +865,7 @@ async def amain(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dataset", help="dataset directory (see docs/DATASET_SPEC.md)")
+    ap.add_argument("--dataset", help="dataset directory (see docs/technical/DATASET_SPEC.md)")
     ap.add_argument("--out", help="output directory (default: eval/results_gate/<timestamp>)")
     ap.add_argument("--analyze-only", metavar="OUT_DIR", help="recompute the tables from an earlier run")
     ap.add_argument("--limit", type=int, help="run only N suspects this time (random sample; the first N with --order priority)")

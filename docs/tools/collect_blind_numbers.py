@@ -6,12 +6,13 @@ false-evidence count, wrong-work evidence, the 2,000-photograph false claims and
 docs/evidence/20261028_day9/blind_components.py (a claim counts for a check only if it is on the true work)."""
 import json
 import os
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))  # repository root
 import statistics
 import sys
 
 from scipy.stats import beta
 
-R = r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend\eval\results_gate"
+R = os.path.join(REPO, "backend/eval/results_gate")
 COL = {"o07_collage_2up", "o08_collage_4grid", "o09_picture_in_pic"}
 
 
@@ -59,7 +60,7 @@ d = json.load(open(out, encoding="utf-8"))
 v2 = summarise(load("20261112_blind_v2"), load("20261112_unrelated2000_v2"))
 v1 = summarise(load("20261112_blind_v130"), [])      # the 2,000 run was done for v2.0.0 only
 v1.pop("unrelated_2000")
-d["blind"] = {"note": "Sealed blind set, 1,400 checks, run once per version; v2.0.0 is deployed by a post-hoc judgement (see docs/BLIND_RESULTS.md).",
+d["blind"] = {"note": "Sealed blind set, 1,400 checks, run once per version; v2.0.0 is deployed by a post-hoc judgement (see docs/evaluation/BLIND_RESULTS.md).",
               "v2_0_0": v2, "v1_3_0": v1}
 json.dump(d, open(out, "w", encoding="utf-8", newline="\n"), indent=1)
 print(json.dumps(d["blind"], indent=1))

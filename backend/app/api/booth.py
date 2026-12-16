@@ -40,14 +40,27 @@ async def gallery_owner(db) -> Optional[dict]:
     return await db.users.find_one({"username": name, "is_guest": {"$ne": True}})
 
 
-async def search_scope(db, user: dict) -> str:
-    """The user id whose works a check searches: your own, or the booth gallery's for a guest."""
-    if not user.get("is_guest"):
-        return str(user["_id"])
+async def gallery_owner_ids(db) -> frozenset:
+    """Every account whose works make up the booth gallery: the gallery account plus BOOTH_EXTRA_USERNAMES."""
     owner = await gallery_owner(db)
     if owner is None:
+        return frozenset()
+    ids = {str(owner["_id"])}
+    names = [n.strip().lower() for n in settings.BOOTH_EXTRA_USERNAMES.split(",") if n.strip()]
+    if names:
+        async for u in db.users.find({"username": {"$in": names}, "is_guest": {"$ne": True}}, {"_id": 1}):
+            ids.add(str(u["_id"]))
+    return frozenset(ids)
+
+
+async def search_scope(db, user: dict):
+    """Whose works a check searches: your own (a user id), or the booth gallery's for a guest (a set of ids)."""
+    if not user.get("is_guest"):
+        return str(user["_id"])
+    ids = await gallery_owner_ids(db)
+    if not ids:
         raise HTTPException(503, GALLERY_MISSING)
-    return str(owner["_id"])
+    return ids
 
 
 @router.get("/booth")
@@ -58,7 +71,7 @@ async def booth_status(db=Depends(get_db)):
     owner = await gallery_owner(db)
     gallery = []
     if owner:
-        cursor = db.works.find({"user_id": str(owner["_id"])},
+        cursor = db.works.find({"user_id": {"$in": list(await gallery_owner_ids(db))}},
                                {"id": 1, "title": 1, "owner_name": 1, "image_path": 1}).sort("_id", 1)
         gallery = [{"id": w["id"], "title": w["title"], "owner_name": w["owner_name"],
                     "image_url": storage.image_url(w.get("image_path"))} async for w in cursor]
@@ -142,8 +155,8 @@ async def label_attempt(body: AttemptLabel, db=Depends(get_db), current_user=Dep
     if not check:
         raise HTTPException(404, "Check not found")
     if body.copied_work_id is not None:
-        owner = await gallery_owner(db)
-        if owner is None or not await db.works.find_one({"id": body.copied_work_id, "user_id": str(owner["_id"])}):
+        ids = await gallery_owner_ids(db)
+        if not ids or not await db.works.find_one({"id": body.copied_work_id, "user_id": {"$in": list(ids)}}):
             raise HTTPException(400, "That work isn't in the booth gallery.")
     guess = predicted(check)
     result = outcome(body.copied_work_id, guess["work_id"])
@@ -183,7 +196,7 @@ async def booth_link(port: int = 5173):
     if not settings.BOOTH_MODE:
         raise HTTPException(404, "Booth mode is off.")
     import qrcode
-    ip = lan_ip()
+    ip = settings.BOOTH_HOST.strip() or lan_ip()
     url = f"http://{ip}:{port}/booth"
     img = qrcode.QRCode(box_size=12, border=2, error_correction=qrcode.constants.ERROR_CORRECT_M)
     img.add_data(url)

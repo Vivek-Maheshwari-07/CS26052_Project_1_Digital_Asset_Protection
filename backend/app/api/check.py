@@ -167,7 +167,8 @@ async def check_core(db, current_user, image_bytes: bytes, filename: str, progre
     # 2. Vectorised search across the user own works
     await index.sync(db)
     hits = index.search(fp["embedding"], fp["phash"], k=10, user_id=scope_id)
-    emit("search", scope=sum(1 for u in index.user_ids if u == scope_id), hits=len(hits))
+    scope_ids = {scope_id} if isinstance(scope_id, str) else set(scope_id)
+    emit("search", scope=sum(1 for u in index.user_ids if u in scope_ids), hits=len(hits))
 
     works = {}
     if hits:

@@ -148,7 +148,7 @@ section("Stage 2: The first draft pipeline", "Two fingerprints and a learned fus
   card(s, M + 6.2, 4.3, 5.93, 2.2);
   s.addText("The fusion rule", { x: M + 6.5, y: 4.45, w: 5.3, h: 0.4, fontFace: HEAD, fontSize: 18, bold: true, color: C.ink, margin: 0, isTextBox: true });
   s.addText("confidence = sigmoid(27.9 x embedding + 13.1 x pHash - 25.8)  likely at 0.996, possible at 0.27", { x: M + 6.5, y: 4.95, w: 5.4, h: 1.4, fontFace: "Courier New", fontSize: 13, color: C.text, margin: 0, valign: "top", isTextBox: true });
-  evidence(s, "docs/PIPELINE_STATUS_REPORT.md section 3");
+  evidence(s, "docs/archive/PIPELINE_STATUS_REPORT.md section 3");
 }
 
 // 6. Baseline ---------------------------------------------------------------------------------------
@@ -160,7 +160,7 @@ section("Stage 2: The first draft pipeline", "Two fingerprints and a learned fus
   card(s, 8.1, 1.6, 4.65, 4.7);
   s.addText("What it showed and hid", { x: 8.35, y: 1.8, w: 4.2, h: 0.4, fontFace: HEAD, fontSize: 18, bold: true, color: C.ink, margin: 0, isTextBox: true });
   bullets(s, ["CLIP beats pHash on crops, flips and rotations (pHash: 0% on flips)", "Fusion AUC 0.9992", "But negatives were different landscapes, an easy test", "The \"AI\" edits were image filters, not generative output"], 8.35, 2.4, 4.2, 3.8, 14);
-  evidence(s, "baseline robustness run (summary.md); docs/PIPELINE_STATUS_REPORT.md sections 5-6");
+  evidence(s, "baseline robustness run (summary.md); docs/archive/PIPELINE_STATUS_REPORT.md sections 5-6");
 }
 
 section("Stage 3: Challenges and changes", "A real case broke the benchmark result; measurement decided what to build");
@@ -174,7 +174,7 @@ section("Stage 3: Challenges and changes", "A real case broke the benchmark resu
   card(s, 7.5, 1.6, 5.25, 4.7);
   s.addText("The two failures", { x: 7.75, y: 1.8, w: 4.8, h: 0.4, fontFace: HEAD, fontSize: 18, bold: true, color: C.ink, margin: 0, isTextBox: true });
   bullets(s, ["Heavy AI edit scored 0.5%: undetected", "A different photo of the same scene (older child added) scored 96.6%, higher than a genuine AI derivative at 79.7%", "Scores reward shared background and pose, not shared content", "The easiest case sat 0.0001 below the \"likely\" threshold"], 7.75, 2.4, 4.75, 3.9, 14);
-  evidence(s, "docs/PIPELINE_STATUS_REPORT.md section 6.3 (n = 1 per row: a diagnostic, not a benchmark)");
+  evidence(s, "docs/archive/PIPELINE_STATUS_REPORT.md section 6.3 (n = 1 per row: a diagnostic, not a benchmark)");
 }
 
 // 8. Rejected experiments ---------------------------------------------------------------------------
@@ -188,7 +188,7 @@ section("Stage 3: Challenges and changes", "A real case broke the benchmark resu
     ["Tile-grid pHash", "No separation without first aligning the images", "Rejected"]],
     { x: M, y: 1.6, w: W - 2 * M, colW: [4.2, 6.0, 1.93], rowH: 0.78, fontSize: 15 });
   s.addText("Lesson: global scores cannot tell \"same scene\" from \"same content\". Aligning the images first can.", { x: M, y: 6.1, w: W - 2 * M, h: 0.5, fontFace: BODY, fontSize: 16, italic: true, color: C.teal, margin: 0, isTextBox: true });
-  evidence(s, "docs/PIPELINE_STATUS_REPORT.md section 7");
+  evidence(s, "docs/archive/PIPELINE_STATUS_REPORT.md section 7");
 }
 
 // 9. Spikes -----------------------------------------------------------------------------------------
@@ -220,7 +220,7 @@ section("Stage 3: Challenges and changes", "A real case broke the benchmark resu
     { x: M, y: 1.6, w: 8.3, colW: [4.7, 3.6], rowH: 0.72, fontSize: 13 });
   stat(s, 9.5, 1.7, 3.3, "29 to 102", "automated tests passing (offline, about 2 minutes)", C.teal);
   stat(s, 9.5, 3.6, 3.3, "15", "issues listed in the code review; each fixed or tracked", C.amber);
-  evidence(s, "docs/GATE_PIPELINE.md; backend/tests/ (pytest); review findings in the project notes");
+  evidence(s, "docs/technical/GATE_PIPELINE.md; backend/tests/ (pytest); review findings in the project notes");
 }
 
 // 22. What testing changed --------------------------------------------------------------------------
@@ -256,7 +256,7 @@ section("Stage 4: The final pipeline run", "A dataset built to break it, and an 
   s.addText([{ text: "In parallel: origin check. ", options: { bold: true } },
              { text: "Reads C2PA manifests and IPTC DigitalSourceType. Absence is reported as \"no provenance metadata found\", never as \"real\"." }],
     { x: M + 0.3, y: 5.1, w: W - 2 * M - 0.6, h: 1.1, fontFace: BODY, fontSize: 16, color: C.text, margin: 0, valign: "middle", isTextBox: true });
-  evidence(s, "docs/GATE_PIPELINE.md");
+  evidence(s, "docs/technical/GATE_PIPELINE.md");
 }
 
 // 13. Claims ----------------------------------------------------------------------------------------
@@ -287,7 +287,7 @@ section("Stage 4: The final pipeline run", "A dataset built to break it, and an 
     s.addText(c[1], { x: x + 0.3, y: y + 0.92, w: 3.3, h: 0.9, fontFace: BODY, fontSize: 13, color: C.text, margin: 0, valign: "top", isTextBox: true });
   });
   bullets(s, ["A held-out test split (30% of originals) was never used to choose thresholds", "Labels audited: the gate itself exposed 2 mislabelled files and 1 duplicate", "Results carry 95% upper bounds, not just point estimates"], M, 5.85, W - 2 * M, 1.0, 14);
-  evidence(s, "docs/DATASET_SPEC.md; dataset review and label-fix files");
+  evidence(s, "docs/technical/DATASET_SPEC.md; dataset review and label-fix files");
 }
 
 // 15. Headline --------------------------------------------------------------------------------------
