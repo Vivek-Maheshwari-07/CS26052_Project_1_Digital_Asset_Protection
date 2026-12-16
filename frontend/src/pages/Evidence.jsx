@@ -170,7 +170,7 @@ function VerdictStrip({ gm, claim, metrics, gap, registeredBefore, registeredAt,
   return (
     <section className={`verdict-strip tone-${tone}`} aria-label="Result">
       <div className="vs-main">
-        <span className="vs-grade">{gm?.grade === 'evidence' && <Seal size={15} />}{gm ? (gm.grade === 'evidence' ? 'Evidence' : 'Lead') : 'No evidence'}</span>
+        <span className="vs-grade">{gm?.grade === 'evidence' && <Seal size={15} />}{gm ? (gm.grade === 'evidence' ? 'Evidence' : gm.strong ? 'Strong lead' : 'Lead') : 'No evidence'}</span>
         <h2>{headline}</h2>
         <p>{sub}</p>
         {gm?.grade === 'evidence' && <p className="vs-limit">Limit: pixel agreement cannot tell a copy from a nearly identical frame taken moments apart. Check the capture times and the images.</p>}
@@ -213,7 +213,7 @@ function CaseFile({ check, match, gm, meta }) {
     <section className={`casefile tone-${meta.tone}`} aria-label="Case file">
       <div className="cf-top">
         <span className="cf-no"><small>Case file</small>{caseNo}</span>
-        <span className={`cf-stamp tone-${meta.tone}`}>{gm?.grade === 'evidence' ? 'Evidence' : gm ? 'Lead · review' : 'Similar only'}</span>
+        <span className={`cf-stamp tone-${meta.tone}`}>{gm?.grade === 'evidence' ? 'Evidence' : gm?.strong ? 'Strong lead · review' : gm ? 'Lead · review' : 'Similar only'}</span>
       </div>
       <div className="cf-body">
         <div className="cf-exhibits">

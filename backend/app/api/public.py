@@ -57,6 +57,8 @@ async def public_work(work_id: str, db = Depends(get_db)):
         "height": doc.get("height"),
         "image_url": storage.image_url(doc.get("image_path")),
         "registry_position": check["position"],
+        "derivatives": doc.get("derivatives", "ask"),
+        "derived_from": doc.get("derived_from") or [],
         "record_intact": check["intact"],
         "chain_linked": check["linked"],
         "anchor": {

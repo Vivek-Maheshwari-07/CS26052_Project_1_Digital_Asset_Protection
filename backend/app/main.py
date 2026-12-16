@@ -19,6 +19,7 @@ from app.api.jobs import router as jobs_router
 from app.api.discover import router as discover_router, showcase_dir
 from app.api.auth import router as auth_router, ensure_auth_indexes
 from app.api.booth import router as booth_router, gallery_owner
+from app.api.reviews import router as reviews_router
 from app.api.mark import router as mark_router
 from app.certificate.generate import router as certificate_router
 from app.gate.features import ensure_gate_indexes
@@ -113,6 +114,7 @@ app.include_router(public_router, prefix="/api")
 app.include_router(jobs_router, prefix="/api")
 app.include_router(discover_router, prefix="/api")
 app.include_router(booth_router, prefix="/api")
+app.include_router(reviews_router, prefix="/api")
 app.include_router(mark_router, prefix="/api/mark")
 
 @app.get("/health")

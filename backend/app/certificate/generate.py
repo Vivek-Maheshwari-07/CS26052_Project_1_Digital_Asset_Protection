@@ -129,6 +129,13 @@ def build_certificate(record: dict, check: dict, stack: dict | None = None) -> b
     pdf.set_text_color(*MUTED)
     pdf.cell(col_w, 5, "Hash submitted to Bitcoin via OpenTimestamps (proof downloadable from the verification page)"
              if anchor in ("pending", "confirmed") else "Bitcoin timestamp: not yet anchored")
+    for k, link in enumerate((record.get("derived_from") or [])[:2]):
+        # a derivative never hides its original: the credited work is printed on the certificate
+        pdf.set_xy(left, y + 11 + 5 * k)
+        pdf.set_font("Helvetica", "B", 8.5)
+        pdf.set_text_color(*INK)
+        pdf.cell(col_w, 5, latin1(f"Derived from \"{link.get('title')}\" by {link.get('owner_name')} "
+                                  f"(registered {str(link.get('registered_at') or '')[:10]}), with the owner's permission"))
 
     # Right column: artwork + QR
     rx, rw = 200, 73

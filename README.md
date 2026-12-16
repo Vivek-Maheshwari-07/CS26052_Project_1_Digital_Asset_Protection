@@ -21,9 +21,9 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): copy `backend/.env.example` to `ba
 cd backend
 pip install -r requirements.txt
 cp .env.example .env   # then fill in JWT_SECRET and SMTP settings
-GATE_CONFIG=config_v2.yaml uvicorn app.main:app --reload
+GATE_CONFIG=config_v2_1.yaml uvicorn app.main:app --reload
 ```
-`GATE_CONFIG=config_v2.yaml` selects the deployed, frozen gate v2.0.0; without it the reference v1.3.0 (`app/gate/config.yaml`) is used.
+`GATE_CONFIG=config_v2_1.yaml` selects the deployed gate v2.1.0 (the frozen v2.0.0 plus the "likely edited copy" grade, see `docs/AI_EDIT_GRADE.md`); `config_v2.yaml` is the frozen v2.0.0 used for the sealed test; without either the reference v1.3.0 (`app/gate/config.yaml`) is used.
 Run `python -m app.gate.backfill` once to prepare works registered before the gate existed.
 
 ### Email (OTP) setup

@@ -43,6 +43,8 @@ class RegisterResponse(BaseModel):
     low_detail: Optional[bool] = None
     ai_generated_declared: Optional[bool] = None
     gate_notices: List[str] = []
+    derivatives: str = "ask"
+    derived_from: List[dict] = []
 
 
 def iso_utc(dt) -> str:
@@ -68,6 +70,8 @@ def to_response(doc: dict) -> dict:
         "anchor_status": doc.get("anchor_status"),
         "low_detail": doc.get("low_detail"),
         "ai_generated_declared": doc.get("ai_generated_declared"),
+        "derivatives": doc.get("derivatives", "ask"),
+        "derived_from": doc.get("derived_from") or [],
     }
 
 
@@ -127,14 +131,15 @@ def duplicate_error(work: dict, is_own: bool, confidence: float) -> HTTPExceptio
     })
 
 
-# Gate grades that refuse a registration when the matched work belongs to another creator. TIER1 (pixel
-# evidence) always refuses; these "aligned but changed" grades refuse too, because an AI edit or retouch of
-# someone else's photo lands here. Weak similarity (TIER3) never refuses.
-BLOCK_RELATED_FROM_OTHERS = {"TIER2", "RELATED_DIFFERENT_CAPTURE"}
+# Gate grades that HOLD a registration for the owner's review when the matched work belongs to another creator.
+# TIER1 (pixel evidence) always refuses. These "aligned but changed" grades are where an AI edit or retouch of someone
+# else's photo lands, but also a genuine second photo of the same scene, so the earlier owner decides instead of the
+# system refusing outright. Weak similarity (TIER3) never holds.
+HOLD_RELATED_FROM_OTHERS = {"AI_DERIVATIVE", "TIER2", "RELATED_DIFFERENT_CAPTURE"}
 
 
 def _is_derived_copy(candidate) -> bool:
-    """Is this lead, against another creator's work, an edited copy (refuse) rather than a different photo of a similar scene?
+    """Is this lead, against another creator's work, an edited copy (the owner's permission applies) rather than a different photo of a similar scene?
 
     The gate reports a Tier 2 match (aligned, small residual shift, edges agree: an edit of the same pixels) under the same active
     label as RELATED_DIFFERENT_CAPTURE, because Tier 2 runs in shadow mode. Registration must not merge them: in the audit every
@@ -144,14 +149,28 @@ def _is_derived_copy(candidate) -> bool:
     """
     if candidate is None:
         return True
-    if candidate.classification in ("TIER1", "TIER2"):
+    if candidate.classification in ("TIER1", "TIER2", "AI_DERIVATIVE"):   # v2.1: the likely-edited-copy grade too
         return True
     return bool((candidate.metrics or {}).get("low_information"))
 
 
-async def gate_registration_check(db, image_bytes: bytes, user_id: str, allow_similar_own: bool, progress=None) -> List[str]:
-    """Run the gate on a new upload. Returns notices for the response; raises 409 on a Tier 1 hit, and on a
-    Tier 2 / related hit against another creator's work.
+# What the owner allows when someone registers an edited version of this work (not an exact copy: that is always refused).
+# A setting kept on the work record outside the registry hash, so the owner can change it later.
+DERIVATIVE_MODES = ("ask", "allow", "deny")
+
+
+class HoldForReview(Exception):
+    """Raised by the gate check when the upload lines up with another creator's earlier work (not pixel evidence)."""
+
+    def __init__(self, work: dict, classification: str, statement: str):
+        super().__init__(classification)
+        self.work, self.classification, self.statement = work, classification, statement
+
+
+async def gate_registration_check(db, image_bytes: bytes, user_id: str, allow_similar_own: bool, progress=None,
+                                  approved_work_ids: frozenset = frozenset(), derived_from: Optional[list] = None) -> List[str]:
+    """Run the gate on a new upload. Returns notices for the response; raises 409 on a Tier 1 hit, and HoldForReview on an
+    AI-derivative / Tier 2 / related hit against another creator's work (unless that owner already approved this upload).
 
     A gate failure never blocks a registration: the fingerprint duplicate check above still applies.
     """
@@ -172,14 +191,29 @@ async def gate_registration_check(db, image_bytes: bytes, user_id: str, allow_si
         is_own = work.get("user_id") == user_id
         if claim.classification == "TIER1" and not (is_own and allow_similar_own):
             raise duplicate_error(work, is_own, 1.0)
-        if not is_own and claim.classification in BLOCK_RELATED_FROM_OTHERS and _is_derived_copy(natural.get(claim.candidate_work_id)):
-            # Aligned onto another creator's earlier work but too changed for pixel evidence: typically an
-            # AI-edited or heavily retouched copy. The earlier registration wins, so this one is refused.
-            raise HTTPException(409, {
-                "message": "This image looks like an edited version of a work another creator has already "
-                           "registered, so it can't be registered. The earlier registration wins.",
-                "is_own": False, "can_override": False, "match": {}, "related": True,
-            })
+        if not is_own and claim.classification in HOLD_RELATED_FROM_OTHERS:
+            if not _is_derived_copy(natural.get(claim.candidate_work_id)):
+                # A different photo of a similar scene (audit: lookalike product shots, shift 13-45 px): not an edit of their
+                # pixels, so it is registered without involving the other creator.
+                continue
+            # An edited copy of another creator's earlier work (Tier 2, likely edited copy, or too blank to compare):
+            # what happens is that owner's choice for the work (ask / allow / deny).
+            mode = work.get("derivatives", "ask")
+            link = {"work_id": work["id"], "title": work.get("title"), "owner_name": work.get("owner_name"),
+                    "classification": claim.classification, "registered_at": iso_utc(work.get("created_at"))}
+            if work["id"] in approved_work_ids or mode == "allow":
+                if derived_from is not None:
+                    derived_from.append(link)       # recorded on the new work and shown on its certificate and public record
+                notices.append(f"Registered as derived from \"{work['title']}\" by {work.get('owner_name')}; "
+                               "the original is credited on your certificate.")
+                continue
+            if mode == "deny":
+                raise HTTPException(409, {
+                    "message": "This image lines up with a work whose creator does not allow edited versions to be "
+                               "registered, so it can't be registered.",
+                    "is_own": False, "can_override": False, "match": {}, "related": True, "derivatives": "deny",
+                })
+            raise HoldForReview(work, claim.classification, getattr(claim, "statement", ""))   # "ask": the owner decides (app/api/reviews.py)
         if is_own:
             notices.append(f"Looks related to your registered work \"{work['title']}\".")
     return notices
@@ -231,10 +265,12 @@ _register_lock = asyncio.Lock()
 _inflight: set = set()
 
 
-async def _refuse_if_duplicate(db, fp: dict, user_id: str, allow_similar_own: bool) -> Optional[dict]:
-    """Raise the 409 for a near-duplicate unless it is the caller's own work and they confirmed. Returns the hit."""
+async def _refuse_if_duplicate(db, fp: dict, user_id: str, allow_similar_own: bool,
+                               approved_work_ids: frozenset = frozenset()) -> Optional[dict]:
+    """Raise the 409 for a near-duplicate unless it is the caller's own work and they confirmed, or the owner of that work
+    approved this upload (app/api/reviews.py). Returns the hit."""
     dup = await find_duplicate(db, fp)
-    if dup:
+    if dup and dup["work_id"] not in approved_work_ids:
         work = await db.works.find_one({"id": dup["work_id"]}, {"embedding": 0, "ots_proof": 0})
         is_own = dup["user_id"] == user_id
         if work and not (is_own and allow_similar_own):
@@ -243,7 +279,8 @@ async def _refuse_if_duplicate(db, fp: dict, user_id: str, allow_similar_own: bo
 
 
 async def register_core(db, current_user, image_bytes: bytes, owner_name: str, title: str, allow_similar_own: bool,
-                        schedule, progress=None, confirm_ai_declared: bool = False) -> dict:
+                        schedule, progress=None, approved_work_ids: frozenset = frozenset(), derivatives: str = "ask",
+                        confirm_ai_declared: bool = False) -> dict:
     """Register a work (see `_register`), refusing a second identical upload from the same user while one is running."""
     key = (str(current_user["_id"]), hashlib.sha256(image_bytes).hexdigest())
     if key in _inflight:
@@ -252,13 +289,14 @@ async def register_core(db, current_user, image_bytes: bytes, owner_name: str, t
     _inflight.add(key)
     try:
         return await _register(db, current_user, image_bytes, owner_name, title, allow_similar_own, schedule, progress,
-                               confirm_ai_declared)
+                               approved_work_ids, derivatives, confirm_ai_declared)
     finally:
         _inflight.discard(key)
 
 
 async def _register(db, current_user, image_bytes: bytes, owner_name: str, title: str, allow_similar_own: bool,
-                    schedule, progress=None, confirm_ai_declared: bool = False) -> dict:
+                    schedule, progress=None, approved_work_ids: frozenset = frozenset(), derivatives: str = "ask",
+                    confirm_ai_declared: bool = False) -> dict:
     """Register a work. `schedule(fn, *args)` runs follow-up work after the response (FastAPI background
     task, or an asyncio task inside a job); `progress(stage, **data)` reports each step to a live UI."""
     def emit(stage, **data):
@@ -272,6 +310,8 @@ async def _register(db, current_user, image_bytes: bytes, owner_name: str, title
         raise HTTPException(400, "Title and owner name are required.")
     if len(title) > 120 or len(owner_name) > 80:
         raise HTTPException(400, "Title or owner name is too long.")
+    if derivatives not in DERIVATIVE_MODES:
+        raise HTTPException(400, "Choose ask, allow or deny for edited versions.")
 
     # 1. Read, bomb-guard, EXIF-orient and RGB-normalize the upload
     t0 = time.monotonic()
@@ -292,7 +332,7 @@ async def _register(db, current_user, image_bytes: bytes, owner_name: str, title
     # 3. Refuse near-duplicates of works already in the registry
     dup = await find_duplicate(db, fp)
     emit("duplicate", works_searched=len(index), duplicate=bool(dup))
-    if dup:
+    if dup and dup["work_id"] not in approved_work_ids:
         work = await db.works.find_one({"id": dup["work_id"]}, {"embedding": 0, "ots_proof": 0})
         is_own = dup["user_id"] == user_id
         if not (is_own and allow_similar_own):
@@ -300,13 +340,26 @@ async def _register(db, current_user, image_bytes: bytes, owner_name: str, title
 
     # 3b. Geometric gate: pixel evidence that this is a copy of a registered work blocks it
     # (never against another creator work); weaker leads only produce a notice.
-    notices = await gate_registration_check(db, image_bytes, user_id, allow_similar_own,
-                                            (lambda st, **d: emit("gate_" + st, **d)) if progress else None)
+    derived_from: list = []
+    try:
+        notices = await gate_registration_check(db, image_bytes, user_id, allow_similar_own,
+                                                (lambda st, **d: emit("gate_" + st, **d)) if progress else None,
+                                                approved_work_ids=approved_work_ids, derived_from=derived_from)
+    except HoldForReview as hold:
+        from app.api.reviews import create_review  # local import: reviews imports this module
+        review_id = await create_review(db, current_user, image_bytes, fmt, owner_name, title, hold, schedule,
+                                        confirm_ai_declared=confirm_ai_declared)
+        emit("held", review_id=review_id)
+        raise HTTPException(409, {
+            "message": "This image lines up with a work another creator registered earlier, so it was sent to them for "
+                       "review. It will be registered if they approve; you can follow it on your dashboard.",
+            "is_own": False, "can_override": False, "match": {}, "related": True, "pending_review": True, "review_id": review_id,
+        })
 
     # 4. Under the lock: repeat the duplicate check (another registration may have finished while this one was
     # being fingerprinted and gated), save the original upload bytes, append to the registry, update the index.
     async with _register_lock:
-        await _refuse_if_duplicate(db, fp, user_id, allow_similar_own)
+        await _refuse_if_duplicate(db, fp, user_id, allow_similar_own, approved_work_ids)
         image_path = storage.save_image(image_bytes, fmt)
         record = await append_to_chain(db, {
             "owner_name": owner_name,
@@ -324,6 +377,10 @@ async def _register(db, current_user, image_bytes: bytes, owner_name: str, title
             # The label sits beside the hash-chained fields (not in them), so every existing entry_hash stays valid.
             await db.works.update_one({"id": record.id}, {"$set": {"ai_generated_declared": True, "ai_declaration": ai_details}})
         index.add(db, record.id, user_id, fp["embedding"], fp["phash"])
+        # owner settings, outside the hashed record: the derivative permission and any credited originals
+        await db.works.update_one({"id": record.id}, {"$set": {"derivatives": derivatives, "derived_from": derived_from}})
+    if derived_from:
+        schedule(_notify_derivative_owners, db, derived_from, title)
     emit("chain", entry_hash=record.entry_hash, prev_hash=record.prev_hash, work_id=record.id)
 
     # 5. Timestamp the entry hash in Bitcoin via OpenTimestamps (after responding)
@@ -336,7 +393,7 @@ async def _register(db, current_user, image_bytes: bytes, owner_name: str, title
     if ai_details:
         notices = notices + ["Registered as AI-generated, as the file's own metadata declares: " + "; ".join(ai_details)]
     return {**to_response({**record.model_dump(), "ai_generated_declared": True if ai_details else None}),
-            "gate_notices": notices}
+            "gate_notices": notices, "derivatives": derivatives, "derived_from": derived_from}
 
 
 @router.post("/register", response_model=RegisterResponse, dependencies=[Depends(limit_user("register", 10, 60))])
@@ -347,15 +404,50 @@ async def register_work(
     title: str = Form(...),
     allow_similar_own: bool = Form(False),
     confirm_ai_declared: bool = Form(False),
+    derivatives: str = Form("ask"),
     db = Depends(get_db),
     current_user = Depends(get_current_user)
 ):
     image_bytes = await read_limited(image)
     return await register_core(db, current_user, image_bytes, owner_name, title, allow_similar_own, background.add_task,
-                               confirm_ai_declared=confirm_ai_declared)
+                               confirm_ai_declared=confirm_ai_declared, derivatives=derivatives)
 
 
 @router.get("", response_model=List[RegisterResponse])
 async def list_works(db = Depends(get_db), current_user = Depends(get_current_user)):
     cursor = db.works.find({"user_id": str(current_user["_id"])}, {"embedding": 0, "ots_proof": 0}).sort("_id", -1)
     return [to_response(doc) async for doc in cursor]
+
+
+async def _notify_derivative_owners(db, derived_from: list, new_title: str) -> None:
+    """Tell each credited owner (dashboard notice; email when configured) that an edited version was registered under 'allow'."""
+    from app.mailer import send_derivative_notice
+    for link in derived_from:
+        work = await db.works.find_one({"id": link["work_id"]}, {"user_id": 1, "title": 1})
+        if not work:
+            continue
+        await db.notices.insert_one({"owner_id": work.get("user_id"), "kind": "derivative_registered", "work_id": link["work_id"],
+                                     "work_title": work.get("title"), "new_title": new_title,
+                                     "created_at": datetime.now(timezone.utc)})
+        try:
+            from bson import ObjectId
+            owner = await db.users.find_one({"_id": ObjectId(work.get("user_id"))})
+        except Exception:  # noqa: BLE001
+            owner = None
+        if owner and owner.get("email"):
+            await send_derivative_notice(owner["email"], owner.get("full_name") or "there", work.get("title"), new_title)
+
+
+class DerivativeSetting(BaseModel):
+    derivatives: str
+
+
+@router.patch("/{work_id}/derivatives")
+async def set_derivatives(work_id: str, body: DerivativeSetting, db = Depends(get_db), current_user = Depends(get_current_user)):
+    """The owner changes what happens when someone registers an edited version of this work."""
+    if body.derivatives not in DERIVATIVE_MODES:
+        raise HTTPException(400, "Choose ask, allow or deny.")
+    res = await db.works.update_one({"id": work_id, "user_id": str(current_user["_id"])}, {"$set": {"derivatives": body.derivatives}})
+    if res.matched_count == 0:
+        raise HTTPException(404, "Work not found.")
+    return {"id": work_id, "derivatives": body.derivatives}

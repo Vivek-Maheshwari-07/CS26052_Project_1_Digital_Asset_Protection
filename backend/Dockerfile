@@ -3,7 +3,7 @@
 FROM python:3.13-slim
 
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/opt/models/hf TORCH_HOME=/opt/models/torch \
-    GATE_CONFIG=config_v2.yaml UPLOAD_DIR=/data/uploads
+    GATE_CONFIG=config_v2_1.yaml UPLOAD_DIR=/data/uploads
 
 WORKDIR /app
 
