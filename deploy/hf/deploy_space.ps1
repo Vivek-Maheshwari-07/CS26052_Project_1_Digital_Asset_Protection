@@ -1,9 +1,9 @@
 <#
 Build (and optionally push) the Hugging Face Space that runs the backend.
 
-Default (free): a Gradio-SDK Space that runs space_app.py, which serves the FastAPI app on port 7860 (Docker Spaces are paid on some accounts).
-Add -Docker to build a Docker Space instead (app/, Dockerfile, requirements.txt, README.md).
-The Space needs ONLY those few files. The backend folder also holds
+Default: a Docker Space (app/, Dockerfile, requirements.txt, README.md). Docker Spaces and free CPU Spaces need a Hugging Face PRO account
+(checked 16 Dec 2026); without PRO use docs/DEPLOY_ORACLE.md instead. Add -Gradio to build a Gradio-SDK Space that runs space_app.py
+(serves the FastAPI app on port 7860; not yet run on Hugging Face). The Space needs ONLY those few files. The backend folder also holds
 venv, tests, uploads and results, which must never be pushed, so this script copies just what is needed into a clean folder.
 
   1. Build the folder only (nothing is sent anywhere):
@@ -20,7 +20,7 @@ param(
     [string]$Out = (Join-Path $env:USERPROFILE "hf-space"),
     [switch]$Push,
     [switch]$AllowBranch,
-    [switch]$Docker
+    [switch]$Gradio
 )
 
 $ErrorActionPreference = "Stop"
@@ -72,8 +72,8 @@ foreach ($name in @("app", "Dockerfile", "requirements.txt", "README.md", "space
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed (exit $LASTEXITCODE)" }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-if ($Docker) {
-    # ---- Docker Space (needs an account that may create Docker Spaces) ----
+if (-not $Gradio) {
+    # ---- Docker Space (needs a Hugging Face PRO account) ----
     Copy-Item (Join-Path $backend "requirements.txt") (Join-Path $Out "requirements.txt")
     # Dockerfile: same as the repo's, plus proxy headers so the rate limiter sees each visitor's real address
     $docker = [System.IO.File]::ReadAllText((Join-Path $backend "Dockerfile")) -replace "`r`n", "`n"
@@ -94,7 +94,7 @@ Backend API (FastAPI) of the Digital Asset Provenance project. Built from the ma
 Health check: /health
 "@
 } else {
-    # ---- Gradio-SDK Space (free CPU): Hugging Face runs space_app.py, which serves the FastAPI app on port 7860 ----
+    # ---- Gradio-SDK Space (CPU basic needs PRO; the free tier gives ZeroGPU only): Hugging Face runs space_app.py, which serves the FastAPI app on port 7860 ----
     Copy-Item (Join-Path $PSScriptRoot "space_app.py") (Join-Path $Out "space_app.py")
     # Runtime packages only (no test packages), with CPU-only torch from the PyTorch index instead of the big CUDA build.
     $skip = '^\s*(pytest|pytest-timeout|pytest-asyncio|mongomock-motor|matplotlib|pandas|tabulate|scikit-image)\b'

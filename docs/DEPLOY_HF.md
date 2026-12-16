@@ -14,27 +14,29 @@ as an `Authorization` header, so the frontend and the backend can sit on differe
 error: paste the Logs tab output to fix it. Deploy only the final code: use the main branch after the team's work is merged.
 A local check takes 10 to 20 minutes the first time: `docker build -t provenance-backend ./backend`.
 
-**Docker Spaces are marked "Paid" on some accounts (16 Dec 2026), so the default is a free Gradio-SDK Space.** Hugging Face starts
+**Needs Hugging Face PRO (about $9 a month).** Checked 16 Dec 2026: on the free tier Docker Spaces are marked "Paid" and Gradio Spaces can only use ZeroGPU
+(CPU Basic is locked), so a free account cannot host this backend. Free alternative: [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md).
+With PRO the default is a Docker Space; `deploy_space.ps1 -Gradio` builds a Gradio-SDK Space instead. In that variant Hugging Face starts
 `deploy/hf/space_app.py` (set as `app_file` in the Space README), which serves the same FastAPI app on port 7860 with the same settings the
 Dockerfile sets (`GATE_CONFIG=config_v2_1.yaml`, uploads in `/tmp/uploads`). No Gradio code runs. The Space has no Dockerfile, so the
 models download on the first start (a few minutes) instead of being baked into an image, and the CPU-only PyTorch comes from the PyTorch index
 (`--extra-index-url` in the generated `requirements.txt`). Tested locally (start, `/health`, `/`); dependency resolution checked with Gradio 6.33.1;
-not yet run on Hugging Face. With a paid account use `deploy_space.ps1 -Docker` for a normal Docker Space.
+not yet run on Hugging Face.
 
 ## What is already prepared in the repository
 | File | What it does |
 |---|---|
-| `deploy/hf/deploy_space.ps1` | Builds the clean Space folder (`app/`, `space_app.py`, `requirements.txt`, `README.md`; with `-Docker` a `Dockerfile` instead of `space_app.py`), and with `-Push` sends it to the Space |
+| `deploy/hf/deploy_space.ps1` | Builds the clean Space folder (`app/`, `Dockerfile`, `requirements.txt`, `README.md`; with `-Gradio` a `space_app.py` instead of the `Dockerfile`), and with `-Push` sends it to the Space |
 | `deploy/hf/secrets.example.txt` | The list of secrets to paste into the Space (placeholders only) |
 | `frontend/vercel.json` | Makes every page (`/booth`, `/board`, ...) load on refresh instead of showing a 404 |
-| `deploy/hf/space_app.py` | Starts the backend inside the Gradio-SDK Space (port 7860, one worker, proxy headers) |
-| `backend/Dockerfile` | Used for local Docker, the compose stacks and `-Docker` Spaces |
+| `deploy/hf/space_app.py` | Only for `-Gradio`: starts the backend inside a Gradio-SDK Space (port 7860, one worker, proxy headers) |
+| `backend/Dockerfile` | Used for the Docker Space, local Docker and the compose stacks |
 
 ## One-time setup (about 1 hour, do it once, before the final code arrives)
 1. **MongoDB Atlas.** Create a free **M0** cluster. *Database Access*: add a user (note the password). *Network Access*: add
    `0.0.0.0/0` (the Space has no fixed address). *Connect > Drivers*: copy the `mongodb+srv://...` string and put the password in it.
 2. **Hugging Face.** Create an account, then a **Write** access token (Settings > Access Tokens). Create a **New Space**: SDK
-   **Gradio** (template Blank), hardware **CPU basic (free)**, visibility **Public** (the browser must reach the API). Its address is `https://<username>-<space-name>.hf.space` (lower case).
+   **Docker** (Blank), hardware **CPU basic**, visibility **Public** (the browser must reach the API). Both need PRO. Its address is `https://<username>-<space-name>.hf.space` (lower case).
 3. **Vercel.** Sign in with GitHub, **Add New > Project**, import this repository. Set **Root Directory** to `frontend`, framework Vite,
    and the environment variable `VITE_API_URL` = the Space address from step 2 (no trailing slash). In *Settings > Git* set the
    production branch to `main`. Deploy. The production address is `https://<project>.vercel.app`; keep it fixed.

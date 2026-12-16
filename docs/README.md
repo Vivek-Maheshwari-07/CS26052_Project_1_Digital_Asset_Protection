@@ -14,7 +14,8 @@ This page is the map.
 ## Deploy and run
 | Read | For |
 |---|---|
-| [DEPLOY_HF.md](DEPLOY_HF.md) | **Hosted, free:** Hugging Face Space (backend) + Vercel (frontend) + MongoDB Atlas |
+| [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md) | **Free:** the whole app on one Oracle Cloud Always Free server with HTTPS |
+| [DEPLOY_HF.md](DEPLOY_HF.md) | Hugging Face Space (backend, needs PRO) + Vercel (frontend) + MongoDB Atlas |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Local `docker compose up`, one-server notes, what is checked in tests |
 | [DEPLOY_STEPS.md](DEPLOY_STEPS.md) | Earlier (14 Nov) deployment plan, kept as a record |
 | [TEST_PLAN.md](TEST_PLAN.md) | Live test plan run before Round 2 (results in `evidence/round2/`) |
