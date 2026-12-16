@@ -12,6 +12,7 @@ This is the map of the project's documentation. The top-level [README](../README
 ## Technical
 | Read | For |
 |---|---|
+| [technical/ARCHITECTURE.md](technical/ARCHITECTURE.md) | System architecture: components, flows, data, security, deployment |
 | [technical/GATE_PIPELINE.md](technical/GATE_PIPELINE.md) | How the verification gate works, step by step |
 | [technical/MODEL_CARD.md](technical/MODEL_CARD.md) | Model card: intended use, metrics, limits |
 | [technical/DATA_CARD.md](technical/DATA_CARD.md) | Data card: sources, licences, splits |
@@ -20,6 +21,7 @@ This is the map of the project's documentation. The top-level [README](../README
 ## Evaluation
 | Read | For |
 |---|---|
+| [evaluation/TESTING_AND_BENCHMARKS.md](evaluation/TESTING_AND_BENCHMARKS.md) | All test and benchmark evidence in one place (Round 2) |
 | [evaluation/BLIND_PROTOCOL.md](evaluation/BLIND_PROTOCOL.md), [evaluation/BLIND_RESULTS.md](evaluation/BLIND_RESULTS.md) | Sealed blind test: the protocol was written first, then the results |
 | [evaluation/BASELINES.md](evaluation/BASELINES.md) | pHash, PDQ, CLIP, DINOv2 and SSCD compared with the gate |
 | [evaluation/EXTERNAL_DATA_RESULTS.md](evaluation/EXTERNAL_DATA_RESULTS.md) | Real platform copies, print-and-scan, AI edits |
@@ -37,7 +39,7 @@ This is the map of the project's documentation. The top-level [README](../README
 | [deployment/DEPLOY_TUNNEL.md](deployment/DEPLOY_TUNNEL.md) | Run on your computer and share a public HTTPS link (Cloudflare quick tunnel) |
 
 ## Presentation
-[presentation/DEMO_SCRIPT.md](presentation/DEMO_SCRIPT.md) is the live demo script, and [presentation/QA_FINAL.md](presentation/QA_FINAL.md) holds the prepared questions and answers.
+[presentation/DEMO_SCRIPT.md](presentation/DEMO_SCRIPT.md) is the live demo script, [presentation/VIDEO_SCRIPT.md](presentation/VIDEO_SCRIPT.md) the Round 2 video script, and [presentation/QA_FINAL.md](presentation/QA_FINAL.md) holds the prepared questions and answers.
 The final deck, short deck, A3 poster, Q&A sheets and hackathon decks are in `presentation/`. The scripts in `tools/` rebuild them, and the deck source is `presentation/deck/final_deck.html`.
 
 ## Folders
