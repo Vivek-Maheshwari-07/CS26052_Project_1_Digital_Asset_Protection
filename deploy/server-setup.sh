@@ -25,7 +25,7 @@ fi
 
 if grep -qi oracle /sys/devices/virtual/dmi/id/chassis_asset_tag 2>/dev/null; then
   # Oracle Cloud Ubuntu images ship iptables rules that reject everything except SSH, and ufw fights with them.
-  # Open 80 and 443 in iptables directly (the cloud-side Security List must allow them too: see docs/DEPLOY_ORACLE.md).
+  # Open 80 and 443 in iptables directly (the cloud-side Security List must allow them too: see docs/deployment/DEPLOY_ORACLE.md).
   apt-get install -y iptables-persistent
   for port in 80 443; do
     iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2>/dev/null || iptables -I INPUT 1 -p tcp --dport "$port" -j ACCEPT

@@ -85,6 +85,7 @@ dataset*/
 hf_cache/
 
 # Raw evaluation output: large, regenerable, and checksummed in docs/evidence/**/SHA256SUMS.txt (summaries stay small and are kept)
+backend/results/
 backend/results/**/photos/
 backend/results/**/panels/
 backend/results/*.zip
@@ -97,8 +98,8 @@ backend/eval/results*/**/_cache/
 # Generated figures and presentation intermediates (rebuild with docs/tools/capture_screens.py and build_final_deck.py)
 docs/figures/screens/*.pdf
 docs/figures/screens/08_evidence_full.png
-docs/deck/slides/
-docs/Digital_Asset_Provenance_Final_Deck.pptx
+docs/presentation/deck/slides/
+docs/presentation/Digital_Asset_Provenance_Final_Deck.pptx
 
 # Personal data: teammates' private e-mail addresses (mentor proof of commits; keep local)
 docs/tools/generate_team_commit_proof.py

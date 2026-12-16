@@ -19,7 +19,8 @@ from app.fingerprint.phash import compute_phash, phash_similarity
 from app.fingerprint.embedding import compute_embedding, embedding_similarity
 from app.fingerprint.combine import combined_confidence
 
-UPLOAD_DIR = Path(r"C:\Users\Anisha\.gemini\antigravity-ide\brain\514526a1-691d-4c2d-b734-1ea9474589e0\.user_uploaded")
+# Folder with the spike images (pass it as the first argument; defaults to eval/spike/images).
+UPLOAD_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "images"
 IMAGES = {
     "ORIG": UPLOAD_DIR / "media_1791298158823.jpg",
     "MINIMAL": UPLOAD_DIR / "media_1791298158997.jpg",

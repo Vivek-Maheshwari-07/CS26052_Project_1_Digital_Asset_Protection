@@ -5,8 +5,8 @@
 ASSET_DIR holds the real gate outputs used on slide 1 (made from dataset_external/final_test with the frozen v2.0.0 gate).
 Writes OUT_DIR/TridentRound1.pptx (native, editable shapes and text, speaker notes) and OUT_DIR/preview/slide_N.png, a
 preview drawn with the same layout and the real Calibri/Cambria metrics, which also reports any text that would overflow
-its box. Every number on the slides comes from the stored results (docs/BLIND_RESULTS.md, docs/FINAL_REPORT.md,
-docs/FLAW_CATALOGUE.md, backend/app/gate/config_v2.yaml) or from a cited public source listed in the slide footers."""
+its box. Every number on the slides comes from the stored results (docs/evaluation/BLIND_RESULTS.md, docs/report/FINAL_REPORT.md,
+docs/evaluation/FLAW_CATALOGUE.md, backend/app/gate/config_v2.yaml) or from a cited public source listed in the slide footers."""
 import os
 import sys
 
@@ -271,7 +271,7 @@ def main():
         "at the bottom are from a sealed test on photos from four phones never used in development, run once, including the stated limit."))
     sl.frame("Problem statement and proposed solution", "Stolen and AI-edited images break digital trust; a score isn\u2019t proof",
              "Sources: Copytrack Global Infringement Report 2019 (estimate from 2018 data); EU AI Act, Regulation (EU) 2024/1689, Art. 50; "
-             "MeitY IT (Intermediary Guidelines) Amendment Rules 2026, notified 10 Feb 2026. Results: our sealed test, docs/BLIND_RESULTS.md.")
+             "MeitY IT (Intermediary Guidelines) Amendment Rules 2026, notified 10 Feb 2026. Results: our sealed test, docs/evaluation/BLIND_RESULTS.md.")
     sl.text(0.55, 1.38, 5.6, 0.34, ["The problem"], size=14, bold=True, color=C["brand_ink"])
     stat(sl, 0.55, 1.75, 5.6, 1.12, "2.5 billion images a day",
          "estimated to be used online without a licence (Copytrack, 2018 data, extrapolated from crawler and user data).", C["ink2"])
@@ -319,7 +319,7 @@ def main():
         "and the next step is interviews and a pilot."))
     sl.frame("Product-market fit and target audience", "Built for the people who have to prove it: creators first, reviewers next",
              "Sources: Goldman Sachs Research (2023), \u201cThe creator economy could approach half a trillion dollars by 2027\u201d (a total-addressable-market "
-             "projection). SSCD and collage numbers: our sealed test, docs/FINAL_REPORT.md section 4. Competitor descriptions are of their primary purpose.")
+             "projection). SSCD and collage numbers: our sealed test, docs/report/FINAL_REPORT.md section 4. Competitor descriptions are of their primary purpose.")
     personas = [
         ("Independent creators (primary)", "Illustrators and photographers whose work is reposted, cropped, filtered or AI-edited.",
          "A dated record of priority and a report to attach to a takedown request."),
@@ -375,7 +375,7 @@ def main():
         "fixed on negatives only, then a sealed test with expectations checksummed in advance. One expectation failed and we report it rather than tune it away. "
         "The configuration is frozen and identified by its hash, so every stored result can be traced to the exact rules."))
     sl.frame("Technical approach and implementation strategy", "Evidence first: find, align, compare, grade, then show the proof",
-             "Sources: backend/app/gate (G0\u2013G5), config_v2.yaml (frozen v2.0.0, hash 105d1444); docs/BLIND_RESULTS.md, docs/BASELINES.md, docs/PLAN_LOG.md "
+             "Sources: backend/app/gate (G0\u2013G5), config_v2.yaml (frozen v2.0.0, hash 105d1444); docs/evaluation/BLIND_RESULTS.md, docs/evaluation/BASELINES.md, docs/archive/PLAN_LOG.md "
              "(live run 16 Nov 2026).")
     stages = [("G0", "Normalise", "EXIF rotation, alpha on white, border trim, size guard"),
               ("G1", "Retrieve", "CLIP ViT-B/32 + DINOv2-small, top 3, crop vectors, query tiles"),
@@ -427,8 +427,8 @@ def main():
         "image files in a private store reached only through signed, expiring links. Timestamps are anchored in Bitcoin through OpenTimestamps. "
         "Deployment is docker compose on one small VM with a GitHub Actions pipeline, which we will bring up for Round 2."))
     sl.frame("System design and architecture", "A modular monolith: one API, an in-process proof engine, private storage",
-             "Sources: backend/app (main.py, api/, gate/, registry/, storage.py), docker-compose.yml, docs/DEPLOYMENT.md, docs/DEPLOY_STEPS.md. "
-             "Memory: about 3 GB for the backend with models loaded (docs/FINAL_REPORT.md).")
+             "Sources: backend/app (main.py, api/, gate/, registry/, storage.py), docker-compose.yml, docs/deployment/DEPLOYMENT.md, docs/archive/DEPLOY_STEPS.md. "
+             "Memory: about 3 GB for the backend with models loaded (docs/report/FINAL_REPORT.md).")
     # client
     card(sl, 0.55, 1.45, 2.75, 3.95, fill=C["white"])
     sl.text(0.67, 1.52, 2.5, 0.34, ["Browser"], size=13, bold=True, color=C["ink2"])
@@ -593,7 +593,7 @@ def main():
         "We list the gaps we will close in Round 2. For scale we measured, not guessed: tripling the registry did not slow checks or add false claims on single "
         "photos, though dense collages got harder. The path beyond 5,000 works is an approximate-nearest-neighbour index and a worker pool."))
     sl.frame("Technology stack, security and scalability", "Open-source stack, security by design, scale measured rather than assumed",
-             "Sources: requirements.txt, frontend/package.json, api/auth.py, ratelimit.py, main.py, storage.py, gate/normalize.py; scale test: docs/FLAW_CATALOGUE.md "
+             "Sources: requirements.txt, frontend/package.json, api/auth.py, ratelimit.py, main.py, storage.py, gate/normalize.py; scale test: docs/evaluation/FLAW_CATALOGUE.md "
              "test 5 (31 Oct 2026, 390 checks at 890 and 2,890 works).")
     cols = [(0.55, "Technology stack", C["brand_ink"]), (4.72, "Security (built)", C["green"]), (8.89, "Scalability", C["ink2"])]
     cwid = 3.89

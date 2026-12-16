@@ -2,7 +2,7 @@
 Build (and optionally push) the Hugging Face Space that runs the backend.
 
 Default: a Docker Space (app/, Dockerfile, requirements.txt, README.md). Docker Spaces and free CPU Spaces need a Hugging Face PRO account
-(checked 16 Dec 2026); without PRO use docs/DEPLOY_ORACLE.md instead. Add -Gradio to build a Gradio-SDK Space that runs space_app.py
+(checked 16 Dec 2026); without PRO use docs/deployment/DEPLOY_ORACLE.md instead. Add -Gradio to build a Gradio-SDK Space that runs space_app.py
 (serves the FastAPI app on port 7860; not yet run on Hugging Face). The Space needs ONLY those few files. The backend folder also holds
 venv, tests, uploads and results, which must never be pushed, so this script copies just what is needed into a clean folder.
 
@@ -13,7 +13,7 @@ venv, tests, uploads and results, which must never be pushed, so this script cop
        powershell -ExecutionPolicy Bypass -File deploy\hf\deploy_space.ps1 -SpaceUrl https://huggingface.co/spaces/USER/NAME -Push
 
 Run it from a checkout of the main branch (git checkout main; git pull) so the final code is what gets deployed.
-Every push rebuilds the Space, and a rebuild or restart wipes the uploaded images (see docs/DEPLOY_HF.md).
+Every push rebuilds the Space, and a rebuild or restart wipes the uploaded images (see docs/deployment/DEPLOY_HF.md).
 #>
 param(
     [string]$SpaceUrl = "",

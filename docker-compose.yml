@@ -1,6 +1,6 @@
 # Whole system: MongoDB + backend (gate v2.0.0) + frontend.
 #   1. copy backend/.env.example to backend/.env and set JWT_SECRET (a long random string), SMTP_* and FRONTEND_ORIGIN
-#   2. set the two URLs below in a root .env file or the shell (see docs/DEPLOYMENT.md)
+#   2. set the two URLs below in a root .env file or the shell (see docs/deployment/DEPLOYMENT.md)
 #   3. docker compose up --build
 # Secrets live in backend/.env (never in an image or in the repository). MongoDB is not published to the host.
 services:

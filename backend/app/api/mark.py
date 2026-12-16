@@ -44,7 +44,7 @@ class MarkChatResponse(BaseModel):
 
 
 # Questions about the results and limits get exact, pre-written answers (instant, and never a made-up number).
-# Every figure comes from the frozen v2.0.0 results (docs/BLIND_RESULTS.md, frontend/src/data/results.json).
+# Every figure comes from the frozen v2.0.0 results (docs/evaluation/BLIND_RESULTS.md, frontend/src/data/results.json).
 FACTS = [
     (r"\b(accura\w*|results?|how good|how well|performance|tested|numbers|reliab\w*|success rate|sealed|blind)\b",
      "On a sealed test, run once on 1,400 checks of photos never used in development: 151 of 160 real Facebook and WhatsApp copies "

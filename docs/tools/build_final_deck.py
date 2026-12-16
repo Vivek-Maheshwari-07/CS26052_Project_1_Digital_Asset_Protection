@@ -1,9 +1,9 @@
-"""Render docs/deck/final_deck.html into the presentation files (headless Chrome + python-pptx, no downloads).
+"""Render docs/presentation/deck/final_deck.html into the presentation files (headless Chrome + python-pptx, no downloads).
 
     python build_final_deck.py        (run with the system Python, which has python-pptx and websockets? see below)
 
-Outputs: docs/Digital_Asset_Provenance_Final_Deck.pdf (vector text, for presenting from a PDF viewer),
-docs/deck/slides/slide_NN.png (one image per slide) and docs/Digital_Asset_Provenance_Final_Deck.pptx
+Outputs: docs/presentation/Digital_Asset_Provenance_Final_Deck.pdf (vector text, for presenting from a PDF viewer),
+docs/presentation/deck/slides/slide_NN.png (one image per slide) and docs/presentation/Digital_Asset_Provenance_Final_Deck.pptx
 (one full-slide image per slide, with speaker notes; edit the HTML and re-run to change content)."""
 import asyncio
 import base64
@@ -16,10 +16,10 @@ import time
 import urllib.request
 
 DOCS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HTML = os.path.join(DOCS, "deck", "final_deck.html")
-SLIDES = os.path.join(DOCS, "deck", "slides")
-PDF = os.path.join(DOCS, "Digital_Asset_Provenance_Final_Deck.pdf")
-PPTX = os.path.join(DOCS, "Digital_Asset_Provenance_Final_Deck.pptx")
+HTML = os.path.join(DOCS, "presentation", "deck", "final_deck.html")
+SLIDES = os.path.join(DOCS, "presentation", "deck", "slides")
+PDF = os.path.join(DOCS, "presentation", "Digital_Asset_Provenance_Final_Deck.pdf")
+PPTX = os.path.join(DOCS, "presentation", "Digital_Asset_Provenance_Final_Deck.pptx")
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
 NOTES = [

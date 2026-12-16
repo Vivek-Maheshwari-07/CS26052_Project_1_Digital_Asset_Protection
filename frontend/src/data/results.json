@@ -426,7 +426,7 @@
   "working_long_side": 1024
  },
  "blind": {
-  "note": "Sealed blind set, 1,400 checks, run once per version; v2.0.0 is deployed by a post-hoc judgement (see docs/BLIND_RESULTS.md).",
+  "note": "Sealed blind set, 1,400 checks, run once per version; v2.0.0 is deployed by a post-hoc judgement (see docs/evaluation/BLIND_RESULTS.md).",
   "v2_0_0": {
    "groups": {
     "same_scene": {

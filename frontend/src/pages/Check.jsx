@@ -169,6 +169,7 @@ export default function Check() {
     return (
       <div className="page-enter">
         <button className="back-link link-btn" onClick={startOver}><IconArrowLeft size={15} /> New check</button>
+        <h1 className="sr-only">Check result</h1>
         <div className="check-result">
           <aside className="suspect panel">
             <p className="eyebrow">Suspected copy</p>

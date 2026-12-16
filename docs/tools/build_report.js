@@ -184,7 +184,7 @@ kids.push(B("Evaluate on real generative editors and more platforms; add an AI-g
 kids.push(B("Takedown-request workflow, browser extension, and public verification of anchored timestamps."));
 
 kids.push(H1("9. Reproducing the results"));
-kids.push(P(["From the backend folder: ", { t: "python -m eval.gate_eval --dataset ../dataset --out eval/results_gate/<run> --resume --reuse-registry --order priority --sweep", i: true }, " writes summary.md, per-image CSVs, failures.csv and the threshold sweep. Dataset rules are in docs/DATASET_SPEC.md; pipeline design in docs/GATE_PIPELINE.md; the earlier baseline in docs/PIPELINE_STATUS_REPORT.md; the 30-slide deck in docs/Digital_Asset_Provenance.pptx. The full test suite is run with pytest."]));
+kids.push(P(["From the backend folder: ", { t: "python -m eval.gate_eval --dataset ../dataset --out eval/results_gate/<run> --resume --reuse-registry --order priority --sweep", i: true }, " writes summary.md, per-image CSVs, failures.csv and the threshold sweep. Dataset rules are in docs/technical/DATASET_SPEC.md; pipeline design in docs/technical/GATE_PIPELINE.md; the earlier baseline in docs/archive/PIPELINE_STATUS_REPORT.md; the 30-slide deck in docs/presentation/Digital_Asset_Provenance.pptx. The full test suite is run with pytest."]));
 
 const doc = new Document({
   creator: "Digital Asset Provenance", title: "Digital Asset Provenance: project report",

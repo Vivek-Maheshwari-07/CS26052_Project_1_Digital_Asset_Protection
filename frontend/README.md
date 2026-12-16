@@ -21,7 +21,7 @@ npm run lint       # oxlint
 The API address is baked in when the app is built, so change it and rebuild (on Vercel: change the variable and redeploy).
 
 ## Deploy
-- **Vercel:** Root Directory `frontend`, framework Vite. `vercel.json` sets the build, the single-page-app rewrite (so `/booth`, `/board`, ... load on refresh), asset caching and security headers. See [../docs/DEPLOY_HF.md](../docs/DEPLOY_HF.md).
+- **Vercel:** Root Directory `frontend`, framework Vite. `vercel.json` sets the build, the single-page-app rewrite (so `/booth`, `/board`, ... load on refresh), asset caching and security headers. See [../docs/DEPLOY_HF.md](../docs/deployment/DEPLOY_HF.md).
 - **Docker / nginx:** `Dockerfile` builds the app and serves it with `nginx.conf`; used by the compose stacks in the repository root.
 
 ## Layout
