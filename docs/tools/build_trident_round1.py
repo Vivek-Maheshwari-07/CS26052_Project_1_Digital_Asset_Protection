@@ -1,12 +1,12 @@
-"""ActTrident AI Hackathon 2026, Round 1: the 7-slide architecture deck (TridentRound1.pptx).
+"""ActTrident AI Hackathon 2026, Round 1: the architecture deck, a cover plus 7 slides (TridentRound1.pptx).
 
     python docs/tools/build_trident_round1.py ASSET_DIR OUT_DIR
 
 ASSET_DIR holds the real gate outputs used on slide 1 (made from dataset_external/final_test with the frozen v2.0.0 gate).
 Writes OUT_DIR/TridentRound1.pptx (native, editable shapes and text, speaker notes) and OUT_DIR/preview/slide_N.png, a
 preview drawn with the same layout and the real Calibri/Cambria metrics, which also reports any text that would overflow
-its box. Every number on the slides comes from the stored results (docs/BLIND_RESULTS.md, docs/FINAL_REPORT.md,
-docs/FLAW_CATALOGUE.md, backend/app/gate/config_v2.yaml) or from a cited public source listed in the slide footers."""
+its box. Every number on the slides comes from the stored results (docs/evaluation/BLIND_RESULTS.md, docs/report/FINAL_REPORT.md,
+docs/evaluation/FLAW_CATALOGUE.md, backend/app/gate/config_v2.yaml) or from a cited public source listed in the slide footers."""
 import os
 import sys
 
@@ -51,6 +51,7 @@ class Slide:
     def __init__(self, prs, n, notes):
         self.s = prs.slides.add_slide(prs.slide_layouts[6])
         self.n = n
+        self.idx = len(prs.slides)  # position in the file (the cover is 1), used for the preview file name
         self.img = Image.new("RGB", (P(W), P(H)), rgb(C["white"]))
         self.d = ImageDraw.Draw(self.img)
         self.s.notes_slide.notes_text_frame.text = notes
@@ -206,7 +207,7 @@ class Slide:
 
     def save(self):
         os.makedirs(os.path.join(OUT, "preview"), exist_ok=True)
-        self.img.save(os.path.join(OUT, "preview", f"slide_{self.n}.png"))
+        self.img.save(os.path.join(OUT, "preview", f"slide_{self.idx}.png"))
 
 
 def card(sl, x, y, w, h, fill=None, line=None):
@@ -225,17 +226,52 @@ def main():
     prs.core_properties.title = "TridentRound1: Provenance, evidence-graded copy checks for creators"
     prs.core_properties.author = "Team CS26052 (Aayush Malhotra, Vivek Maheshwari, Manav Lathiya)"
 
+    # ------------------------------------------------------------------ cover
+    sl = Slide(prs, 0, (
+        "Provenance, by Team CS26052, for the AI-powered Cybersecurity track. In one line: when an image is stolen, reposted or AI-edited, "
+        "we produce evidence a person can check, not a similarity score. The picture is real output of our system: a reposted copy with a sticker "
+        "and watermark added, and the regions our pipeline found changed. The next seven slides follow the seven mandatory items in order."))
+    sl.rect(0, 0, W, H, fill=C["bg"])
+    sl.rect(0, 0, W, 0.09, fill=C["brand"])
+    sl.text(0.75, 0.55, 7.0, 0.34, [[("ActTrident AI Hackathon 2026", {"bold": True, "color": C["brand"]}),
+                                     ("  ·  Round 1: idea and system architecture", {"color": C["muted"]})]], size=12, name="event")
+    sl.rect(0.75, 1.2, 3.55, 0.42, fill=C["brand"], radius=0.21)
+    sl.text(0.75, 1.2, 3.55, 0.42, [[("TRACK  ", {"bold": True, "size": 10}), ("AI-powered Cybersecurity", {"bold": True})]], size=13,
+            color=C["white"], align="c", anchor="m", margin=0, name="track")
+    sl.text(0.75, 1.9, 6.4, 1.0, ["Provenance"], size=54, face=HEAD, bold=True, color=C["ink2"], name="cover title")
+    sl.text(0.75, 2.95, 7.1, 1.0, ["AI-powered evidence for stolen and tampered images"], size=21, face=HEAD, color=C["brand_ink"], name="cover sub")
+    sl.text(0.75, 3.7, 6.6, 1.3, [
+        "Register an original in a tamper-evident, Bitcoin-timestamped record. Check a suspected copy: our AI pipeline aligns it onto the "
+        "original, compares the pixels and grades it Evidence, Lead or Nothing, with proof a person can verify."], size=13, name="cover pitch")
+    cov = [("151 / 160", "social-media copies shown as evidence"), ("0 / 2,000", "unrelated photos wrongly claimed"), ("4.2 s", "median check, laptop CPU")]
+    for k, (big, lab) in enumerate(cov):
+        x = 0.75 + k * 2.1
+        card(sl, x, 5.35, 1.98, 0.95)
+        sl.text(x + 0.1, 5.39, 1.8, 0.42, [big], size=18, face=HEAD, bold=True, color=C["brand_ink"])
+        sl.text(x + 0.1, 5.78, 1.8, 0.5, [lab], size=9.5, color=C["muted"])
+    sl.text(0.75, 6.55, 7.2, 0.6, [[("Team CS26052", {"bold": True}), "  ·  Aayush Malhotra, Vivek Maheshwari, Manav Lathiya"],
+                                   [("CSE, CSPIT, CHARUSAT", {"color": C["muted"]})]], size=11.5, space=1, name="team")
+    iw = 4.5
+    _, ih = sl.image(os.path.join(ASSETS, "sticker_suspect.jpg"), 8.05, 1.2, w=iw)
+    sl.text(8.05, 1.2 + ih + 0.03, iw, 0.28, ["Suspected copy: reposted with a sticker and watermark"], size=9.5, color=C["muted"])
+    y2 = 1.2 + ih + 0.4
+    _, ih2 = sl.image(os.path.join(ASSETS, "sticker_changes.jpg"), 8.05, y2, w=iw)
+    sl.text(8.05, y2 + ih2 + 0.03, iw, 0.5, [[("What our pipeline found: ", {"bold": True, "color": C["ink2"]}),
+                                             "the changed regions, marked in red on the aligned copy"]], size=9.5, color=C["muted"])
+    sl.save()
+
     # ------------------------------------------------------------------ 1. problem and solution
     sl = Slide(prs, 1, (
-        "Problem: images are reused without permission at enormous scale, and AI editing makes it worse. Two new laws (EU AI Act "
+        "Problem, framed as a digital-trust problem: once an image is stolen, reposted or AI-edited, its owner has no trustworthy way to show "
+        "it was theirs or what was changed. Images are reused without permission at enormous scale, and AI editing makes it worse. Two new laws (EU AI Act "
         "Article 50, India's IT Amendment Rules 2026) now require AI content to be labelled, so provenance is becoming a compliance need. "
         "Existing tools give a similarity number; in a dispute you need to show why something is a copy. Our solution registers the "
         "original with a dated, tamper-evident record and, for a suspect, aligns it onto the original and compares pixels, then grades "
         "the result Evidence, Lead or Nothing with images anyone can check. The picture is real output from our system. The numbers "
         "at the bottom are from a sealed test on photos from four phones never used in development, run once, including the stated limit."))
-    sl.frame("Problem statement and proposed solution", "Creators can\u2019t prove a copy is theirs, and a similarity score isn\u2019t proof",
+    sl.frame("Problem statement and proposed solution", "Stolen and AI-edited images break digital trust; a score isn\u2019t proof",
              "Sources: Copytrack Global Infringement Report 2019 (estimate from 2018 data); EU AI Act, Regulation (EU) 2024/1689, Art. 50; "
-             "MeitY IT (Intermediary Guidelines) Amendment Rules 2026, notified 10 Feb 2026. Results: our sealed test, docs/BLIND_RESULTS.md.")
+             "MeitY IT (Intermediary Guidelines) Amendment Rules 2026, notified 10 Feb 2026. Results: our sealed test, docs/evaluation/BLIND_RESULTS.md.")
     sl.text(0.55, 1.38, 5.6, 0.34, ["The problem"], size=14, bold=True, color=C["brand_ink"])
     stat(sl, 0.55, 1.75, 5.6, 1.12, "2.5 billion images a day",
          "estimated to be used online without a licence (Copytrack, 2018 data, extrapolated from crawler and user data).", C["ink2"])
@@ -245,8 +281,8 @@ def main():
     stat(sl, 0.55, 4.39, 5.6, 1.12, "A score is not proof",
          "Reverse search and copy-detection models return a number. A dispute asks \u201cshow me why it is a copy\u201d.", C["red"])
     sl.text(6.45, 1.38, 6.3, 0.34, ["Our solution: Provenance"], size=14, bold=True, color=C["brand_ink"])
-    sl.text(6.45, 1.72, 6.33, 0.9, [[("Register", {"bold": True}), " an original to get a dated, hash-chained, Bitcoin-timestamped record. ",
-                                     ("Check", {"bold": True}), " a suspect: it is aligned onto your original, compared pixel by pixel and graded ",
+    sl.text(6.45, 1.72, 6.33, 0.9, [[("Register", {"bold": True}), " an original in a tamper-evident record: hash-chained, Bitcoin-timestamped. ",
+                                     ("Check", {"bold": True}), " a suspect: AI aligns it onto your original, compares it pixel by pixel and grades it ",
                                      ("Evidence", {"bold": True, "color": C["brand_ink"]}), " / ", ("Lead", {"bold": True, "color": C["amber"]}),
                                      " / ", ("Nothing", {"bold": True, "color": C["green"]}), ", with the proof images."]], size=12)
     iw = 3.1
@@ -283,7 +319,7 @@ def main():
         "and the next step is interviews and a pilot."))
     sl.frame("Product-market fit and target audience", "Built for the people who have to prove it: creators first, reviewers next",
              "Sources: Goldman Sachs Research (2023), \u201cThe creator economy could approach half a trillion dollars by 2027\u201d (a total-addressable-market "
-             "projection). SSCD and collage numbers: our sealed test, docs/FINAL_REPORT.md section 4. Competitor descriptions are of their primary purpose.")
+             "projection). SSCD and collage numbers: our sealed test, docs/report/FINAL_REPORT.md section 4. Competitor descriptions are of their primary purpose.")
     personas = [
         ("Independent creators (primary)", "Illustrators and photographers whose work is reposted, cropped, filtered or AI-edited.",
          "A dated record of priority and a report to attach to a takedown request."),
@@ -339,7 +375,7 @@ def main():
         "fixed on negatives only, then a sealed test with expectations checksummed in advance. One expectation failed and we report it rather than tune it away. "
         "The configuration is frozen and identified by its hash, so every stored result can be traced to the exact rules."))
     sl.frame("Technical approach and implementation strategy", "Evidence first: find, align, compare, grade, then show the proof",
-             "Sources: backend/app/gate (G0\u2013G5), config_v2.yaml (frozen v2.0.0, hash 105d1444); docs/BLIND_RESULTS.md, docs/BASELINES.md, docs/PLAN_LOG.md "
+             "Sources: backend/app/gate (G0\u2013G5), config_v2.yaml (frozen v2.0.0, hash 105d1444); docs/evaluation/BLIND_RESULTS.md, docs/evaluation/BASELINES.md, docs/archive/PLAN_LOG.md "
              "(live run 16 Nov 2026).")
     stages = [("G0", "Normalise", "EXIF rotation, alpha on white, border trim, size guard"),
               ("G1", "Retrieve", "CLIP ViT-B/32 + DINOv2-small, top 3, crop vectors, query tiles"),
@@ -391,8 +427,8 @@ def main():
         "image files in a private store reached only through signed, expiring links. Timestamps are anchored in Bitcoin through OpenTimestamps. "
         "Deployment is docker compose on one small VM with a GitHub Actions pipeline, which we will bring up for Round 2."))
     sl.frame("System design and architecture", "A modular monolith: one API, an in-process proof engine, private storage",
-             "Sources: backend/app (main.py, api/, gate/, registry/, storage.py), docker-compose.yml, docs/DEPLOYMENT.md, docs/DEPLOY_STEPS.md. "
-             "Memory: about 3 GB for the backend with models loaded (docs/FINAL_REPORT.md).")
+             "Sources: backend/app (main.py, api/, gate/, registry/, storage.py), docker-compose.yml, docs/deployment/DEPLOYMENT.md, docs/archive/DEPLOY_STEPS.md. "
+             "Memory: about 3 GB for the backend with models loaded (docs/report/FINAL_REPORT.md).")
     # client
     card(sl, 0.55, 1.45, 2.75, 3.95, fill=C["white"])
     sl.text(0.67, 1.52, 2.5, 0.34, ["Browser"], size=13, bold=True, color=C["ink2"])
@@ -557,7 +593,7 @@ def main():
         "We list the gaps we will close in Round 2. For scale we measured, not guessed: tripling the registry did not slow checks or add false claims on single "
         "photos, though dense collages got harder. The path beyond 5,000 works is an approximate-nearest-neighbour index and a worker pool."))
     sl.frame("Technology stack, security and scalability", "Open-source stack, security by design, scale measured rather than assumed",
-             "Sources: requirements.txt, frontend/package.json, api/auth.py, ratelimit.py, main.py, storage.py, gate/normalize.py; scale test: docs/FLAW_CATALOGUE.md "
+             "Sources: requirements.txt, frontend/package.json, api/auth.py, ratelimit.py, main.py, storage.py, gate/normalize.py; scale test: docs/evaluation/FLAW_CATALOGUE.md "
              "test 5 (31 Oct 2026, 390 checks at 890 and 2,890 works).")
     cols = [(0.55, "Technology stack", C["brand_ink"]), (4.72, "Security (built)", C["green"]), (8.89, "Scalability", C["ink2"])]
     cwid = 3.89

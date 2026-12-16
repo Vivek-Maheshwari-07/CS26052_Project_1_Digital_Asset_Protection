@@ -1,0 +1,4 @@
+# Extra packages for the evaluation scripts only (eval/baselines_eval.py). Not needed to run the app, so not in the Docker image.
+# Needs a C++ compiler on Linux (no prebuilt wheel for every Python version).
+-r requirements.txt
+pdqhash==0.2.8

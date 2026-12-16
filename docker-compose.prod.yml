@@ -1,0 +1,62 @@
+# Production stack for ONE server (DigitalOcean 4 GB droplet): Caddy (automatic HTTPS) -> frontend + backend -> MongoDB.
+# Only Caddy publishes ports (80, 443). MongoDB, the backend and the frontend are reachable only inside the compose network.
+#
+#   1. backend/.env  : copy from backend/.env.example, set JWT_SECRET, SMTP_* (see docs in the deploy guide)
+#   2. .env (repo root, next to this file) : DOMAIN=yourname.duckdns.org   (must already point to this server's IP)
+#   3. docker compose -f docker-compose.prod.yml up -d --build
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    # The models need about 1.5 GB; keep MongoDB's cache small so the two do not fight over a 4 GB machine.
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      UPLOAD_DIR: /data/uploads
+      FRONTEND_ORIGIN: https://${DOMAIN:?set DOMAIN=yourname.duckdns.org in the .env file next to this compose file}
+      PUBLIC_BASE_URL: https://${DOMAIN}
+    # Same as the Dockerfile (ONE worker on purpose) plus proxy headers, so the rate limiter sees the visitor's real address
+    # instead of Caddy's. Safe with "*" because only Caddy can reach this port.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1",
+              "--proxy-headers", "--forwarded-allow-ips", "*"]
+    depends_on:
+      - mongo
+    volumes:
+      - uploads:/data/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The API lives on the same hostname (Caddy routes /api, /uploads, /showcase to the backend).
+        VITE_API_URL: https://${DOMAIN}
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  mongo_data:
+  uploads:
+  caddy_data:
+  caddy_config:

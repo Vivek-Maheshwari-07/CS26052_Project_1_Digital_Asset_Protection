@@ -1,19 +1,18 @@
-"""Render docs/FINAL_REPORT.md to docs/Digital_Asset_Provenance_Final_Report.pdf (fpdf2; no downloads, system Arial).
+"""Render docs/report/FINAL_REPORT.md to docs/report/Digital_Asset_Provenance_Final_Report.pdf (fpdf2; no downloads, system Arial).
 
 Markdown subset: #, ##, ### headings, paragraphs, **bold**, `code`, '- ' bullets, '> ' quotes, pipe tables, and one proof image
 inserted after the paragraph that mentions 'blind_false_evidence_pairs.png'."""
 import html
 import os
 import re
-import sys
 
 from fpdf import FPDF
 from fpdf.fonts import FontFace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.dirname(HERE)
-SRC = os.path.join(DOCS, "FINAL_REPORT.md")
-OUT = os.path.join(DOCS, "Digital_Asset_Provenance_Final_Report.pdf")
+SRC = os.path.join(DOCS, "report", "FINAL_REPORT.md")
+OUT = os.path.join(DOCS, "report", "Digital_Asset_Provenance_Final_Report.pdf")
 IMG = os.path.join(DOCS, "evidence", "20261028_day9", "blind_false_evidence_pairs.png")
 FONTS = r"C:\Windows\Fonts"
 
@@ -108,7 +107,7 @@ while i < len(lines):
         pdf.ln(1.5)
     elif ln.startswith("!["):
         m = re.match(r"!\[(.*)\]\((.+)\)", ln)
-        path = os.path.join(DOCS, m.group(2)) if m else ""
+        path = os.path.join(os.path.dirname(SRC), m.group(2)) if m else ""
         if m and os.path.isfile(path):
             from PIL import Image as _PIL
             iw, ih = _PIL.open(path).size

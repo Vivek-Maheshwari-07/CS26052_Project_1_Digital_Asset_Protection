@@ -7,8 +7,8 @@ ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/opt/models/hf TORCH_HOME=/opt
 
 WORKDIR /app
 
-# CPU-only torch first (the default Linux wheel pulls CUDA libraries that are gigabytes and unused here)
-RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
+# CPU-only torch AND torchvision first, as a matched pair (open-clip-torch needs torchvision; if pip fetched it from PyPI it would not match this torch build)
+RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 

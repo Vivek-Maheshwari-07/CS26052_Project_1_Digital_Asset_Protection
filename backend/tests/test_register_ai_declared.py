@@ -1,5 +1,5 @@
 """Registration acts on an upload's own AI declaration (IPTC DigitalSourceType / C2PA) instead of silently registering it
-as an original work. See AI_DECLARED_POLICY in app/config.py and docs/GATE_AUDIT.md."""
+as an original work. See AI_DECLARED_POLICY in app/config.py and docs/evaluation/GATE_AUDIT.md."""
 import asyncio
 import io
 

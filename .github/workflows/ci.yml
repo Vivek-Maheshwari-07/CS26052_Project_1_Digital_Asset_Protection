@@ -1,4 +1,4 @@
-# Continuous integration. Local file only until the user decides to commit and push.
+# Continuous integration: backend lint + offline tests, frontend lint + build, on every push and pull request.
 name: ci
 
 on:

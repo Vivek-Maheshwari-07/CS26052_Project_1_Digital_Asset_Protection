@@ -117,6 +117,11 @@ app.include_router(booth_router, prefix="/api")
 app.include_router(reviews_router, prefix="/api")
 app.include_router(mark_router, prefix="/api/mark")
 
+@app.get("/")
+async def root():
+    """Friendly answer for hosts that probe the root address (Hugging Face Spaces)."""
+    return {"service": "Digital Asset Provenance API", "health": "/health", "docs": "/docs"}
+
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}

@@ -2,10 +2,11 @@
 DEV  = Gemini edits (20261109_final_main) vs false pairs from final_main, final_f1_loo, final_orig_loo.
 TEST = MagicBrush edits (20261028_magicbrush) vs false pairs from the sealed test (20261112_blind_v2), never used for this question."""
 import csv, os, sys, itertools
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir, os.pardir))  # repository root
 os.environ["GATE_CONFIG"] = "config_v2.yaml"
-sys.path.insert(0, r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend")
+sys.path.insert(0, os.path.join(REPO, "backend"))
 from app.gate.classify import classify_candidate
-R = r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend\eval\results_gate"
+R = os.path.join(REPO, "backend/eval/results_gate")
 def f(x):
     try: return float(x)
     except: return None

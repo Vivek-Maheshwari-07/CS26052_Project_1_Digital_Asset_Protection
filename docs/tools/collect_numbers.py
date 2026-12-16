@@ -1,9 +1,10 @@
 """Collect every number the deck shows from a gate_eval run directory (+ label fixes) into deck_data.json."""
-import json, sys, collections, statistics, csv, os
-sys.path.insert(0, r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\backend")
+import json, sys, collections, statistics, os
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, os.pardir))  # repository root
+sys.path.insert(0, os.path.join(REPO, "backend"))
 from eval import gate_eval as G
 RUN, OUT = sys.argv[1], sys.argv[2]
-ROOT = r"C:\Users\Anisha\Desktop\Aayush\24CS051\DigitalAsset\dataset"
+ROOT = os.path.join(REPO, "dataset")
 recs = [json.loads(l) for l in open(os.path.join(RUN, "runs.jsonl"), encoding="utf-8") if l.strip()]
 ov, al = G.load_label_fixes(ROOT); G.apply_label_fixes(recs, ov, al)
 ok = [r for r in recs if "error" not in r and r.get("gate")]

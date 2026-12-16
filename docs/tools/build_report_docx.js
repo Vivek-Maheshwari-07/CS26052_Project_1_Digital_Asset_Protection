@@ -1,4 +1,4 @@
-// Render docs/FINAL_REPORT.md (headings, paragraphs with **bold**, bullets, quotes, tables, ![figures](path)) into
+// Render docs/report/FINAL_REPORT.md (headings, paragraphs with **bold**, bullets, quotes, tables, ![figures](path)) into
 // a .docx.  usage: NODE_PATH=<folder with docx> node build_report_docx.js [out.docx] [source.md]
 const fs = require("fs");
 const path = require("path");
@@ -7,8 +7,8 @@ const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthT
   HeadingLevel, Footer, PageNumber, ImageRun, LevelFormat } = D;
 
 const DOCS = path.join(__dirname, "..");
-const SRC = path.join(DOCS, process.argv[3] || "FINAL_REPORT.md");
-const OUT = path.join(DOCS, process.argv[2] || "Digital_Asset_Provenance_Final_Report.docx");
+const SRC = path.join(DOCS, process.argv[3] || "report/FINAL_REPORT.md");
+const OUT = path.join(DOCS, process.argv[2] || "report/Digital_Asset_Provenance_Final_Report.docx");
 const FONT = "Calibri", INK = "1E293B", MUTED = "52667A", BRAND = "2563EB", LINE = "CBD5E1", SOFT = "E6EFF7";
 const W = 9638; // A4 width minus 2 x 1134 twips margins
 
@@ -84,7 +84,7 @@ for (let i = 0; i < lines.length; i++) {
       children: runs(t.join(" "), { italics: true }) }));
   } else if (ln.startsWith("![")) {
     const m = ln.match(/^!\[(.*)\]\((.+)\)$/);
-    const p = m && path.join(DOCS, m[2]);
+    const p = m && path.join(path.dirname(SRC), m[2]);
     if (p && fs.existsSync(p)) {
       const buf = fs.readFileSync(p);
       const { w, h } = pngSize(buf);

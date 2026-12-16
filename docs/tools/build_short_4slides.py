@@ -3,7 +3,7 @@
     python docs/tools/build_short_4slides.py ASSET_DIR OUT_DIR
 
 Reuses the drawing helpers of build_trident_round1.py (native editable PPTX + a font-accurate preview with an overflow check).
-ASSET_DIR: real gate outputs (sticker_suspect.jpg, sticker_changes.jpg). Numbers: docs/FINAL_REPORT.md, docs/BLIND_RESULTS.md."""
+ASSET_DIR: real gate outputs (sticker_suspect.jpg, sticker_changes.jpg). Numbers: docs/report/FINAL_REPORT.md, docs/evaluation/BLIND_RESULTS.md."""
 import os
 import sys
 
