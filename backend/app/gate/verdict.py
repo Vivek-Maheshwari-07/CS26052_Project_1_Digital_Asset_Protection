@@ -7,6 +7,8 @@ from pydantic import BaseModel, ConfigDict
 CLAIM_GRADE = {
     "TIER1": "evidence",
     "TIER2": "evidence",
+    # v2.1: a strong lead, never pixel evidence (near-identical frames shot moments apart can look the same)
+    "AI_DERIVATIVE": "lead",
     "TIER3": "lead",
     "RELATED_DIFFERENT_CAPTURE": "lead",
 }
@@ -68,6 +70,10 @@ def build_statement(classification: str) -> str:
     if classification == "TIER2":
         return ("The images align geometrically and their edge structure matches, but pixels differ locally. "
                 "This is consistent with an edited or re-rendered derivative; review the evidence images.")
+    if classification == "AI_DERIVATIVE":
+        return ("The images line up almost perfectly and share fine detail, but parts were regenerated or retouched: this looks like an "
+                "edited copy of the registered work (an AI edit, a retouch, or a heavy blur or recompression). It is not called pixel evidence, because a photo taken moments "
+                "later can look the same; review the images.")
     if classification == "RELATED_DIFFERENT_CAPTURE":
         return ("The images align, but their pixels differ more than an unchanged copy allows. It may be an edited, blurred "
                 "or resized copy, or a different photograph of the same scene. Human review is required; this is a lead, not proof.")

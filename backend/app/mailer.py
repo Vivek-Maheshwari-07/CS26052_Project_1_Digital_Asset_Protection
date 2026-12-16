@@ -66,6 +66,46 @@ def _send_smtp(msg: EmailMessage) -> None:
             s.send_message(msg)
 
 
+async def send_review_email(to: str, name: str) -> None:
+    """Tell an owner that an upload resembling one of their works waits for their decision. Best effort: never raises."""
+    if not settings.email_enabled:
+        logger.warning("[DEV EMAIL] SMTP not configured; review notice for %s not sent", to)
+        return
+    msg = EmailMessage()
+    msg["Subject"] = "A registration needs your review"
+    sender = settings.EMAIL_FROM or settings.SMTP_USER
+    msg["From"] = f"{settings.EMAIL_FROM_NAME} <{sender}>"
+    msg["To"] = to
+    msg.set_content(
+        f"Hi {name},\n\nSomeone tried to register an image that lines up with one of your registered works "
+        "(possibly an AI-edited or retouched copy, or another photo of the same scene). It is on hold until you decide.\n\n"
+        "Open your dashboard, compare the two images and approve or reject it. Nothing is registered until you approve."
+    )
+    try:
+        await asyncio.to_thread(_send_smtp, msg)
+    except Exception:  # noqa: BLE001 - a failed notice must not break the registration flow
+        logger.exception("Could not send the review notice email")
+
+
+async def send_derivative_notice(to: str, name: str, work_title: str, new_title: str) -> None:
+    """Tell an owner who allows edited versions that one was registered, crediting their work. Best effort: never raises."""
+    if not settings.email_enabled:
+        logger.warning("[DEV EMAIL] SMTP not configured; derivative notice for %s not sent", to)
+        return
+    msg = EmailMessage()
+    msg["Subject"] = "An edited version of your work was registered"
+    sender = settings.EMAIL_FROM or settings.SMTP_USER
+    msg["From"] = f"{settings.EMAIL_FROM_NAME} <{sender}>"
+    msg["To"] = to
+    msg.set_content(f"Hi {name},\n\nYour work \"{work_title}\" allows edited versions. Someone registered \"{new_title}\", "
+                    "which lines up with it. Their certificate and public record credit your work as the original.\n\n"
+                    "You can change this setting for your work on your dashboard.")
+    try:
+        await asyncio.to_thread(_send_smtp, msg)
+    except Exception:  # noqa: BLE001
+        logger.exception("Could not send the derivative notice email")
+
+
 async def send_otp_email(to: str, name: str, code: str, purpose: str) -> None:
     """Send an OTP email. Raises on SMTP failure so callers can report it."""
     copy = PURPOSE_COPY[purpose]

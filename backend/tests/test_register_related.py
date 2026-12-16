@@ -1,5 +1,6 @@
-"""Registration refuses an image that aligns onto ANOTHER creator's work, even when it is too changed for
-pixel evidence (an AI-edited or retouched copy). The caller's own related works only produce a notice."""
+"""Registration HOLDS an image that aligns onto ANOTHER creator's work without pixel evidence (a likely AI-edited or retouched
+copy, or a second photo of the same scene) for that owner's review; pixel evidence (Tier 1) is still refused outright, and the
+caller's own related works only produce a notice. A work the owner already approved is not held again."""
 import asyncio
 from types import SimpleNamespace
 
@@ -24,9 +25,9 @@ class FakeWorks:
         return self.docs.get(query["id"])
 
 
-def run(grade, owner_id, caller_id="me"):
+def run(grade, owner_id, caller_id="me", approved=frozenset()):
     db = SimpleNamespace(works=FakeWorks([{"id": "w1", "user_id": owner_id, "title": "Fort photo"}]))
-    verdict = SimpleNamespace(claims=[SimpleNamespace(candidate_work_id="w1", classification=grade)])
+    verdict = SimpleNamespace(claims=[SimpleNamespace(candidate_work_id="w1", classification=grade, statement="s")])
 
     async def fake_gate(*a, **k):
         return verdict
@@ -34,17 +35,27 @@ def run(grade, owner_id, caller_id="me"):
     original = register.run_gate
     register.run_gate = fake_gate
     try:
-        return asyncio.run(register.gate_registration_check(db, b"img", caller_id, allow_similar_own=False))
+        return asyncio.run(register.gate_registration_check(db, b"img", caller_id, allow_similar_own=False, approved_work_ids=approved))
     finally:
         register.run_gate = original
 
 
-@pytest.mark.parametrize("grade", ["TIER1", "TIER2", "RELATED_DIFFERENT_CAPTURE"])
-def test_related_to_another_creator_is_refused(grade):
+def test_pixel_evidence_on_another_creators_work_is_refused():
     with pytest.raises(HTTPException) as e:
+        run("TIER1", owner_id="someone-else")
+    assert e.value.status_code == 409 and e.value.detail["is_own"] is False
+
+
+@pytest.mark.parametrize("grade", ["AI_DERIVATIVE", "TIER2", "RELATED_DIFFERENT_CAPTURE"])
+def test_related_to_another_creator_is_held_for_review(grade):
+    with pytest.raises(register.HoldForReview) as e:
         run(grade, owner_id="someone-else")
-    assert e.value.status_code == 409
-    assert e.value.detail["is_own"] is False and e.value.detail["can_override"] is False
+    assert e.value.work["id"] == "w1" and e.value.classification == grade
+
+
+def test_owner_approved_work_is_not_held_again():
+    notices = run("AI_DERIVATIVE", owner_id="someone-else", approved=frozenset({"w1"}))
+    assert len(notices) == 1 and "derived from" in notices[0]   # registered, crediting the original
 
 
 def run_natural(natural_grade, owner_id="someone-else", **metrics):
@@ -65,10 +76,15 @@ def run_natural(natural_grade, owner_id="someone-else", **metrics):
         register.run_gate = original
 
 
-def test_a_tier2_edit_of_another_creators_work_is_refused():
-    with pytest.raises(HTTPException) as e:
+def test_a_tier2_edit_of_another_creators_work_is_held_for_the_owner():
+    # main refused these outright; with the derivative permission the owner decides (default "ask"), never silently registered
+    with pytest.raises(register.HoldForReview):
         run_natural("TIER2")
-    assert e.value.detail["related"] is True
+
+
+def test_a_likely_edited_copy_is_held_for_the_owner():
+    with pytest.raises(register.HoldForReview):
+        run_natural("AI_DERIVATIVE")
 
 
 def test_a_different_photo_of_a_similar_scene_is_not_refused():
@@ -76,8 +92,8 @@ def test_a_different_photo_of_a_similar_scene_is_not_refused():
     assert run_natural("RELATED_DIFFERENT_CAPTURE", flow_median_px=44.6, edge_corr_fine=0.17) == []
 
 
-def test_aligned_but_too_blank_to_compare_is_still_refused():
-    with pytest.raises(HTTPException):
+def test_aligned_but_too_blank_to_compare_is_held_for_the_owner():
+    with pytest.raises(register.HoldForReview):
         run_natural("RELATED_DIFFERENT_CAPTURE", low_information=True)
 
 

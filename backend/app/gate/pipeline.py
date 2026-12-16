@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 PIPELINE_VERSION = settings.version
 
 # Candidates are ranked best-first by their natural grade, then by inlier support.
-_RANK = {"TIER1": 3, "TIER2": 2, "RELATED_DIFFERENT_CAPTURE": 1}
+_RANK = {"TIER1": 4, "AI_DERIVATIVE": 3, "TIER2": 2, "RELATED_DIFFERENT_CAPTURE": 1}
 
 
 def _match_sample(v_res, limit=48):
@@ -117,6 +117,7 @@ async def _process_candidate(cand, db, norm_img, qfeats, emit=None) -> dict:
             changed_frac=d_res.changed_frac if d_res else None,
             low_information=d_res.low_information if d_res else False,
             hp_ncc=d_res.hp_ncc if d_res else None,
+            tight_frac=v_res.tight_inlier_frac if v_res.credible else None,
         )
         out["t4"] = time.monotonic() - t4
         if emit:

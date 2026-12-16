@@ -1,6 +1,7 @@
 import Stamp from '../components/Stamp';
 import { useState, useContext, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import DerivativeChoice from '../components/DerivativeChoice';
 import { certificateUrl, mediaUrl, verifyPath } from '../api/client';
 import { AuthContext } from '../AuthContext';
 import Dropzone from '../components/Dropzone';
@@ -16,6 +17,16 @@ const formatDate = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle:
 
 function DuplicateNotice({ conflict, onOverride, loading }) {
   const m = conflict.match;
+  if (conflict.pending_review) {
+    return (
+      <div className="conflict held">
+        <div className="conflict-head"><IconAlert size={18} /><strong>Sent to the owner for review</strong></div>
+        <p className="small">{conflict.message}</p>
+        <p className="small muted">You won't see who the owner is. Nothing is registered and no certificate is issued unless they approve.</p>
+        <Link className="btn btn-ghost" to="/dashboard">Follow it on your dashboard</Link>
+      </div>
+    );
+  }
   return (
     <div className={`conflict ${conflict.is_own ? 'own' : ''}`}>
       <div className="conflict-head">
@@ -75,6 +86,7 @@ export default function Register() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [conflict, setConflict] = useState(null);
+  const [derivatives, setDerivatives] = useState('ask');
   const job = useJob();
   const busy = useRef(false);
 
@@ -89,6 +101,7 @@ export default function Register() {
       formData.append('owner_name', ownerName.trim());
       formData.append('title', title.trim());
       formData.append('image', imageFile);
+      formData.append('derivatives', derivatives);
       if (allowSimilarOwn) formData.append('allow_similar_own', 'true');
       if (confirmAi) formData.append('confirm_ai_declared', 'true');
       // The work is registered by a server job; the live view below shows each stage as it runs.
@@ -195,6 +208,7 @@ export default function Register() {
             onChange={(e) => setTitle(e.target.value)} maxLength={120} disabled={loading} />
           <Field id="owner" label="Creator name (shown on the certificate)" value={ownerName}
             onChange={(e) => setOwnerName(e.target.value)} maxLength={80} disabled={loading} />
+          <DerivativeChoice value={derivatives} onChange={setDerivatives} disabled={loading} />
 
           {error && <div className="alert alert-error"><IconAlert /> {error}</div>}
           {conflict && (conflict.ai_generated_declared

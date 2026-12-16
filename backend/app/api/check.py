@@ -24,7 +24,7 @@ router = APIRouter()
 KEEP_CLOSEST = 3
 
 logger = logging.getLogger("uvicorn.error")
-_CLAIM_ORDER = {"TIER1": 0, "TIER2": 1, "RELATED_DIFFERENT_CAPTURE": 2, "TIER3": 3}
+_CLAIM_ORDER = {"TIER1": 0, "AI_DERIVATIVE": 1, "TIER2": 2, "RELATED_DIFFERENT_CAPTURE": 3, "TIER3": 4}
 
 
 async def run_gate_safely(image_bytes: bytes, db, check_id: str, progress=None, owner_id: Optional[str] = None) -> Optional[dict]:

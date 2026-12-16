@@ -183,6 +183,80 @@ function History({ checks }) {
   );
 }
 
+const REVIEW_STATUS = { pending: 'Waiting for the owner', approved: 'Approved and registered', rejected: 'Rejected by the owner' };
+
+/** Uploads held because they line up with someone else's work. Owners decide; uploaders only see the status. */
+function Reviews({ onDecided }) {
+  const [incoming, setIncoming] = useState([]);
+  const [outgoing, setOutgoing] = useState([]);
+  const [notices, setNotices] = useState([]);
+  const [busy, setBusy] = useState(null);
+  const [error, setError] = useState(null);
+  const load = useCallback(async () => {
+    try {
+      const [i, o, n] = await Promise.all([apiClient('/api/reviews/incoming'), apiClient('/api/reviews/outgoing'), apiClient('/api/reviews/notices')]);
+      setIncoming(i); setOutgoing(o); setNotices(n);
+    } catch { /* the panel stays hidden if reviews cannot be loaded */ }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const decide = async (id, action) => {
+    setBusy(id + action); setError(null);
+    try {
+      await apiClient(`/api/reviews/${id}/${action}`, { method: 'POST' });
+      await load(); onDecided?.();
+    } catch (e) { setError({ id, message: e.message || 'That did not work. Please try again.' }); }
+    setBusy(null);
+  };
+  const pending = incoming.filter((r) => r.status === 'pending');
+  const mine = outgoing.slice(0, 5);
+  const recent = notices.slice(0, 3);
+  if (!pending.length && !mine.length && !recent.length) return null;
+  return (
+    <section className="reviews panel" aria-label="Registrations held for review">
+      {pending.length > 0 && (
+        <>
+          <h3 className="panel-title"><IconAlert size={17} /> {pending.length} upload{pending.length === 1 ? '' : 's'} need{pending.length === 1 ? 's' : ''} your decision</h3>
+          <p className="muted small">Someone tried to register an image that lines up with one of your works. Compare them: approve if it is genuinely theirs (for example their own photo of the same place), reject if it is an edited copy of yours. Nothing is registered unless you approve.</p>
+          {pending.map((r) => (
+            <article key={r.id} className="review-item">
+              <div className="review-pair">
+                <figure><div className="review-frame">{r.upload_url && <img src={mediaUrl(r.upload_url)} alt="Held upload" />}</div><figcaption>Their upload: “{r.requested_title}” by {r.requested_owner_name}</figcaption></figure>
+                <figure><div className="review-frame">{r.your_work?.image_url && <img src={mediaUrl(r.your_work.image_url)} alt="Your registered work" />}</div><figcaption>Your work: “{r.your_work?.title}”</figcaption></figure>
+              </div>
+              <p className="small">{r.statement}</p>
+              {error?.id === r.id && <div className="alert alert-error"><IconAlert /> {error.message}</div>}
+              <div className="review-actions">
+                <button className="btn btn-ghost" disabled={!!busy} onClick={() => decide(r.id, 'reject')}>{busy === r.id + 'reject' ? 'Rejecting…' : 'Reject: it copies my work'}</button>
+                <button className="btn btn-primary" disabled={!!busy} onClick={() => decide(r.id, 'approve')}>{busy === r.id + 'approve' ? 'Registering…' : 'Approve: it is theirs'}</button>
+              </div>
+            </article>
+          ))}
+        </>
+      )}
+      {recent.length > 0 && (
+        <>
+          <h3 className="panel-title" style={{ marginTop: pending.length ? '1.2rem' : 0 }}><IconShield size={17} /> Edited versions registered with credit</h3>
+          <ul className="review-mine">
+            {recent.map((n, k) => (
+              <li key={k}><span>“{n.new_title}” credits your “{n.work_title}”</span><small className="muted">{relativeTime(n.created_at)}</small></li>
+            ))}
+          </ul>
+        </>
+      )}
+      {mine.length > 0 && (
+        <>
+          <h3 className="panel-title" style={{ marginTop: pending.length ? '1.2rem' : 0 }}><IconClock size={17} /> Your uploads held for review</h3>
+          <ul className="review-mine">
+            {mine.map((r) => (
+              <li key={r.id}><span>“{r.title}”</span><span className={`chip review-${r.status}`}>{REVIEW_STATUS[r.status] || r.status}</span><small className="muted">{relativeTime(r.decided_at || r.created_at)}</small></li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useContext(AuthContext);
   const [params, setParams] = useSearchParams();
@@ -260,6 +334,8 @@ export default function Dashboard() {
           <IconArrowRight size={20} className="ac-go" />
         </Link>
       </section>
+
+      <Reviews onDecided={() => window.location.reload()} />
 
       <section className="stats">
         <div className="stat">

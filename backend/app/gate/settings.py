@@ -20,6 +20,8 @@ class GateModes(BaseModel):
     ml_detector: GateMode
     c2pa: GateMode
     watermark: GateMode
+    # v2.1: the "likely AI-edited copy" grade. Absent from older configurations, so v1.3.0 and v2.0.0 are unchanged.
+    ai_derivative: GateMode = "off"
 
 
 class GateSettings(BaseModel):
@@ -73,6 +75,11 @@ class GateSettings(BaseModel):
     tier2_edge_corr_min: float
     tier3_lead_score_min: float
     tier3_margin_min: float
+    # v2.1 AI-derivative grade: geometry fits almost perfectly and fine detail is shared, but pixels were regenerated or retouched.
+    # Chosen on the development split (Gemini edits vs 187 false pairs: 0 false), tested once on MagicBrush + sealed-test pairs.
+    ai_derivative_min_tight_frac: float = 0.97
+    ai_derivative_max_flow_px: float = 0.3
+    ai_derivative_min_hp_ncc: float = 0.4
     # Tier 1 candidate rule (v2): where no pixel-correlation measure exists (flat art, transparency) also demand this edge correlation.
     # None = not applied, which is the v1.3.0 behaviour.
     tier1_flat_edge_corr_min: Optional[float] = None

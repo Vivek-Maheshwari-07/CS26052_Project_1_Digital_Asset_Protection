@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { mediaUrl, certificateUrl, verifyPath } from '../api/client';
+import { apiClient, mediaUrl, certificateUrl, verifyPath } from '../api/client';
+import DerivativeChoice from './DerivativeChoice';
 import { useToast } from './Toast';
 import {
   IconClose, IconChevronLeft, IconChevronRight, IconDownload, IconCopy,
@@ -9,6 +10,25 @@ import {
 
 const formatDate = (iso) =>
   new Date(iso).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' });
+
+function DerivativeSetting({ work }) {
+  const toast = useToast();
+  const [mode, setMode] = useState(work.derivatives || 'ask');
+  const [saving, setSaving] = useState(false);
+  const change = async (v) => {
+    const before = mode;
+    setMode(v); setSaving(true);
+    try {
+      await apiClient(`/api/works/${work.id}/derivatives`, { method: 'PATCH', json: { derivatives: v } });
+      toast('Saved');
+    } catch (e) {
+      setMode(before);
+      toast(e.message || 'Could not save', 'error');
+    }
+    setSaving(false);
+  };
+  return <DerivativeChoice value={mode} onChange={change} disabled={saving} label="Edited versions by others" />;
+}
 
 function HashRow({ icon: Ico, label, value }) {
   const toast = useToast();
@@ -72,6 +92,11 @@ export default function WorkModal({ work, onClose, onPrev, onNext, position }) {
             <div><IconClock size={15} /> <span>{formatDate(work.created_at)}</span></div>
             {work.width && <div><IconFingerprint size={15} /> <span>{work.width} × {work.height}px · pHash {work.phash}</span></div>}
           </div>
+
+          <DerivativeSetting work={work} />
+          {work.derived_from?.length > 0 && (
+            <p className="small muted">Derived from {work.derived_from.map((d) => `“${d.title}” by ${d.owner_name}`).join(', ')}, credited with permission.</p>
+          )}
 
           <div className="hash-block">
             <HashRow icon={IconHash} label="Registry hash" value={work.entry_hash} />

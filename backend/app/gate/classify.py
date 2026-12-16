@@ -7,7 +7,7 @@ from app.gate.settings import settings
 
 logger = logging.getLogger(__name__)
 
-Grade = Literal["TIER1", "TIER2", "TIER3", "RELATED_DIFFERENT_CAPTURE", "NONE"]
+Grade = Literal["TIER1", "AI_DERIVATIVE", "TIER2", "TIER3", "RELATED_DIFFERENT_CAPTURE", "NONE"]
 
 # Credible-geometry grades from strongest to weakest. A candidate whose natural grade is not
 # `active` is reported under the next weaker grade that is, so a shadow tier never hides a
@@ -28,6 +28,7 @@ def _mode_of(grade: str) -> str:
         "TIER2": settings.modes.tier2,
         "RELATED_DIFFERENT_CAPTURE": settings.modes.related,
         "TIER3": settings.modes.tier3,
+        "AI_DERIVATIVE": settings.modes.ai_derivative,
     }[grade]
 
 
@@ -51,6 +52,7 @@ def classify_candidate(
     changed_frac: Optional[float] = None,
     low_information: bool = False,
     hp_ncc: Optional[float] = None,
+    tight_frac: Optional[float] = None,
 ) -> ClassificationResult:
     """Pure function mapping metrics to a classification grade.
 
@@ -94,6 +96,22 @@ def classify_candidate(
     if tier1:
         return ClassificationResult("TIER1", _active_from("TIER1"), "Low residual, few changed pixels and low optical flow.")
 
+    # v2.1: geometry fits almost perfectly (tight inliers, sub-pixel leftover shift) and fine detail is shared, yet the pixels
+    # differ: the signature of an AI-edited or retouched copy that was re-rendered. Never called pixel evidence, because a frame
+    # shot moments later can look the same; it is reported as its own grade (a strong lead) when the mode is active.
+    if (settings.modes.ai_derivative != "off" and tight_frac is not None and hp_ncc is not None
+            and tight_frac >= settings.ai_derivative_min_tight_frac and flow_median <= settings.ai_derivative_max_flow_px
+            and hp_ncc >= settings.ai_derivative_min_hp_ncc):
+        reason = "Near-perfect geometric fit and shared fine detail, but pixels re-rendered: likely an AI-edited or retouched copy."
+        if settings.modes.ai_derivative == "active":
+            return ClassificationResult("AI_DERIVATIVE", "AI_DERIVATIVE", reason)
+        fallback = _tier2_or_related(flow_median, edge_corr)
+        return ClassificationResult("AI_DERIVATIVE", fallback.active_grade, reason)
+
+    return _tier2_or_related(flow_median, edge_corr)
+
+
+def _tier2_or_related(flow_median: float, edge_corr: float) -> ClassificationResult:
     if flow_median <= settings.tier2_flow_median_max_px and edge_corr >= settings.tier2_edge_corr_min:
         return ClassificationResult("TIER2", _active_from("TIER2"), "High edge correlation and moderate flow.")
 

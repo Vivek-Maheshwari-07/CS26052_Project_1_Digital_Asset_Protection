@@ -13,13 +13,15 @@ export const verdictMeta = (v) => VERDICTS[v] || VERDICTS.no_match;
 export const GATE_CLAIMS = {
   TIER1: { label: 'Pixel evidence of copying', tone: 'evidence', grade: 'evidence' },
   TIER2: { label: 'Structural evidence of derivation', tone: 'evidence', grade: 'evidence' },
+  // v2.1: a strong lead, never pixel evidence (a photo taken moments later can look the same)
+  AI_DERIVATIVE: { label: 'Likely an edited copy (AI or retouch), review needed', tone: 'warn', grade: 'lead', strong: true },
   RELATED_DIFFERENT_CAPTURE: { label: 'Related image, review needed', tone: 'warn', grade: 'lead' },
   TIER3: { label: 'Similar content, review needed', tone: 'warn', grade: 'lead' },
 };
 
 export const gateMeta = (classification) => GATE_CLAIMS[classification] || null;
 
-const CLAIM_ORDER = ['TIER1', 'TIER2', 'RELATED_DIFFERENT_CAPTURE', 'TIER3'];
+const CLAIM_ORDER = ['TIER1', 'AI_DERIVATIVE', 'TIER2', 'RELATED_DIFFERENT_CAPTURE', 'TIER3'];
 const claimRank = (c) => { const i = CLAIM_ORDER.indexOf(c.classification); return i < 0 ? CLAIM_ORDER.length : i; };
 
 /** Every claim the gate made on a check, strongest first. A collage can carry several (one per work found in it). */

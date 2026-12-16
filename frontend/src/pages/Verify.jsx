@@ -67,6 +67,9 @@ export default function Verify() {
                 <p className="eyebrow">Registry entry #{work.registry_position}</p>
                 <h1 className="page-title">{work.title}</h1>
                 <p className="muted">by {work.owner_name}</p>
+                {work.derived_from?.length > 0 && (
+                  <p className="small">Derived from {work.derived_from.map((d) => `“${d.title}” by ${d.owner_name} (registered ${String(d.registered_at || '').slice(0, 10)})`).join(', ')}, with the owner’s permission.</p>
+                )}
 
                 <ul className="vchecks">
                   <CheckItem ok={work.record_intact} title="Record hash recomputes">

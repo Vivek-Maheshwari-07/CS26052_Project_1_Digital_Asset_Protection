@@ -23,18 +23,26 @@ export const AuthProvider = ({ children }) => {
         setStatus('authed');
     }, []);
 
-    // Validate a token restored from a previous visit.
+    // Validate a token restored from a previous visit. Only a real rejection (401/403) logs out: when the server is merely
+    // unreachable or restarting (network error, 502/503/504), keep the session and retry for about 20 seconds first.
     useEffect(() => {
         if (!token || user) return;
         let cancelled = false;
-        apiClient('/api/auth/me')
+        let timer;
+        const attempt = (left) => apiClient('/api/auth/me')
             .then((me) => {
                 if (cancelled) return;
                 setUser(me);
                 setStatus('authed');
             })
-            .catch(() => !cancelled && logout());
-        return () => { cancelled = true; };
+            .catch((e) => {
+                if (cancelled) return;
+                const rejected = e?.status === 401 || e?.status === 403;
+                if (rejected || left <= 0) logout();
+                else timer = setTimeout(() => attempt(left - 1), 2500);
+            });
+        attempt(8);
+        return () => { cancelled = true; clearTimeout(timer); };
     }, [token, user, logout]);
 
     useEffect(() => {
