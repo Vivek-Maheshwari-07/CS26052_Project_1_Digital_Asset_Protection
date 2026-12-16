@@ -14,6 +14,7 @@ This page is the map.
 ## Deploy and run
 | Read | For |
 |---|---|
+| [DEPLOY_TUNNEL.md](DEPLOY_TUNNEL.md) | **Free, no signup:** run on your computer and share a public HTTPS link (Cloudflare quick tunnel) |
 | [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md) | **Free:** the whole app on one Oracle Cloud Always Free server with HTTPS |
 | [DEPLOY_HF.md](DEPLOY_HF.md) | Hugging Face Space (backend, needs PRO) + Vercel (frontend) + MongoDB Atlas |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Local `docker compose up`, one-server notes, what is checked in tests |

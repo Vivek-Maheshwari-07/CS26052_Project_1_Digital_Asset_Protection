@@ -145,3 +145,6 @@ docs/evidence/round2/state.json
 # The stored final gate run that scripts/reproduce.sh re-analyses (about 6 MB; its 44 MB registry_cache.json stays ignored)
 !backend/eval/results_gate/20261011_final/runs.jsonl
 !backend/eval/results_gate/20261011_final/per_candidate.csv
+
+# Tunnel run: its login-signing secret
+deploy/tunnel/.jwt_secret
