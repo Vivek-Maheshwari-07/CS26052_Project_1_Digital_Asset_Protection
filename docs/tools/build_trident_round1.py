@@ -1,4 +1,4 @@
-"""ActTrident AI Hackathon 2026, Round 1: the 7-slide architecture deck (TridentRound1.pptx).
+"""ActTrident AI Hackathon 2026, Round 1: the architecture deck, a cover plus 7 slides (TridentRound1.pptx).
 
     python docs/tools/build_trident_round1.py ASSET_DIR OUT_DIR
 
@@ -51,6 +51,7 @@ class Slide:
     def __init__(self, prs, n, notes):
         self.s = prs.slides.add_slide(prs.slide_layouts[6])
         self.n = n
+        self.idx = len(prs.slides)  # position in the file (the cover is 1), used for the preview file name
         self.img = Image.new("RGB", (P(W), P(H)), rgb(C["white"]))
         self.d = ImageDraw.Draw(self.img)
         self.s.notes_slide.notes_text_frame.text = notes
@@ -206,7 +207,7 @@ class Slide:
 
     def save(self):
         os.makedirs(os.path.join(OUT, "preview"), exist_ok=True)
-        self.img.save(os.path.join(OUT, "preview", f"slide_{self.n}.png"))
+        self.img.save(os.path.join(OUT, "preview", f"slide_{self.idx}.png"))
 
 
 def card(sl, x, y, w, h, fill=None, line=None):
@@ -225,15 +226,50 @@ def main():
     prs.core_properties.title = "TridentRound1: Provenance, evidence-graded copy checks for creators"
     prs.core_properties.author = "Team CS26052 (Aayush Malhotra, Vivek Maheshwari, Manav Lathiya)"
 
+    # ------------------------------------------------------------------ cover
+    sl = Slide(prs, 0, (
+        "Provenance, by Team CS26052, for the AI-powered Cybersecurity track. In one line: when an image is stolen, reposted or AI-edited, "
+        "we produce evidence a person can check, not a similarity score. The picture is real output of our system: a reposted copy with a sticker "
+        "and watermark added, and the regions our pipeline found changed. The next seven slides follow the seven mandatory items in order."))
+    sl.rect(0, 0, W, H, fill=C["bg"])
+    sl.rect(0, 0, W, 0.09, fill=C["brand"])
+    sl.text(0.75, 0.55, 7.0, 0.34, [[("ActTrident AI Hackathon 2026", {"bold": True, "color": C["brand"]}),
+                                     ("  ·  Round 1: idea and system architecture", {"color": C["muted"]})]], size=12, name="event")
+    sl.rect(0.75, 1.2, 3.55, 0.42, fill=C["brand"], radius=0.21)
+    sl.text(0.75, 1.2, 3.55, 0.42, [[("TRACK  ", {"bold": True, "size": 10}), ("AI-powered Cybersecurity", {"bold": True})]], size=13,
+            color=C["white"], align="c", anchor="m", margin=0, name="track")
+    sl.text(0.75, 1.9, 6.4, 1.0, ["Provenance"], size=54, face=HEAD, bold=True, color=C["ink2"], name="cover title")
+    sl.text(0.75, 2.95, 7.1, 1.0, ["AI-powered evidence for stolen and tampered images"], size=21, face=HEAD, color=C["brand_ink"], name="cover sub")
+    sl.text(0.75, 3.7, 6.6, 1.3, [
+        "Register an original in a tamper-evident, Bitcoin-timestamped record. Check a suspected copy: our AI pipeline aligns it onto the "
+        "original, compares the pixels and grades it Evidence, Lead or Nothing, with proof a person can verify."], size=13, name="cover pitch")
+    cov = [("151 / 160", "social-media copies shown as evidence"), ("0 / 2,000", "unrelated photos wrongly claimed"), ("4.2 s", "median check, laptop CPU")]
+    for k, (big, lab) in enumerate(cov):
+        x = 0.75 + k * 2.1
+        card(sl, x, 5.35, 1.98, 0.95)
+        sl.text(x + 0.1, 5.39, 1.8, 0.42, [big], size=18, face=HEAD, bold=True, color=C["brand_ink"])
+        sl.text(x + 0.1, 5.78, 1.8, 0.5, [lab], size=9.5, color=C["muted"])
+    sl.text(0.75, 6.55, 7.2, 0.6, [[("Team CS26052", {"bold": True}), "  ·  Aayush Malhotra, Vivek Maheshwari, Manav Lathiya"],
+                                   [("CSE, CSPIT, CHARUSAT", {"color": C["muted"]})]], size=11.5, space=1, name="team")
+    iw = 4.5
+    _, ih = sl.image(os.path.join(ASSETS, "sticker_suspect.jpg"), 8.05, 1.2, w=iw)
+    sl.text(8.05, 1.2 + ih + 0.03, iw, 0.28, ["Suspected copy: reposted with a sticker and watermark"], size=9.5, color=C["muted"])
+    y2 = 1.2 + ih + 0.4
+    _, ih2 = sl.image(os.path.join(ASSETS, "sticker_changes.jpg"), 8.05, y2, w=iw)
+    sl.text(8.05, y2 + ih2 + 0.03, iw, 0.5, [[("What our pipeline found: ", {"bold": True, "color": C["ink2"]}),
+                                             "the changed regions, marked in red on the aligned copy"]], size=9.5, color=C["muted"])
+    sl.save()
+
     # ------------------------------------------------------------------ 1. problem and solution
     sl = Slide(prs, 1, (
-        "Problem: images are reused without permission at enormous scale, and AI editing makes it worse. Two new laws (EU AI Act "
+        "Problem, framed as a digital-trust problem: once an image is stolen, reposted or AI-edited, its owner has no trustworthy way to show "
+        "it was theirs or what was changed. Images are reused without permission at enormous scale, and AI editing makes it worse. Two new laws (EU AI Act "
         "Article 50, India's IT Amendment Rules 2026) now require AI content to be labelled, so provenance is becoming a compliance need. "
         "Existing tools give a similarity number; in a dispute you need to show why something is a copy. Our solution registers the "
         "original with a dated, tamper-evident record and, for a suspect, aligns it onto the original and compares pixels, then grades "
         "the result Evidence, Lead or Nothing with images anyone can check. The picture is real output from our system. The numbers "
         "at the bottom are from a sealed test on photos from four phones never used in development, run once, including the stated limit."))
-    sl.frame("Problem statement and proposed solution", "Creators can\u2019t prove a copy is theirs, and a similarity score isn\u2019t proof",
+    sl.frame("Problem statement and proposed solution", "Stolen and AI-edited images break digital trust; a score isn\u2019t proof",
              "Sources: Copytrack Global Infringement Report 2019 (estimate from 2018 data); EU AI Act, Regulation (EU) 2024/1689, Art. 50; "
              "MeitY IT (Intermediary Guidelines) Amendment Rules 2026, notified 10 Feb 2026. Results: our sealed test, docs/BLIND_RESULTS.md.")
     sl.text(0.55, 1.38, 5.6, 0.34, ["The problem"], size=14, bold=True, color=C["brand_ink"])
@@ -245,8 +281,8 @@ def main():
     stat(sl, 0.55, 4.39, 5.6, 1.12, "A score is not proof",
          "Reverse search and copy-detection models return a number. A dispute asks \u201cshow me why it is a copy\u201d.", C["red"])
     sl.text(6.45, 1.38, 6.3, 0.34, ["Our solution: Provenance"], size=14, bold=True, color=C["brand_ink"])
-    sl.text(6.45, 1.72, 6.33, 0.9, [[("Register", {"bold": True}), " an original to get a dated, hash-chained, Bitcoin-timestamped record. ",
-                                     ("Check", {"bold": True}), " a suspect: it is aligned onto your original, compared pixel by pixel and graded ",
+    sl.text(6.45, 1.72, 6.33, 0.9, [[("Register", {"bold": True}), " an original in a tamper-evident record: hash-chained, Bitcoin-timestamped. ",
+                                     ("Check", {"bold": True}), " a suspect: AI aligns it onto your original, compares it pixel by pixel and grades it ",
                                      ("Evidence", {"bold": True, "color": C["brand_ink"]}), " / ", ("Lead", {"bold": True, "color": C["amber"]}),
                                      " / ", ("Nothing", {"bold": True, "color": C["green"]}), ", with the proof images."]], size=12)
     iw = 3.1

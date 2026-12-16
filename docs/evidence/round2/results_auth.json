@@ -1,0 +1,104 @@
+[
+ {
+  "id": "SM-1",
+  "result": "pass",
+  "sev": "",
+  "detail": "{\"status\":\"ok\"}"
+ },
+ {
+  "id": "AU-1",
+  "result": "pass",
+  "sev": "",
+  "detail": "signup+verify -> 200"
+ },
+ {
+  "id": "AU-6a",
+  "result": "pass",
+  "sev": "",
+  "detail": "dup email -> 409"
+ },
+ {
+  "id": "AU-6b",
+  "result": "pass",
+  "sev": "",
+  "detail": "dup username -> 409"
+ },
+ {
+  "id": "AU-8a short",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 422"
+ },
+ {
+  "id": "AU-8b no digit",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 422"
+ },
+ {
+  "id": "AU-8c no letter",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 422"
+ },
+ {
+  "id": "AU-8d",
+  "result": "pass",
+  "sev": "",
+  "detail": "100-char password rejected: 422 {'detail': [{'type': 'value_error', 'loc': ['body', 'password'], 'msg': 'Value error, Password is too long (max 72 bytes)', 'input': 'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1', 'ctx': {'error': {}}}]}"
+ },
+ {
+  "id": "AU-2",
+  "result": "pass",
+  "sev": "",
+  "detail": "5+ wrong codes [400, 400, 400, 400, 400, 429]; correct code afterwards -> 429 (must be refused)"
+ },
+ {
+  "id": "AU-3",
+  "result": "pass",
+  "sev": "",
+  "detail": "200 {'email': 'otp142379@test.local', 'resend_in': 60, 'sent': False}"
+ },
+ {
+  "id": "AU-9",
+  "result": "pass",
+  "sev": "",
+  "detail": "6 wrong logins [401, 401, 401, 401, 401, 429]; correct password during lockout -> 429"
+ },
+ {
+  "id": "AU-10",
+  "result": "pass",
+  "sev": "",
+  "detail": "unknown 200 {'email': 'nobody142379@test.local', 'resend_in': 60, 'sent': True} | known 200 {'email': 'auth142379@test.local', 'resend_in': 60, 'sent': True}"
+ },
+ {
+  "id": "AU-11",
+  "result": "pass",
+  "sev": "",
+  "detail": "reset with wrong code -> 400"
+ },
+ {
+  "id": "AU-14a",
+  "result": "pass",
+  "sev": "",
+  "detail": "garbage token -> 401"
+ },
+ {
+  "id": "AU-14b",
+  "result": "pass",
+  "sev": "",
+  "detail": "token signed with another secret -> 401"
+ },
+ {
+  "id": "AU-14c",
+  "result": "pass",
+  "sev": "",
+  "detail": "expired token -> 401"
+ },
+ {
+  "id": "SE-12",
+  "result": "pass",
+  "sev": "",
+  "detail": "10 sign-up starts from one IP -> [429, 429, 429, 429, 429, 429, 429, 429, 429, 429]"
+ }
+]

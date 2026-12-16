@@ -1,0 +1,152 @@
+[
+ {
+  "id": "RG-1:photo1_bridge",
+  "result": "pass",
+  "sev": "",
+  "detail": "registered in 8.0s id=038415b6-6ee1-416d-8dea-35ecc4cfc1fd err=None"
+ },
+ {
+  "id": "RG-1:photo2_selfie_park",
+  "result": "pass",
+  "sev": "",
+  "detail": "registered in 4.4s id=6ea31ca9-56af-42aa-bbb4-1b78086a0297 err=None"
+ },
+ {
+  "id": "RG-1:photo3_fort",
+  "result": "pass",
+  "sev": "",
+  "detail": "registered in 4.5s id=5bf39ef3-318b-4bcc-9245-de90a0b3276b err=None"
+ },
+ {
+  "id": "RG-1:photo4_lake",
+  "result": "pass",
+  "sev": "",
+  "detail": "registered in 3.0s id=99c164a1-e3c6-4f6f-9629-aa1448516595 err=None"
+ },
+ {
+  "id": "RG-1:photo5_waterfall_tree",
+  "result": "pass",
+  "sev": "",
+  "detail": "registered in 3.6s id=e9e36d32-cdbd-4b41-94d9-d301a959791e err=None"
+ },
+ {
+  "id": "RG-5",
+  "result": "pass",
+  "sev": "",
+  "detail": "own exact duplicate -> {'status': 409, 'detail': {'message': \"You've already registered a near-identical image.\", 'is_own': True, 'can_override': True, 'match': {'id': '038415b6-6ee1-416d-8dea-35ecc4cfc1fd', 'title': 'photo1_bridge', 'owner_name': 'ca142447', 'created_at': '2026-12-13T06:14:17+00:00', 'image_url': '/uploads/64fe5f03-ff53-4d4d-9de3-3d68262cb92f.jpg?exp=1797164099&sig=902622a8df1f900b75dbc03823f12c35', 'confidence': 1.0}}}"
+ },
+ {
+  "id": "RG-8",
+  "result": "pass",
+  "sev": "",
+  "detail": "attacker exact copy -> 409 {'message': 'This image matches a work another creator has already registered.', 'is_own': False, 'can_override': False,"
+ },
+ {
+  "id": "RG-8b no leak of owner's details",
+  "result": "pass",
+  "sev": "",
+  "detail": "title/owner name not in error body"
+ },
+ {
+  "id": "RG-9:01_crop_center_80",
+  "result": "pass",
+  "sev": "",
+  "detail": "attacker registers edited copy -> refused 409"
+ },
+ {
+  "id": "RG-9:13_resize_50",
+  "result": "pass",
+  "sev": "",
+  "detail": "attacker registers edited copy -> refused 409"
+ },
+ {
+  "id": "RG-9:08_mirror",
+  "result": "pass",
+  "sev": "",
+  "detail": "attacker registers edited copy -> refused 409"
+ },
+ {
+  "id": "RG-9:16_sepia",
+  "result": "pass",
+  "sev": "",
+  "detail": "attacker registers edited copy -> refused 409"
+ },
+ {
+  "id": "RG-9:26_caption_overlay",
+  "result": "pass",
+  "sev": "",
+  "detail": "attacker registers edited copy -> refused 409"
+ },
+ {
+  "id": "RG-2:empty",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 400"
+ },
+ {
+  "id": "RG-2:text_as_jpg",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 400"
+ },
+ {
+  "id": "RG-2:truncated",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 400"
+ },
+ {
+  "id": "RG-2:gif",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> accepted"
+ },
+ {
+  "id": "RG-2:png_alpha",
+  "result": "FAIL",
+  "sev": "B",
+  "detail": "-> 409"
+ },
+ {
+  "id": "RG-2:svg",
+  "result": "pass",
+  "sev": "",
+  "detail": "-> 400"
+ },
+ {
+  "id": "RG-3",
+  "result": "pass",
+  "sev": "",
+  "detail": "28.5 MB -> 413"
+ },
+ {
+  "id": "RG-4",
+  "result": "FAIL",
+  "sev": "B",
+  "detail": "12000x12000 px -> 200 error {'status': 409, 'detail': {'message': \"You've already registered a near-identical image.\", 'is_own': True, 'can_override': True, 'match': {'id': '3c8521a0-bd05-4702-bf4c-85ed318a7691', 'title': 'bad gif', 'owner_name': 'b', 'created_at': '2026-12-13T06:15:10+00:00', 'image_url': '/uploads/f925d742-a675-4c95-830e-ad4ccde1fdd9.gif?exp=1797164124&sig=8f05a8371d4f3e5a78a82f4acb90bdb1', 'confidence': 0.9976}}} in 6.9s (server must stay up)"
+ },
+ {
+  "id": "RG-4b server alive after huge image",
+  "result": "pass",
+  "sev": "",
+  "detail": ""
+ },
+ {
+  "id": "RG-11",
+  "result": "pass",
+  "sev": "",
+  "detail": "title with <script> stored: done; frontend must escape (React does by default)"
+ },
+ {
+  "id": "RG-6",
+  "result": "pass",
+  "sev": "",
+  "detail": "2 simultaneous identical registrations -> 0 created"
+ },
+ {
+  "id": "RG-times",
+  "result": "pass",
+  "sev": "",
+  "detail": "register time per photo (s): [8.0, 4.4, 4.5, 3.0, 3.6]"
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "RG-4r",
+  "result": "pass",
+  "sev": "",
+  "detail": "9000x9000 px (4.5 MB) -> 200 done None in 20.6s; server alive=True"
+ },
+ {
+  "id": "RG-6r",
+  "result": "pass",
+  "sev": "",
+  "detail": "2 simultaneous identical registrations -> 1 created; others: ['This image is already being registered. Wait for it to finish.', None]"
+ },
+ {
+  "id": "N-7",
+  "result": "pass",
+  "sev": "",
+  "detail": "B registers white -> error; A registers black -> error; A registers red -> error (409 on a different creator's flat image means blank images collide)"
+ },
+ {
+  "id": "S-7a burst-proxy of photo2 (shift 3px)",
+  "result": "pass",
+  "sev": "",
+  "detail": "creator B registers it -> REFUSED error; {'message': 'This image matches a work another creator has already registered.', 'is_own': False, 'can_override': False, 'match': {'confiden  (this is a record, see report: refusal of a different person's real photo would be a problem)"
+ },
+ {
+  "id": "S-7b viewpoint-proxy of photo3 (perspective warp)",
+  "result": "pass",
+  "sev": "",
+  "detail": "creator B registers it -> REFUSED error; {'message': 'This image matches a work another creator has already registered.', 'is_own': False, 'can_override': False, 'match': {'confiden  (this is a record, see report: refusal of a different person's real photo would be a problem)"
+ },
+ {
+  "id": "S-7c sideways-proxy of photo4 (shift 120px)",
+  "result": "pass",
+  "sev": "",
+  "detail": "creator B registers it -> REFUSED error; {'message': 'This image matches a work another creator has already registered.', 'is_own': False, 'can_override': False, 'match': {'confiden  (this is a record, see report: refusal of a different person's real photo would be a problem)"
+ },
+ {
+  "id": "S-7d zoom-proxy of photo5 (crop centre 60% + upscale, different framing)",
+  "result": "pass",
+  "sev": "",
+  "detail": "creator B registers it -> REFUSED error; {'message': 'This image matches a work another creator has already registered.', 'is_own': False, 'can_override': False, 'match': {'confiden  (this is a record, see report: refusal of a different person's real photo would be a problem)"
+ },
+ {
+  "id": "S-10a",
+  "result": "pass",
+  "sev": "",
+  "detail": "A registers own near-identical frame -> 409 can_override=True"
+ },
+ {
+  "id": "S-10b",
+  "result": "pass",
+  "sev": "",
+  "detail": "... with allow_similar_own -> done None"
+ },
+ {
+  "id": "RG-13",
+  "result": "pass",
+  "sev": "",
+  "detail": "certificate 200, 99652 bytes, application/pdf"
+ },
+ {
+  "id": "EV-4a",
+  "result": "pass",
+  "sev": "",
+  "detail": "record.json 200"
+ },
+ {
+  "id": "EV-4b",
+  "result": "pass",
+  "sev": "",
+  "detail": "proof.ots 404 (OTS disabled in this run)"
+ },
+ {
+  "id": "DP-9",
+  "result": "pass",
+  "sev": "",
+  "detail": "registry status: {\"valid\":true,\"broken_id\":null,\"length\":10,\"head_hash\":\"7a4980e002e230d1e4d2e99209533380bdae5c0179c5a78c4baa8cd11527f401\",\"checked_at\":\"2026-12-13T06:35:55.954625+00:00\"}"
+ }
+]

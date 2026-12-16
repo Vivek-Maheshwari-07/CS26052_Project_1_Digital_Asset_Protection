@@ -1,0 +1,38 @@
+[
+ {
+  "id": "CK-8",
+  "result": "pass",
+  "sev": "",
+  "detail": "22 rapid check starts -> [200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 429, 429, 429, 429]"
+ },
+ {
+  "id": "PF-1",
+  "result": "pass",
+  "sev": "",
+  "detail": "6 sequential checks (s): [4.3, 5.0, 4.3, 5.8, 4.3, 4.3]"
+ },
+ {
+  "id": "PF-conc3",
+  "result": "pass",
+  "sev": "",
+  "detail": "3 at once: ok 3/3; per-check secs [7.4, 8.8, 9.5]; wall 9.6s"
+ },
+ {
+  "id": "PF-conc6",
+  "result": "pass",
+  "sev": "",
+  "detail": "6 at once: ok 6/6; per-check secs [15.0, 11.6, 17.6, 15.4, 10.6, 17.8]; wall 17.9s"
+ },
+ {
+  "id": "PF-conc10",
+  "result": "pass",
+  "sev": "",
+  "detail": "10 at once: ok 10/10; per-check secs [9.8, 11.3, 16.5, 20.1, 22.6, 17.8, 19.4, 23.0, 25.8, 25.2]; wall 25.9s"
+ },
+ {
+  "id": "PF-alive",
+  "result": "pass",
+  "sev": "",
+  "detail": "server alive after load"
+ }
+]

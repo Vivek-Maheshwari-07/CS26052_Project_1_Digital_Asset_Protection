@@ -55,8 +55,9 @@ class SimilarityIndex:
         self.ids.append(work_id)
         self.user_ids.append(user_id)
 
-    def search(self, embedding: list[float], phash: str, k: int = 10, user_id: str | None = None) -> list[dict]:
-        """Top-k works by fused confidence. With `user_id`, only that user's own works are searched."""
+    def search(self, embedding: list[float], phash: str, k: int = 10, user_id: "str | frozenset | None" = None) -> list[dict]:
+        """Top-k works by fused confidence. With `user_id` (one id, or a set of ids for the booth gallery),
+        only those users' works are searched."""
         if not self.ids:
             return []
         e_sim = self.emb @ np.asarray(embedding, dtype=np.float32)
@@ -64,7 +65,8 @@ class SimilarityIndex:
         p_sim = np.maximum(0.0, 1.0 - hamming / self.bits.shape[1])
         conf = combined_confidence(p_sim, e_sim)
         if user_id is not None:
-            mine = np.array([u == user_id for u in self.user_ids])
+            allowed = {user_id} if isinstance(user_id, str) else set(user_id)
+            mine = np.array([u in allowed for u in self.user_ids])
             if not mine.any():
                 return []
             conf = np.where(mine, conf, -1.0)

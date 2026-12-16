@@ -21,11 +21,17 @@ export default function BoothScreen() {
   useEffect(() => {
     if (!enabled) return undefined;
     const port = window.location.port || (window.location.protocol === 'https:' ? 443 : 80);
-    apiClient(`/api/booth/link?port=${port}`).then(setLink).catch((e) => setError(e.message));
+    // Re-read the link now and then: if the laptop changes Wi-Fi, the QR code follows its new address
+    // instead of keeping the old one on screen (a phone scanning a stale code can't connect).
+    const loadLink = () => apiClient(`/api/booth/link?port=${port}`)
+      .then((next) => { setLink((prev) => (prev && prev.url === next.url && prev.reachable === next.reachable ? prev : next)); setError(null); })
+      .catch((e) => setError(e.message));
     const load = () => apiClient('/api/booth/score').then(setScore).catch(() => {});
+    loadLink();
     load();
     const timer = setInterval(load, 3000);
-    return () => clearInterval(timer);
+    const linkTimer = setInterval(loadLink, 10000);
+    return () => { clearInterval(timer); clearInterval(linkTimer); };
   }, [enabled]);
 
   const copy = async () => {

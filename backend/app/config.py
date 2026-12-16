@@ -85,6 +85,11 @@ class Settings(BaseSettings):
     # checks search the works registered by BOOTH_GALLERY_USERNAME. See app/api/booth.py.
     BOOTH_MODE: bool = False
     BOOTH_GALLERY_USERNAME: str = ""
+    # Comma-separated usernames whose registered works join the booth gallery (they are searched by
+    # visitors' checks and offered as "the work you copied"), in addition to BOOTH_GALLERY_USERNAME's.
+    BOOTH_EXTRA_USERNAMES: str = ""
+    # Address the QR code points phones at. Empty = detect the laptop's Wi-Fi address automatically.
+    BOOTH_HOST: str = ""
 
     # Mark local ALM Copilot (Ollama)
     OLLAMA_HOST: str = "http://localhost:11434"
