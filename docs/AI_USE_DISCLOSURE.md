@@ -1,17 +1,18 @@
 # Disclosure of AI tools and open-source components
 
 ActTrident AI Hackathon 2026 allows AI tools and open-source technologies if their use is disclosed and the team can explain
-the implementation. This page lists both. DRAFT: the team fills in the sections marked TEAM before submission.
+the implementation. This page lists both.
 
-## 1. AI assistants used to build the project
+## 1. AI assistant used to build the project
+
+Claude was the only AI assistant used to write the code and documents. (Google Gemini was used only to make AI-edited test images, see section 2.)
 
 | Tool | What it was used for | How its output was checked |
 |---|---|---|
-| Claude (Anthropic), through Claude Code | Writing and refactoring code (backend, gate pipeline, frontend), tests, evaluation scripts, documentation, decks and reports; running the evaluations and analysing the stored results | Every change ran against the automated test suite (210 backend tests at the time of writing), lint and a frontend build; every number in the documents is produced by a script from stored results and can be re-derived (`scripts/reproduce.sh`, `backend/eval/`) |
-| TEAM: any other assistant used (e.g. ChatGPT, Gemini, Copilot) | TEAM | TEAM |
+| Claude (Anthropic), through Claude Code | Writing and refactoring code (backend, gate pipeline, frontend), tests, evaluation scripts, documentation, decks and reports; running the evaluations and analysing the stored results | Every change ran against the automated test suite (228 backend tests, 16 Dec 2026), lint and a frontend build; every number in the documents is produced by a script from stored results and can be re-derived (`scripts/reproduce.sh`, `backend/eval/`) |
 
 Design decisions (what the system may claim, the evidence grades, the sealed-test protocol, the deployment choice of gate
-v2.0.0, the derivative-permission model) were made by the team; the reasoning and the alternatives considered are recorded in
+v2.0.0 and the v2.1.0 "likely edited copy" grade, the derivative-permission model) were made by the team; the reasoning and the alternatives considered are recorded in
 `docs/PLAN_LOG.md` and `docs/FINAL_REPORT.md`.
 
 ## 2. AI used to make test data
@@ -34,14 +35,7 @@ under fixed rules in a versioned file (`backend/app/gate/config_v2_1.yaml`), not
 
 ## 4. Main open-source libraries
 
-FastAPI, Motor/MongoDB, PyTorch, OpenCV, Pillow, NumPy, c2pa-python, OpenTimestamps, fpdf2, qrcode; React, Vite, Three.js
+FastAPI, Motor/MongoDB, PyTorch, OpenCV, Pillow, pillow-heif, NumPy, bcrypt, PyJWT, c2pa-python, OpenTimestamps, fpdf2, qrcode; React, Vite, Three.js
 (@react-three/fiber, drei), Lenis. Full lists: `backend/requirements.txt`, `frontend/package.json`.
 
-## 5. Who understands which part (TEAM)
-
-| Area | Team member who can explain it |
-|---|---|
-| Gate pipeline, thresholds, evaluation and benchmarks | TEAM |
-| Backend API, registry, security, reviews and permissions | TEAM |
-| Frontend, evidence viewer, demo | TEAM |
-| Deployment | TEAM |
+All three team members worked across the project and can explain any part of the implementation.
