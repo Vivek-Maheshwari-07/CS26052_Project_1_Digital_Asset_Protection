@@ -129,3 +129,13 @@ htmlcov/
 
 # Local overrides of the compose files (hosts, ports, secrets)
 docker-compose.override.yml
+
+# AI-tool / skill working folders and browser-automation scratch (personal, not part of the product)
+.agent/
+.impeccable/
+**/.impeccable/
+my-skills/
+.playwright-mcp/
+
+# Local test-run state holds login tokens
+docs/evidence/round2/state.json
