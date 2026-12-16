@@ -8,8 +8,11 @@ Why this split: the backend loads CLIP and DINOv2 (about 1.5 GB of memory), whic
 cannot hold. A free Hugging Face CPU Space has far more memory. The login token lives in the browser (`localStorage`) and is sent
 as an `Authorization` header, so the frontend and the backend can sit on different domains without cookie problems.
 
-**Status when this was written:** the Docker image has not been built or run anywhere yet, so the first build can show
-an error. Paste the Logs tab output to fix it. Deploy only the final code: use the main branch after the team's work is merged.
+**Status (16 Dec 2026):** the backend image was built locally from `main` and smoke-tested (the container starts and `/health` answers
+`{"status":"ok"}`); two build errors found that way are fixed (`pdqhash` moved to `backend/requirements-eval.txt`, `torch` and
+`torchvision` installed together from the CPU index). It has not run on Hugging Face yet, so the first Space build can still show an
+error: paste the Logs tab output to fix it. Deploy only the final code: use the main branch after the team's work is merged.
+A local check takes 10 to 20 minutes the first time: `docker build -t provenance-backend ./backend`.
 
 ## What is already prepared in the repository
 | File | What it does |

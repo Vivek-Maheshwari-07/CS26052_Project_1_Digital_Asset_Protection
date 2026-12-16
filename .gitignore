@@ -31,7 +31,7 @@ uploads/
 backend/backend/
 
 # Evaluation outputs, model weights and tool caches (added 25 Oct 2026; large, regenerable)
-backend/eval/results_gate/
+# (small summaries of eval/results_gate stay tracked; only heavy files are ignored below)
 backend/eval/results_baselines/
 backend/eval/results_frontier/
 backend/eval/reproduced/
@@ -85,7 +85,9 @@ dataset*/
 hf_cache/
 
 # Raw evaluation output: large, regenerable, and checksummed in docs/evidence/**/SHA256SUMS.txt (summaries stay small and are kept)
-backend/results/
+backend/results/**/photos/
+backend/results/**/panels/
+backend/results/*.zip
 backend/eval/results*/**/runs.jsonl
 backend/eval/results*/**/per_candidate.csv
 backend/eval/results*/**/registry_cache.json
@@ -139,3 +141,7 @@ my-skills/
 
 # Local test-run state holds login tokens
 docs/evidence/round2/state.json
+
+# The stored final gate run that scripts/reproduce.sh re-analyses (about 6 MB; its 44 MB registry_cache.json stays ignored)
+!backend/eval/results_gate/20261011_final/runs.jsonl
+!backend/eval/results_gate/20261011_final/per_candidate.csv

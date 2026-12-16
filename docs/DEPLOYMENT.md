@@ -1,8 +1,12 @@
-# Deployment (written 12 Nov 2026; not yet deployed)
+# Deployment: local and single-server (written 12 Nov 2026, updated 16 Dec 2026)
 
-What is deployed: the backend with the **frozen v2.0.0 gate** (`GATE_CONFIG=config_v2.yaml`, set in the Dockerfile and in compose), MongoDB,
-and the static frontend. Local build first, hosted second; nothing here has been built or run in Docker yet (the build downloads about
-1.5 GB of layers, so it needs your go-ahead).
+Which guide to use: **hosted for free** (Hugging Face + Vercel + Atlas) is [DEPLOY_HF.md](DEPLOY_HF.md); **one server with HTTPS** is
+`docker-compose.prod.yml` with `deploy/Caddyfile` and `deploy/server-setup.sh`; this page covers the **local** `docker compose up`.
+[DEPLOY_STEPS.md](DEPLOY_STEPS.md) is the earlier (14 Nov) plan, kept as a record.
+
+What is deployed: the backend with the **gate v2.1.0** (`GATE_CONFIG=config_v2_1.yaml`, set in the Dockerfile; see
+[AI_EDIT_GRADE.md](AI_EDIT_GRADE.md); the sealed blind test used the frozen `config_v2.yaml`), MongoDB, and the static frontend.
+The backend image builds and starts locally (checked 16 Dec 2026; the build downloads about 1.5 GB of layers).
 
 ## What the host needs
 - **Memory:** at least 3 GB for the whole stack. The backend alone holds CLIP and DINOv2 (about 1.5 GB) and decodes images; on a

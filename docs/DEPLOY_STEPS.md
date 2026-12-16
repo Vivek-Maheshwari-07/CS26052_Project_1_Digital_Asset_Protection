@@ -1,5 +1,8 @@
 # Deployment steps: what you do, what I do (14 Nov 2026)
 
+> **Historical plan.** The deployment actually prepared is in [DEPLOY_HF.md](DEPLOY_HF.md) (Hugging Face + Vercel + Atlas) and
+> [DEPLOYMENT.md](DEPLOYMENT.md) (local and single server). Kept because other documents cite it.
+
 Decision recorded: **no database migration for 5 Dec.** MongoDB plus the in-memory NumPy indexes stay; Postgres + pgvector stays on the roadmap (design in `docs/PLAN_DEC5.md` section 7, deferred on 25 Oct). Reasons in the 14 Nov entry of `docs/PLAN_LOG.md`.
 
 Target: **one Linux server (4 GB RAM) running `docker compose`** (backend, frontend, MongoDB, a TLS proxy), updated by **GitHub Actions** on every push to `main`. Secrets live only in GitHub and on the server; you never paste them into chat.
