@@ -1,7 +1,9 @@
 <#
 Build (and optionally push) the Hugging Face Space that runs the backend.
 
-The Space needs ONLY: app/, Dockerfile, requirements.txt and a README.md with the Space settings. The backend folder also holds
+Default (free): a Gradio-SDK Space that runs space_app.py, which serves the FastAPI app on port 7860 (Docker Spaces are paid on some accounts).
+Add -Docker to build a Docker Space instead (app/, Dockerfile, requirements.txt, README.md).
+The Space needs ONLY those few files. The backend folder also holds
 venv, tests, uploads and results, which must never be pushed, so this script copies just what is needed into a clean folder.
 
   1. Build the folder only (nothing is sent anywhere):
@@ -17,7 +19,8 @@ param(
     [string]$SpaceUrl = "",
     [string]$Out = (Join-Path $env:USERPROFILE "hf-space"),
     [switch]$Push,
-    [switch]$AllowBranch
+    [switch]$AllowBranch,
+    [switch]$Docker
 )
 
 $ErrorActionPreference = "Stop"
@@ -59,7 +62,7 @@ if ($SpaceUrl -and -not (Test-Path (Join-Path $Out ".git"))) {
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 
 # Remove only the files this script manages; never touch .git
-foreach ($name in @("app", "Dockerfile", "requirements.txt", "README.md")) {
+foreach ($name in @("app", "Dockerfile", "requirements.txt", "README.md", "space_app.py")) {
     $p = Join-Path $Out $name
     if (Test-Path $p) { Remove-Item -Recurse -Force $p }
 }
@@ -67,18 +70,17 @@ foreach ($name in @("app", "Dockerfile", "requirements.txt", "README.md")) {
 # ---- copy ----
 & robocopy (Join-Path $backend "app") (Join-Path $Out "app") /E /XD __pycache__ /XF *.pyc /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed (exit $LASTEXITCODE)" }
-Copy-Item (Join-Path $backend "requirements.txt") (Join-Path $Out "requirements.txt")
-
-# Dockerfile: same as the repo's, plus proxy headers so the rate limiter sees each visitor's real address
-# (behind the Hugging Face proxy every request would otherwise look like it comes from one address).
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$docker = [System.IO.File]::ReadAllText((Join-Path $backend "Dockerfile")) -replace "`r`n", "`n"
-$patched = $docker -replace '"--workers", "1"\]', '"--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*"]'
-if ($patched -eq $docker) { throw "Could not find the uvicorn CMD line in backend/Dockerfile to add proxy headers. Update this script." }
-[System.IO.File]::WriteAllText((Join-Path $Out "Dockerfile"), $patched, $utf8)
 
-# README.md: the YAML block at the top is what tells Hugging Face to build the Dockerfile and which port to expose
-$readme = @"
+if ($Docker) {
+    # ---- Docker Space (needs an account that may create Docker Spaces) ----
+    Copy-Item (Join-Path $backend "requirements.txt") (Join-Path $Out "requirements.txt")
+    # Dockerfile: same as the repo's, plus proxy headers so the rate limiter sees each visitor's real address
+    $docker = [System.IO.File]::ReadAllText((Join-Path $backend "Dockerfile")) -replace "`r`n", "`n"
+    $patched = $docker -replace '"--workers", "1"\]', '"--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*"]'
+    if ($patched -eq $docker) { throw "Could not find the uvicorn CMD line in backend/Dockerfile to add proxy headers. Update this script." }
+    [System.IO.File]::WriteAllText((Join-Path $Out "Dockerfile"), $patched, $utf8)
+    $readme = @"
 ---
 title: Provenance Backend
 colorFrom: blue
@@ -91,6 +93,31 @@ pinned: false
 Backend API (FastAPI) of the Digital Asset Provenance project. Built from the main branch, commit $commit.
 Health check: /health
 "@
+} else {
+    # ---- Gradio-SDK Space (free CPU): Hugging Face runs space_app.py, which serves the FastAPI app on port 7860 ----
+    Copy-Item (Join-Path $PSScriptRoot "space_app.py") (Join-Path $Out "space_app.py")
+    # Runtime packages only (no test packages), with CPU-only torch from the PyTorch index instead of the big CUDA build.
+    $skip = '^\s*(pytest|pytest-timeout|pytest-asyncio|mongomock-motor|matplotlib|pandas|tabulate|scikit-image)\b'
+    $lines = [System.IO.File]::ReadAllLines((Join-Path $backend "requirements.txt")) | Where-Object { $_ -notmatch $skip }
+    $req = @("--extra-index-url https://download.pytorch.org/whl/cpu") + $lines
+    if (-not ($lines -match '^\s*torchvision')) { $req += "torchvision" }
+    [System.IO.File]::WriteAllText((Join-Path $Out "requirements.txt"), (($req -join "`n") + "`n"), $utf8)
+    $readme = @"
+---
+title: Provenance Backend
+colorFrom: blue
+colorTo: gray
+sdk: gradio
+sdk_version: 6.33.1
+python_version: "3.12"
+app_file: space_app.py
+pinned: false
+---
+
+Backend API (FastAPI) of the Digital Asset Provenance project, run from space_app.py. Built from the main branch, commit $commit.
+Health check: /health
+"@
+}
 [System.IO.File]::WriteAllText((Join-Path $Out "README.md"), ($readme -replace "`r`n", "`n"), $utf8)
 
 $files = Get-ChildItem $Out -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\\.git\\' }
