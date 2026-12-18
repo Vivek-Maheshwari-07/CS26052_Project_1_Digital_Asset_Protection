@@ -2,8 +2,8 @@
 
 Digital Asset Provenance lets a creator register an original image, check a suspected copy against their own registered works,
 and get evidence a person can verify. This page describes the parts, how a request moves through them, where data lives and how
-the system is secured. Detailed references: the gate pipeline [GATE_PIPELINE.md](../technical/GATE_PIPELINE.md), the "likely edited copy"
-grade [AI_EDIT_GRADE.md](../evaluation/AI_EDIT_GRADE.md), deployment [DEPLOYMENT.md](../deployment/DEPLOYMENT.md) / [DEPLOY_STEPS.md](../archive/DEPLOY_STEPS.md),
+the system is secured. Detailed references: the gate pipeline [GATE_PIPELINE.md](GATE_PIPELINE.md), the "likely edited copy"
+grade [AI_EDIT_GRADE.md](../evaluation/AI_EDIT_GRADE.md), deployment [DEPLOYMENT.md](../deployment/DEPLOYMENT.md),
 results [TESTING_AND_BENCHMARKS.md](../evaluation/TESTING_AND_BENCHMARKS.md).
 
 ## 1. Components
@@ -142,6 +142,9 @@ flowchart LR
 
 - `docker compose up --build` starts MongoDB, the backend (gate v2.1.0 via `GATE_CONFIG=config_v2_1.yaml`) and the frontend.
   The host needs about 3 GB of memory.
-- On a server, Caddy terminates TLS in front of both containers (`docs/archive/DEPLOY_STEPS.md`).
+- On a server, Caddy terminates TLS in front of both containers (`docs/deployment/DEPLOYMENT.md`).
+- Live frontend: Vercel (`frontend/vercel.json`), https://cs-26052-project-1-digital-asset-pr.vercel.app. The backend is
+  not hosted there; the routes are in `docs/deployment/` (one server with Caddy, Hugging Face, or a Cloudflare tunnel from a
+  laptop, `DEPLOY_TUNNEL.md`).
 - CI (`.github/workflows/ci.yml`) runs on every push and pull request: backend lint (ruff), the offline test suite, and the
   frontend install, lint and build.

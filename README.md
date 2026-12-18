@@ -1,3 +1,9 @@
+> **Live app:** https://cs-26052-project-1-digital-asset-pr.vercel.app (frontend on Vercel; signing in, registering and checking need the backend running, see [Getting started](#getting-started))
+>
+> **Demo video (under 5 min):** https://drive.google.com/drive/folders/1Ir43a32N3u5Dv5ZKGwEIn0MMbfImBUgR
+>
+> **ActTrident AI Hackathon 2026, Round 2:** architecture [docs/technical/ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) · testing and benchmarks [docs/evaluation/TESTING_AND_BENCHMARKS.md](docs/evaluation/TESTING_AND_BENCHMARKS.md) · AI use disclosure [docs/report/AI_USE_DISCLOSURE.md](docs/report/AI_USE_DISCLOSURE.md) · video script [docs/presentation/VIDEO_SCRIPT.md](docs/presentation/VIDEO_SCRIPT.md)
+
 <div align="center">
 
 <img src="frontend/public/favicon.svg" alt="Provenance logo" width="72" height="72">
@@ -314,12 +320,13 @@ Every flaw found and its status is in [docs/evaluation/FLAW_CATALOGUE.md](docs/e
 |---|---|
 | [docs/README.md](docs/README.md) | Full documentation index |
 | [docs/report/FINAL_REPORT.md](docs/report/FINAL_REPORT.md) | Project report |
-| [docs/technical/ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) | System architecture and how it is secured |
+| [docs/technical/ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) | System architecture: components, flows, data, security, deployment |
 | [docs/technical/GATE_PIPELINE.md](docs/technical/GATE_PIPELINE.md) | How the verification gate works |
-| [docs/evaluation/TESTING_AND_BENCHMARKS.md](docs/evaluation/TESTING_AND_BENCHMARKS.md) | Testing and benchmark evidence |
+| [docs/evaluation/TESTING_AND_BENCHMARKS.md](docs/evaluation/TESTING_AND_BENCHMARKS.md) | All test and benchmark evidence in one place |
 | [docs/evaluation/BLIND_RESULTS.md](docs/evaluation/BLIND_RESULTS.md) | Sealed blind test results |
 | [docs/technical/MODEL_CARD.md](docs/technical/MODEL_CARD.md), [docs/technical/DATA_CARD.md](docs/technical/DATA_CARD.md) | Model and data cards |
 | [docs/presentation/DEMO_SCRIPT.md](docs/presentation/DEMO_SCRIPT.md) | Live demo script |
+| [docs/presentation/VIDEO_SCRIPT.md](docs/presentation/VIDEO_SCRIPT.md) | Round 2 demo video script |
 | [docs/report/AI_USE_DISCLOSURE.md](docs/report/AI_USE_DISCLOSURE.md) | AI tools used during the project |
 
 ## Team
