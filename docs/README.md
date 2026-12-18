@@ -22,6 +22,7 @@ This is the map of the project's documentation. The top-level [README](../README
 | Read | For |
 |---|---|
 | [evaluation/BLIND_PROTOCOL.md](evaluation/BLIND_PROTOCOL.md), [evaluation/BLIND_RESULTS.md](evaluation/BLIND_RESULTS.md) | Sealed blind test: the protocol was written first, then the results |
+| [evaluation/STRESS_TEST_R3.md](evaluation/STRESS_TEST_R3.md) | Round 3 stress test: 48 unseen Commons photos, 24 new edit types, plus a live rehearsal through the running app |
 | [evaluation/BASELINES.md](evaluation/BASELINES.md) | pHash, PDQ, CLIP, DINOv2 and SSCD compared with the gate |
 | [evaluation/EXTERNAL_DATA_RESULTS.md](evaluation/EXTERNAL_DATA_RESULTS.md) | Real platform copies, print-and-scan, AI edits |
 | [evaluation/GATE_AUDIT.md](evaluation/GATE_AUDIT.md), [evaluation/AI_EDIT_GRADE.md](evaluation/AI_EDIT_GRADE.md) | Gate v2.1: AI-image audit and the "likely edited copy" grade |

@@ -1,0 +1,18 @@
+{
+  "suspects": 440,
+  "errors": 0,
+  "registry": 40,
+  "positive": {
+    "n": 360,
+    "tier1": 133,
+    "retrieved": 360,
+    "any_claim": 301
+  },
+  "negatives": {
+    "n": 80,
+    "false_evidence": 6,
+    "upper95": 0.14266470647077975
+  },
+  "latency_p50_total": 4.203229800000145,
+  "latency_p95_total": 7.260617199999615
+}
