@@ -47,7 +47,6 @@ def main(out_dir):
     runs = [json.loads(l) for l in open(os.path.join(out_dir, "runs.jsonl"), encoding="utf-8")]
     manifest_expect = {}
     import csv
-    ds = None
     for r in runs:
         manifest_expect[r["edit"]] = None
     # expectations live in the manifest notes; re-read them from the dataset beside the run
