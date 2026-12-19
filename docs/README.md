@@ -23,10 +23,12 @@ This is the map of the project's documentation. The top-level [README](../README
 |---|---|
 | [evaluation/TESTING_AND_BENCHMARKS.md](evaluation/TESTING_AND_BENCHMARKS.md) | All test and benchmark evidence in one place (Round 2) |
 | [evaluation/BLIND_PROTOCOL.md](evaluation/BLIND_PROTOCOL.md), [evaluation/BLIND_RESULTS.md](evaluation/BLIND_RESULTS.md) | Sealed blind test: the protocol was written first, then the results |
+| [evaluation/STRESS_TEST_R3.md](evaluation/STRESS_TEST_R3.md) | Round 3 stress test: 48 unseen Commons photos, 24 new edit types, plus a live rehearsal through the running app |
 | [evaluation/BASELINES.md](evaluation/BASELINES.md) | pHash, PDQ, CLIP, DINOv2 and SSCD compared with the gate |
 | [evaluation/EXTERNAL_DATA_RESULTS.md](evaluation/EXTERNAL_DATA_RESULTS.md) | Real platform copies, print-and-scan, AI edits |
 | [evaluation/GATE_AUDIT.md](evaluation/GATE_AUDIT.md), [evaluation/AI_EDIT_GRADE.md](evaluation/AI_EDIT_GRADE.md) | Gate v2.1: AI-image audit and the "likely edited copy" grade |
 | [evaluation/FLAW_CATALOGUE.md](evaluation/FLAW_CATALOGUE.md), [evaluation/CLAIMS_AUDIT.md](evaluation/CLAIMS_AUDIT.md) | Known flaws, and an audit of every claim made in the app |
+| [evaluation/TESTING_AND_BENCHMARKS.md](evaluation/TESTING_AND_BENCHMARKS.md) | Testing and benchmark evidence (Round 2) |
 | [evaluation/TEST_PLAN.md](evaluation/TEST_PLAN.md) | Live end-to-end test plan (results in `evidence/round2/`) |
 | [evaluation/THIRD_PARTY_DOWNLOADS.md](evaluation/THIRD_PARTY_DOWNLOADS.md) | Downloaded datasets and models, and how each was verified |
 

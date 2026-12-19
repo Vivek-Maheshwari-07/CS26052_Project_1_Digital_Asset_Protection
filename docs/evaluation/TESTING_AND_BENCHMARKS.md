@@ -28,7 +28,7 @@ What the backend tests cover:
 ### Sealed blind test (pre-registered, run once, 12 Nov 2026)
 
 160 never-used phone photographs from four phones and 1,400 blind checks, plus 2,000 unrelated photographs. The protocol was
-written before any result. Full report: [BLIND_RESULTS.md](BLIND_RESULTS.md).
+written before any result. Full report: [BLIND_RESULTS.md](../evaluation/BLIND_RESULTS.md).
 
 | Measure | Result |
 |---|---|
@@ -46,7 +46,7 @@ by a recorded judgement, not by a passed test. The report states this.
 ### Against five established methods (26 Oct 2026)
 
 1,399 queries and 680 labelled negatives. The methods are pHash, PDQ (Meta), CLIP, DINOv2 and SSCD (Meta, a copy-detection
-model). Details: [BASELINES.md](BASELINES.md).
+model). Details: [BASELINES.md](../evaluation/BASELINES.md).
 
 | Method | Correct detection with 0 false positives |
 |---|---|
@@ -67,7 +67,7 @@ SSCD ranks better overall (AUC 0.984). The gate's advantage is evidence a person
 
 ### Real platform copies and print-and-scan (28 Oct 2026)
 
-Details: [EXTERNAL_DATA_RESULTS.md](EXTERNAL_DATA_RESULTS.md).
+Details: [EXTERNAL_DATA_RESULTS.md](../evaluation/EXTERNAL_DATA_RESULTS.md).
 
 | Set | Evidence | Any claim |
 |---|---|---|
@@ -81,7 +81,7 @@ Copydays strong is the hardest set. Its 25.8% evidence rate is a stated limit.
 ### AI edits, the main focus of Round 2 (15 Dec 2026)
 
 Gate v2.1.0 adds the grade **"Likely an edited copy (AI or retouch)"**. It is a strong lead, never Evidence. Analysis and the
-rule: [AI_EDIT_GRADE.md](AI_EDIT_GRADE.md).
+rule: [AI_EDIT_GRADE.md](../evaluation/AI_EDIT_GRADE.md).
 
 | | Development (Gemini edits) | Held-out test (MagicBrush real AI edits, checked once) |
 |---|---|---|
@@ -96,7 +96,7 @@ learned matcher is future work.
 
 ### Registration audit through the real API (15 Dec 2026)
 
-242 images against 32 registered works. Details: [GATE_AUDIT.md](GATE_AUDIT.md).
+242 images against 32 registered works. Details: [GATE_AUDIT.md](../evaluation/GATE_AUDIT.md).
 
 | Group | Before the fix | After the fix |
 |---|---|---|

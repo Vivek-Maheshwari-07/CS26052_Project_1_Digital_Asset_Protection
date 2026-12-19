@@ -149,3 +149,5 @@ docs/evidence/round2/state.json
 
 # Tunnel run: its login-signing secret
 deploy/tunnel/.jwt_secret
+# Round 3 stress test per-check results (1.2 MB), so docs/evaluation/STRESS_TEST_R3.md can be re-checked
+!backend/eval/results_gate/stress_r3/runs.jsonl
